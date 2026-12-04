@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind, kMiddleMouseButton, kSecondaryMouseButton;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryMouseButton, kMiddleMouseButton, kSecondaryMouseButton;
 import 'package:vector_math/vector_math_64.dart' show Vector3;
 
 import '../../ui/colors.dart';
@@ -45,9 +45,67 @@ class FloorPlanViewState extends State<FloorPlanView> {
   final _tc = TransformationController();
   List<Offset>? _lasso;
   Size? _viewport;
+
+  // Lasso vs pinch: one finger draws only after it has moved a little with no
+  // second finger down; a second finger cancels the lasso and pinches instead.
+  final _down = <int, Offset>{}; // pointer -> scene position at touch down
+  int? _lassoPointer;
+  bool _pinched = false; // set by a second finger; cleared when all fingers lift
+  Duration? _downAt;
+  static const _lassoSlop = 10.0; // screen points before a drag becomes a lasso
+  static const _lassoDelay = Duration(milliseconds: 100); // time for a second finger to land
+
+  void _pointerDown(PointerDownEvent e) {
+    if (e.kind == PointerDeviceKind.mouse && e.buttons != kPrimaryMouseButton) return;
+    _down[e.pointer] = e.localPosition;
+    if (_down.length == 1) _downAt = e.timeStamp;
+    if (_down.length >= 2) {
+      _pinched = true;
+      // Pinch or two-finger pan: drop any lasso just started and let the viewer move.
+      setState(() {
+        _lasso = null;
+        _lassoPointer = null;
+      });
+    }
+  }
+
+  void _pointerMove(PointerMoveEvent e) {
+    if (widget.mode != SelectMode.lasso || _pinched || _down.length != 1 || !_down.containsKey(e.pointer)) return;
+    if (_lassoPointer == null) {
+      final moved = (e.localPosition - _down[e.pointer]!).distance * _scale;
+      final waited = _downAt == null || e.kind == PointerDeviceKind.mouse || e.timeStamp - _downAt! >= _lassoDelay;
+      if (moved < _lassoSlop || !waited) return;
+      setState(() {
+        _lassoPointer = e.pointer;
+        _lasso = [_down[e.pointer]!, e.localPosition];
+      });
+    } else if (_lassoPointer == e.pointer) {
+      setState(() => _lasso!.add(e.localPosition));
+    }
+  }
+
+  void _pointerEnd(PointerEvent e) {
+    final wasLasso = _lassoPointer == e.pointer;
+    _down.remove(e.pointer);
+    if (_down.isEmpty) _pinched = false;
+    if (!wasLasso) {
+      if (_down.isEmpty) setState(() {}); // re-enable one-finger lasso after a pinch
+      return;
+    }
+    final l = _lasso;
+    setState(() {
+      _lasso = null;
+      _lassoPointer = null;
+    });
+    if (l != null && e is PointerUpEvent) widget.onLasso(l);
+  }
+
   bool _fitted = false;
 
   double get _scale => _tc.value.getMaxScaleOnAxis();
+
+  @visibleForTesting
+  double get scaleForTest => _scale;
 
   void fit({Iterable<int>? toRooms}) {
     final vp = _viewport;
@@ -108,37 +166,36 @@ class FloorPlanViewState extends State<FloorPlanView> {
               boundaryMargin: const EdgeInsets.all(double.infinity),
               minScale: 0.01,
               maxScale: 40,
-              panEnabled: !lassoMode,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapUp: (d) {
-                  final room = hitRoom(widget.plan, d.localPosition, 16 / _scale);
-                  if (room != null && widget.activeRoomIds.contains(room.sourceRoomId)) widget.onTapRoom(room.sourceRoomId);
-                },
-                onPanStart: lassoMode ? (d) => setState(() => _lasso = [d.localPosition]) : null,
-                onPanUpdate: lassoMode ? (d) => setState(() => _lasso!.add(d.localPosition)) : null,
-                onPanEnd: lassoMode
-                    ? (_) {
-                        final l = _lasso;
-                        setState(() => _lasso = null);
-                        if (l != null) widget.onLasso(l);
-                      }
-                    : null,
-                child: AnimatedBuilder(
-                  animation: _tc,
-                  builder: (context, _) => CustomPaint(
-                    size: widget.plan.size,
-                    painter: _PlanPainter(
-                      plan: widget.plan,
-                      scale: _scale,
-                      visible: _visibleRect(),
-                      active: widget.activeRoomIds,
-                      status: widget.status,
-                      selected: widget.selected,
-                      lasso: _lasso,
-                      colors: colors,
-                      labelOf: widget.labelOf,
-                      flagged: widget.flagged,
+              // In lasso mode one finger draws, so the viewer only pans once a
+              // second finger is down (pinch to zoom, two-finger pan).
+              panEnabled: !lassoMode || _down.length >= 2,
+              child: Listener(
+                onPointerDown: _pointerDown,
+                onPointerMove: _pointerMove,
+                onPointerUp: _pointerEnd,
+                onPointerCancel: _pointerEnd,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) {
+                    final room = hitRoom(widget.plan, d.localPosition, 16 / _scale);
+                    if (room != null && widget.activeRoomIds.contains(room.sourceRoomId)) widget.onTapRoom(room.sourceRoomId);
+                  },
+                  child: AnimatedBuilder(
+                    animation: _tc,
+                    builder: (context, _) => CustomPaint(
+                      size: widget.plan.size,
+                      painter: _PlanPainter(
+                        plan: widget.plan,
+                        scale: _scale,
+                        visible: _visibleRect(),
+                        active: widget.activeRoomIds,
+                        status: widget.status,
+                        selected: widget.selected,
+                        lasso: _lasso,
+                        colors: colors,
+                        labelOf: widget.labelOf,
+                        flagged: widget.flagged,
+                      ),
                     ),
                   ),
                 ),
