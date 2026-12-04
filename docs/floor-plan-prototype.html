@@ -56,7 +56,7 @@ select.sel{border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);bord
 #plan.lasso{cursor:crosshair}
 .ln-wall{stroke:var(--wall);fill:none}.ln-thin{stroke:var(--thin);fill:none}.ln-glaz{stroke:var(--glaz);fill:none}
 .mk{cursor:pointer}
-.mk text{font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:#fff}
+.mk text{font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .lbl{fill:var(--ink);font-weight:600;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--plan);stroke-linejoin:round}
 .legend{position:absolute;left:12px;bottom:12px;background:var(--panel);border-radius:12px;padding:8px 12px;box-shadow:0 2px 12px #0002;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;max-width:calc(100% - 24px);margin-bottom:env(safe-area-inset-bottom,0px)}
 .legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
@@ -108,6 +108,18 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:absolute;z-index:20;left:0;top:0;bottom:0;width:280px;box-shadow:4px 0 24px #0003;transform:translateX(-105%);transition:transform .25s}.side.open{transform:none}.menu{display:inline-flex}
 .insp{position:absolute;z-index:15;left:0;right:0;bottom:0;max-height:62%;border-left:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 28px #0003;transform:translateY(calc(100% - 64px));transition:transform .25s}.insp.open{transform:none}.grab{display:block!important}.legend{bottom:76px}.zoom{bottom:76px}.toast{bottom:150px}}
 .tlabel{white-space:nowrap}@media(max-width:600px){.tlabel{display:none}.nav h2{font-size:17px}}
+.modal{position:fixed;inset:0;background:#0006;z-index:50;display:grid;place-items:center;padding:16px}
+.sheet{background:var(--panel);border-radius:16px;width:min(520px,100%);max-height:calc(100% - 32px);overflow:auto;box-shadow:0 12px 40px #0005}
+.sheet header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--sep);position:sticky;top:0;background:var(--panel)}
+.sheet header b{font-size:17px}
+.crow{padding:12px 16px;border-bottom:1px solid var(--sep)}
+.crow .top{display:flex;align-items:center;gap:10px}
+.cdot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:1px solid #0003;flex:none}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sw button{width:32px;height:32px;border-radius:50%;border:1px solid #0002;cursor:pointer;padding:0}
+.sw button.on{outline:3px solid var(--blue);outline-offset:2px}
+.hex{width:92px;border:1px solid var(--sep);border-radius:8px;padding:6px 8px;background:var(--panel2);font-size:16px;margin-left:auto}
+.warn{font-size:12px;color:var(--r2);margin-top:6px}
 .grab{display:none;width:40px;height:5px;border-radius:3px;background:var(--sep);margin:8px auto 0}
 @media(prefers-reduced-motion:reduce){.side,.insp{transition:none}}
 </style>
@@ -140,6 +152,7 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
       <div class="seg" id="modes"><button class="on" data-mode="tap">Tap</button><button data-mode="lasso">Lasso</button></div>
       <select class="sel" id="typeSel" aria-label="Select all rooms of a type"><option value="">Select all of type…</option></select>
       <button class="btn" id="clearBtn">Clear</button>
+      <button class="btn" id="colorsBtn" title="Admin: rating colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/></svg>Rating colours</button>
       <span class="sp"></span>
       <span class="sub tlabel">Template</span>
       <div class="seg" id="tpls"></div>
@@ -150,6 +163,7 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
       <div class="hint" id="hint" hidden></div>
       <div class="legend" id="legend"></div>
       <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit" style="font-size:13px">Fit</button></div>
+      <div class="modal" id="colorsModal" hidden><div class="sheet" role="dialog" aria-label="Rating colours"><header><button class="btn" id="colReset">Reset</button><b>Rating colours</b><button class="btn" id="colDone" style="font-weight:700">Done</button></header><div id="colRows"></div><p class="note" style="padding:0 16px 14px">Admin setting. In the app it syncs to every device. The number on each dot stays, so colour is never the only signal.</p></div></div>
       <div class="toast" id="toast" hidden><span id="toastT"></span><button class="btn" id="undoBtn">Undo</button></div>
     </div>
     <div class="tbl" id="tbl" hidden></div>
@@ -190,7 +204,12 @@ function seedData(){
   });
 }
 const worst=(r,t=tpl)=>{const v=vals.get(r.id)[t];const a=TPL[t].items.map(([k])=>v[k]).filter(x=>x>0);if(!TPL[t].items.every(([k])=>v[k]!=null))return a.length?-1:null;return a.length?Math.min(...a):0};
-const colorOf=w=>w==null?'var(--rn)':w===-1?'var(--rn)':w===0?'var(--rn)':`var(--r${w})`;
+const DEF={5:'#248A3D',4:'#34C759',3:'#FFCC00',2:'#FF9500',1:'#FF3B30'};
+let RC={...DEF};try{const c=JSON.parse(localStorage.getItem('ratingColors')||'null');if(c)RC={...DEF,...c}}catch(e){}
+const colorOf=w=>w==null||w<=0?'var(--rn)':RC[w];
+const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const textOn=h=>contrast(h,'#000000')>=contrast(h,'#FFFFFF')?'#000':'#fff';
 const visible=r=>!bld||r.bldg===bld;
 
 /* ---------- plan ---------- */
@@ -222,7 +241,7 @@ function drawRooms(){
     const hollow=w==null;
     m+=`<g class="mk" data-id="${x.id}">`+(s?`<circle cx="${x.x}" cy="${x.y}" r="${r*1.75}" fill="color-mix(in srgb,var(--blue) 25%,transparent)" stroke="var(--blue)" stroke-width="${2.2/scale}"/>`:'')+
       `<circle cx="${x.x}" cy="${x.y}" r="${r}" fill="${hollow?'var(--plan)':c}" stroke="${hollow?'var(--rn)':'#0003'}" stroke-width="${(hollow?2:1)*sw}" ${w===-1?`stroke-dasharray="${2/scale} ${2/scale}"`:''}/>`+
-      (w>0&&rpx>=9?`<text x="${x.x}" y="${x.y}" style="font-size:${r*1.15}px">${w}</text>`:'')+`</g>`;
+      (w>0&&rpx>=9?`<text x="${x.x}" y="${x.y}" fill="${textOn(RC[w])}" style="font-size:${r*1.15}px">${w}</text>`:'')+`</g>`;
     if(showLbl)l+=`<text class="lbl" x="${x.x}" y="${x.y+r*1.9+(showNum?9/scale:6/scale)}" style="font-size:${(showNum?11:9)/scale}px;stroke-width:${3/scale}px">${esc(x.num.replace(/^(NP|SP|EP|WP)-1-/,''))}${showNum&&scale>1.1?' · '+esc(x.name):''}</text>`;
   }
   gRooms.innerHTML=m;gLbl.innerHTML=l;
@@ -359,7 +378,7 @@ function renderList(){
 $('tbl').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)toggle(+tr.dataset.id)};
 
 function legend(){
-  $('legend').innerHTML=[5,4,3,2,1].map(v=>`<span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--r${v})"/></svg>${v} ${LBL[v]}</span>`).join('')+
+  $('legend').innerHTML=[5,4,3,2,1].map(v=>`<span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="${RC[v]}"/></svg>${v} ${LBL[v]}</span>`).join('')+
    `<span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--rn)" stroke-width="1.5" stroke-dasharray="2 2"/></svg>In progress</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--rn)" stroke-width="2"/></svg>Not surveyed</span>`;
 }
 function refresh(){if(view==='plan')drawRooms();else renderList();renderInsp()}
@@ -380,6 +399,21 @@ async function load(){
   const s=[...sel].map(i=>byId.get(i));if(s.length){const xs=s.map(r=>r.x),ys=s.map(r=>r.y);const W=svg.clientWidth,H=svg.clientHeight;const w=Math.max(900,Math.max(...xs)-Math.min(...xs)+500);vb={w,h:w*H/W,x:(Math.min(...xs)+Math.max(...xs))/2-w/2,y:(Math.min(...ys)+Math.max(...ys))/2-w*H/W/2};setVB()}
   refresh();
 }
+/* ---------- admin: rating colours ---------- */
+const PAL=['#248A3D','#34C759','#30B0C7','#007AFF','#5856D6','#AF52DE','#FFCC00','#B25000','#FF9500','#C93400','#FF3B30','#D70015','#FF2D55','#A2845E','#8E8E93','#636366','#1D1D1F'];
+const dist=(a,b)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const[x,y]=[p(a),p(b)];return Math.sqrt((x[0]-y[0])**2*.3+(x[1]-y[1])**2*.59+(x[2]-y[2])**2*.11)};
+function warnFor(v){for(const o of [5,4,3,2,1])if(o!==v&&dist(RC[o],RC[v])<40)return `Looks like ${LBL[o]}: pick a more distinct colour`;const c=contrast(RC[v],'#FBFBFD');return c<3?`Low contrast on the plan (${c.toFixed(1)}:1; 3:1 recommended)`:''}
+function renderColors(){
+  $('colRows').innerHTML=[5,4,3,2,1].map(v=>`<div class="crow" data-v="${v}"><div class="top"><span class="cdot" style="background:${RC[v]};color:${textOn(RC[v])}">${v}</span><b>${LBL[v]}</b><input class="hex" aria-label="Hex colour for ${LBL[v]}" value="${RC[v]}" maxlength="7"></div>
+    <div class="sw">${PAL.map(p=>`<button data-c="${p}" class="${p===RC[v]?'on':''}" style="background:${p}" aria-label="${p}"></button>`).join('')}</div>${warnFor(v)?`<div class="warn">${warnFor(v)}</div>`:''}</div>`).join('');
+}
+function setColor(v,c){RC[v]=c.toUpperCase();try{localStorage.setItem('ratingColors',JSON.stringify(RC))}catch(e){}renderColors();legend();refresh();renderList&&view==='list'&&renderList()}
+$('colorsBtn').onclick=()=>{renderColors();$('colorsModal').hidden=false};
+$('colDone').onclick=()=>$('colorsModal').hidden=true;
+$('colorsModal').onclick=e=>{if(e.target.id==='colorsModal')$('colorsModal').hidden=true};
+$('colReset').onclick=()=>{RC={...DEF};try{localStorage.removeItem('ratingColors')}catch(e){}renderColors();legend();refresh()};
+$('colRows').addEventListener('click',e=>{const b=e.target.closest('.sw button');if(!b)return;setColor(+b.closest('.crow').dataset.v,b.dataset.c)});
+$('colRows').addEventListener('change',e=>{if(!e.target.matches('.hex'))return;let h=e.target.value.trim();if(!h.startsWith('#'))h='#'+h;if(/^#[0-9a-fA-F]{6}$/.test(h))setColor(+e.target.closest('.crow').dataset.v,h);else e.target.value=RC[+e.target.closest('.crow').dataset.v]});
 load();
 }
 </script>
