@@ -57,7 +57,7 @@ class _SignInScreenState extends State<SignInScreen> {
             child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(24), children: [
               const Icon(CupertinoIcons.building_2_fill, size: 56, color: CupertinoColors.activeBlue),
               const SizedBox(height: 12),
-              const Text('Field Survey', textAlign: TextAlign.center, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700)),
+              const Text('Space FCA', textAlign: TextAlign.center, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700)),
               const SizedBox(height: 24),
               CupertinoTextField(controller: _email, placeholder: 'Email', keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email], autocorrect: false, padding: const EdgeInsets.all(14)),
               const SizedBox(height: 10),

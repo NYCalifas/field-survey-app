@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Field Survey uses the camera to take room photos. Please don't photograph patients or patient information.</string>
+	<string>Space FCA uses the camera to take room photos. Please don't photograph patients or patient information.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Field Survey can attach existing photos to a room.</string>
+	<string>Space FCA can attach existing photos to a room.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Field Survey uses the microphone so you can dictate notes instead of typing.</string>
+	<string>Space FCA uses the microphone so you can dictate notes instead of typing.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Field Survey turns your speech into note text. On iPhone and iPad this happens on the device when possible.</string>
+	<string>Space FCA turns your speech into note text. On iPhone and iPad this happens on the device when possible.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -17,7 +17,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleDisplayName</key>
-	<string>Field Survey</string>
+	<string>Space FCA</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,7 +25,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>field_survey</string>
+	<string>Space FCA</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

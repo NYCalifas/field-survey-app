@@ -30,7 +30,7 @@ class _DictationButtonState extends State<DictationButton> {
     if (_listening) return _stop();
     _available ??= await _speech.initialize(onError: _onError, onStatus: _onStatus);
     if (_available != true) {
-      _tell('Voice input is not available. Allow microphone and speech recognition for Field Survey in Settings.');
+      _tell('Voice input is not available. Allow microphone and speech recognition for Space FCA in Settings.');
       return;
     }
     _base = widget.controller.text.trimRight();

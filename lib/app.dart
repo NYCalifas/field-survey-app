@@ -17,7 +17,7 @@ class FieldSurveyApp extends StatelessWidget {
   final Widget home;
   @override
   Widget build(BuildContext context) => CupertinoApp(
-        title: 'Field Survey',
+        title: 'Space FCA',
         debugShowCheckedModeBanner: false,
         theme: const CupertinoThemeData(primaryColor: CupertinoColors.activeBlue),
         home: home,

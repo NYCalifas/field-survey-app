@@ -28,7 +28,7 @@ class _LocationSidebarState extends ConsumerState<LocationSidebar> {
     final db = ref.watch(dbProvider);
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Field Survey'),
+        middle: const Text('Space FCA'),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: widget.onAdmin,
