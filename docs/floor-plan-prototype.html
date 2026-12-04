@@ -131,6 +131,30 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
 .hex{width:92px;border:1px solid var(--sep);border-radius:8px;padding:6px 8px;background:var(--panel2);font-size:16px;margin-left:auto}
 .warn{font-size:12px;color:var(--r2);margin-top:6px}
 .psheet{width:min(760px,100%)}
+.asheet{width:min(1040px,100%);height:calc(100% - 32px);display:flex;flex-direction:column;overflow:hidden}
+.abody{display:grid;grid-template-columns:220px minmax(0,1fr);flex:1;min-height:0}
+.anav{border-right:1px solid var(--sep);overflow:auto;padding:10px 8px;background:var(--panel2)}
+.anav button{display:flex;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;font-size:15px;cursor:pointer;min-height:44px;align-items:center;gap:8px;color:var(--ink)}
+.anav button.on{background:var(--blue);color:#fff}
+.anav .ph{margin-left:auto;font-size:11px;opacity:.75}
+.amain{overflow:auto;padding:16px 20px 24px}
+.amain h3{font-size:22px;margin:2px 0 4px}
+.card{background:var(--panel2);border-radius:12px;padding:12px 14px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.stat{background:var(--panel);border-radius:10px;padding:10px 12px}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--ink2)}
+.atbl{width:100%;border-collapse:collapse;font-size:13px}.atbl th{text-align:left;color:var(--ink2);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--sep);font-size:12px}.atbl td{padding:8px;border-bottom:1px solid var(--sep)}
+.atbl td.c,.atbl th.c{text-align:center}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.badge.g{background:color-mix(in srgb,var(--r4) 25%,transparent)}.badge.o{background:color-mix(in srgb,var(--r2) 25%,transparent)}.badge.b{background:color-mix(in srgb,var(--blue) 20%,transparent)}
+.abtn{border:0;background:var(--blue);color:#fff;font-weight:600;border-radius:10px;padding:0 14px;min-height:40px;cursor:pointer;font-size:15px}
+.abtn.sec{background:var(--panel);color:var(--blue);border:1px solid var(--sep)}
+.arow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.tcat{margin:14px 0 6px;font-size:12px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.titem{display:grid;grid-template-columns:minmax(0,1.6fr) 90px 116px 120px 32px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--sep);font-size:14px}
+.titem input,.titem select{border:1px solid var(--sep);border-radius:8px;padding:6px 8px;background:var(--panel);font-size:15px;width:100%;min-width:0}
+.titem.h{font-size:12px;color:var(--ink2);font-weight:600}
+.del{border:0;background:none;color:var(--r1);cursor:pointer;font-size:18px}
+@media(max-width:760px){.abody{grid-template-columns:minmax(0,1fr)}.anav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--sep);padding:6px}.anav button{white-space:nowrap;width:auto;flex:none}.titem{grid-template-columns:minmax(0,1fr) 64px 100px 32px}.titem .nt{display:none}}
 .psec{padding:6px 16px 14px;border-bottom:1px solid var(--sep)}
 .psec h4{margin:12px 0 8px;font-size:13px;color:var(--ink2);font-weight:600}
 .frow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
@@ -193,6 +217,7 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
       <div class="seg" id="modes"><button class="on" data-mode="tap">Tap</button><button data-mode="lasso">Lasso</button></div>
       <select class="sel" id="typeSel" aria-label="Select all rooms of a type"><option value="">Select all of type…</option></select>
       <button class="btn" id="clearBtn">Clear Selection</button>
+      <button class="btn" id="adminBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Admin</button>
       <button class="btn" id="colorsBtn" title="Admin: rating colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/></svg>Rating colours</button>
       <span class="sp"></span>
       <span class="sub tlabel">Template</span>
@@ -206,6 +231,7 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
       <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit" style="font-size:13px">Fit</button></div>
       <div class="modal" id="colorsModal" hidden><div class="sheet" role="dialog" aria-label="Rating colours"><header><button class="btn" id="colReset">Reset</button><b>Rating colours</b><button class="btn" id="colDone" style="font-weight:700">Done</button></header><div id="colRows"></div><p class="note" style="padding:0 16px 14px">Admin setting. In the app it syncs to every device. The number on each dot stays, so colour is never the only signal.</p></div></div>
       <div class="modal" id="projModal" hidden><div class="sheet psheet" role="dialog" aria-label="Survey project setup"><header><button class="btn" id="projCancel">Cancel</button><b id="projTitle">New survey project</b><button class="btn" id="projSave" style="font-weight:700">Save</button></header><div class="sum" id="projSum"></div><div id="projBody"></div></div></div>
+      <div class="modal" id="adminModal" hidden><div class="sheet asheet" role="dialog" aria-label="Admin"><header><span style="width:60px"></span><b>Admin</b><button class="btn" id="adminDone" style="font-weight:700">Done</button></header><div class="abody"><nav class="anav" id="anav"></nav><div class="amain" id="amain"></div></div></div></div>
       <div class="modal" id="wModal" hidden><div class="sheet" role="dialog" aria-label="Condition weights"><header><button class="btn" id="wReset">Equal</button><b id="wTitle">Condition weights</b><button class="btn" id="wDone" style="font-weight:700">Done</button></header><div id="wRows"></div><p class="note" style="padding:0 16px 14px">Admin setting, per template. The room colour is the weighted average of the rated conditions, rounded to the nearest rating. N/A conditions are left out and the rest re-balance. A room with any Critical condition also gets a red flag, so it is never hidden by an average.</p></div></div>
       <div class="toast" id="toast" hidden><span id="toastT"></span><button class="btn" id="undoBtn">Undo</button></div>
     </div>
@@ -550,5 +576,104 @@ $('projSave').onclick=()=>{const sr=scopeRooms();if(!P.name.trim())return flash(
   renderProjects();$('projModal').hidden=true;showToast(`Saved "${rec.name}" · ${sr.length} rooms`)};
 renderProjects();
 load();
+
+/* ---------- admin area (prototype) ---------- */
+const ASEC=[['base','Base data (Starfish)'],['plans','Floor plans'],['tpl','Templates'],['roles','Roles and permissions'],['users','Users'],['look','Rating colours and weights'],['xls','Excel import and export'],['hist','Import history']];
+const PERMS=[['project.setup','Set up survey projects'],['project.componentVisibility','Choose which roles see each component'],['survey.edit','Survey and rate rooms'],['survey.approve','Approve and lock surveys'],['changeRequest.create','Report wrong room data'],['export','Export to Excel'],['import.base','Import Starfish data and floor plans'],['import.results','Import condition results from Excel'],['templates.edit','Edit templates, colours and weights'],['users.manage','Manage users'],['roles.manage','Change role permissions']];
+const AROLES=[['admin','Admin'],['facilities_manager','Facilities manager'],['space_planner','Space planner'],['consultant','Consultant']];
+const GR={admin:new Set(PERMS.map(p=>p[0])),facilities_manager:new Set(['project.setup','survey.edit','survey.approve','export','changeRequest.create']),space_planner:new Set(['survey.edit','export','changeRequest.create']),consultant:new Set(['survey.edit'])};
+let users=[['harvey@ynhh.org','Admin','YNHH'],['fm.lead@ynhh.org','Facilities manager','YNHH'],['planner@ynhh.org','Space planner','YNHH'],['surveyor@consultant-firm.com','Consultant','External vendor']];
+let aSec='base',aTpl=null,baseStep=0;
+const TD={}; // template drafts for the builder
+for(const[k,t]of Object.entries(TPLS))TD[k]={name:t.name.replace(' (custom example)',''),disc:k==='sign'?'Signage':t.name,status:k==='sign'?'Draft':'Published v1',pack:k==='sign',cats:[{name:k==='arch'?'Interiors':k==='mep'?'Building systems':k==='ffe'?'Furnishings':'Signs',items:t.items.map(([ik,n,c])=>({k:ik,n,c,w:(WT[k]&&WT[k][ik])||1,note:2}))}]};
+function aNav(){$('anav').innerHTML=ASEC.map(([k,n])=>`<button data-s="${k}" class="${k===aSec?'on':''}">${esc(n)}</button>`).join('')}
+function aRender(){aNav();const M=$('amain');let h='';
+ if(aSec==='base'){
+  h=`<div class="sub">Admin · base data is read-only for everyone else</div><h3>Base data from Starfish</h3><p class="sub">Site › building › floor › unit › room, from the Starfish "Dynamic Rooms Report" Excel export. Room ID is the key, and Suite Name becomes the unit.</p>`;
+  if(baseStep===0)h+=`<div class="card"><b>Import a Starfish export</b><p class="sub">Choose the .xlsx file. Nothing changes until you confirm the preview.</p><div class="arow"><button class="abtn" data-a="pick">Choose Excel file…</button></div></div>`;
+  else if(baseStep===1)h+=`<div class="card"><b>Preview: YSC_1st_floor.xlsx</b><div class="stats"><div class="stat"><b>1,000</b><span>rows read</span></div><div class="stat"><b>4</b><span>buildings</span></div><div class="stat"><b>4</b><span>floors</span></div><div class="stat"><b>24</b><span>units</span></div><div class="stat"><b>12</b><span>rooms updated</span></div><div class="stat"><b>3</b><span>rooms retired</span></div><div class="stat"><b>0</b><span>rows rejected</span></div></div>
+   <p class="sub">235 rooms have no unit (corridors, stairs, shafts). Retired rooms keep their survey history and drop off the plan.</p>
+   <table class="atbl"><thead><tr><th>Change</th><th>Room ID</th><th>Room</th><th>Detail</th></tr></thead><tbody>
+   <tr><td><span class="badge b">Updated</span></td><td>48213</td><td>SP-1-352A</td><td>Room Name: Office → Exam Room</td></tr>
+   <tr><td><span class="badge b">Updated</span></td><td>48214</td><td>SP-1-352B</td><td>Suite: SP 1-400 → SP 1-410</td></tr>
+   <tr><td><span class="badge o">Retired</span></td><td>47002</td><td>NP-1-118</td><td>Not in this export</td></tr></tbody></table>
+   <div class="arow"><button class="abtn" data-a="commit">Import 1,000 rooms</button><button class="abtn sec" data-a="cancelImp">Cancel</button></div></div>`;
+  else h+=`<div class="card"><span class="badge g">Imported</span> <b>YSC_1st_floor.xlsx</b><p class="sub">1,000 rooms · 12 updated · 3 retired · 0 rejected. Recorded in Import history and synced to every device.</p><div class="arow"><button class="abtn sec" data-a="again">Import another file</button></div></div>`;
+  h+=`<div class="card"><b>Column mapping</b><p class="sub">Matches the Starfish export by default. An admin can change it if the export layout changes.</p><table class="atbl"><thead><tr><th>Starfish column</th><th>App field</th></tr></thead><tbody>${[['Site Code','Site code'],['Site Name','Site name'],['Building Code','Building code'],['Building Name','Building name'],['Floor Code','Floor code'],['Floor','Floor name'],['Suite Name','Unit'],['Room Number','Room number'],['Room Name','Room name'],['Room Type','Room type'],['Room Status','Room status'],['Room Suite/Unit Type of Care','Type of care'],['Room NSF','Area (NSF)'],['Room ID','Room ID (key)']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table></div>`;
+ }
+ if(aSec==='plans'){
+  h=`<div class="sub">Admin</div><h3>Floor plans</h3><p class="sub">Plans link to rooms by Starfish Room ID. Until the Revit IFC export is ready, plans use the DWG/DXF linework, with tap targets at the room tags.</p>
+  <div class="card"><table class="atbl"><thead><tr><th>Plan</th><th>Floors</th><th>Source</th><th>Rooms linked</th><th>Version</th></tr></thead><tbody>
+  <tr><td>YSC 1st floor, sheet BP_01</td><td>YSC 01</td><td><span class="badge">DXF room tags</span></td><td>982 of 986</td><td>1</td></tr>
+  <tr><td style="color:var(--ink2)">YSC 1st floor (Revit IFC)</td><td style="color:var(--ink2)">YSC 01</td><td><span class="badge o">Waiting for export</span></td><td style="color:var(--ink2)">uses sfs_room_id</td><td></td></tr></tbody></table>
+  <div class="arow"><button class="abtn" data-a="noop">Import plan (IFC, DXF)…</button><button class="abtn sec" data-a="noop">Show 4 unmatched room tags</button></div></div>`;
+ }
+ if(aSec==='tpl'){
+  if(!aTpl){h=`<div class="sub">Admin · or any role allowed to edit templates</div><h3>Templates</h3><p class="sub">A template is any kind of assessment: building condition, furniture, signage, infection control rounds and so on. Published versions never change; editing makes a new draft version, and old ratings carry over.</p>
+   <div class="card"><table class="atbl"><thead><tr><th>Template</th><th>Discipline</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody>${Object.entries(TD).map(([k,t])=>`<tr data-t="${k}" style="cursor:pointer"><td><b>${esc(t.name)}</b>${t.pack?' <span class="badge">More templates</span>':''}</td><td>${esc(t.disc)}</td><td>${t.cats.reduce((s,c)=>s+c.items.length,0)}</td><td><span class="badge ${t.status.startsWith('Pub')?'g':'o'}">${t.status}</span></td><td style="color:var(--blue)">Edit ›</td></tr>`).join('')}</tbody></table>
+   <div class="arow"><button class="abtn" data-a="newTpl">New template</button></div></div>`}
+  else{const t=TD[aTpl];const tot=t.cats.reduce((s,c)=>s+c.items.reduce((a,i)=>a+(+i.w||0),0),0)||1;
+   h=`<button class="btn" data-a="back" style="padding-left:0">‹ Templates</button><h3>${esc(t.name)}</h3><div class="frow"><label>Name</label><input class="inp" data-f="name" value="${esc(t.name)}"><label>Discipline</label><input class="inp" data-f="disc" value="${esc(t.disc)}"></div>
+   <label class="sub" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="chk" data-f="pack" ${t.pack?'checked':''}> Optional pack, shown under "More templates"</label>
+   ${t.cats.map((c,ci)=>`<div class="tcat">${esc(c.name)}</div><div class="titem h"><span>Item</span><span>Code</span><span>Weight</span><span class="nt">Note required at</span><span></span></div>${c.items.map((it,ii)=>`<div class="titem"><input data-ci="${ci}" data-ii="${ii}" data-p="n" value="${esc(it.n)}" aria-label="Item name"><input data-ci="${ci}" data-ii="${ii}" data-p="c" value="${esc(it.c)}" aria-label="Code"><span style="display:flex;gap:4px;align-items:center"><input type="number" min="0" data-ci="${ci}" data-ii="${ii}" data-p="w" value="${it.w}" aria-label="Weight"><small class="sub">${Math.round(100*(+it.w||0)/tot)}%</small></span><select class="nt" data-ci="${ci}" data-ii="${ii}" data-p="note"><option value="0" ${it.note==0?'selected':''}>Never</option><option value="1" ${it.note==1?'selected':''}>1 Critical</option><option value="2" ${it.note==2?'selected':''}>2 or worse</option><option value="3" ${it.note==3?'selected':''}>3 or worse</option></select><button class="del" data-a="delItem" data-ci="${ci}" data-ii="${ii}" aria-label="Delete item">⊖</button></div>`).join('')}<button class="btn" data-a="addItem" data-ci="${ci}" style="padding-left:0">+ Add item</button>`).join('')}
+   <div class="arow"><button class="btn" data-a="addCat" style="padding-left:0">+ Add category</button></div>
+   <div class="arow"><button class="abtn" data-a="publish">Publish as version ${t.status.startsWith('Pub')?+t.status.slice(-1)+1:1}</button><button class="abtn sec" data-a="back">Save draft</button></div>
+   <p class="note">Rating scale: 5 Excellent to 1 Critical, plus N/A (shared by all templates). Weights set each item's share of the room's overall colour.</p>`}
+ }
+ if(aSec==='roles'){
+  h=`<div class="sub">Admin</div><h3>Roles and permissions</h3><p class="sub">Switch a permission on or off for a role. Changes sync to every device. The admin always keeps "Change role permissions", so nobody can lock themselves out.</p>
+  <div class="card" style="overflow-x:auto"><table class="atbl"><thead><tr><th>Permission</th>${AROLES.map(([,n])=>`<th class="c">${n}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([p,n])=>`<tr><td>${n}</td>${AROLES.map(([r])=>`<td class="c"><input type="checkbox" class="chk" data-r="${r}" data-perm="${p}" ${GR[r].has(p)?'checked':''} ${r==='admin'&&p==='roles.manage'?'disabled':''} aria-label="${n} for ${r}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ }
+ if(aSec==='users'){
+  h=`<div class="sub">Admin</div><h3>Users</h3><p class="sub">The admin creates accounts. People set their own password and can reset it themselves. Consultants sign in with their own work or personal email.</p>
+  <div class="card"><table class="atbl"><thead><tr><th>Email</th><th>Role</th><th>Type</th><th></th></tr></thead><tbody>${users.map(([e,r,t])=>`<tr><td>${esc(e)}</td><td>${esc(r)}</td><td><span class="badge ${t==='YNHH'?'b':'o'}">${t}</span></td><td style="color:var(--blue)">Edit</td></tr>`).join('')}</tbody></table>
+  <div class="frow" style="margin-top:12px"><input class="inp" id="nuEmail" placeholder="email@example.com" type="email"><select class="sel" id="nuRole">${AROLES.map(([,n])=>`<option>${n}</option>`).join('')}</select><button class="abtn" data-a="addUser">Invite</button></div></div>`;
+ }
+ if(aSec==='look'){
+  h=`<div class="sub">Admin</div><h3>Rating colours and weights</h3><div class="card"><b>Rating colours</b><div class="arow">${[5,4,3,2,1].map(v=>`<span class="cdot" style="background:${RC[v]};color:${textOn(RC[v])}">${v}</span>`).join('')}<button class="abtn sec" data-a="colors">Edit colours</button></div></div>
+  <div class="card"><b>Condition weights</b><p class="sub">Set per template in the template builder, or here for the template shown on the plan (${esc(TPL[tpl].name)}).</p><p>${TPL[tpl].items.map(([k,n])=>`${esc(n)} ${pctOf(k)}%`).join(' · ')}</p><div class="arow"><button class="abtn sec" data-a="weights">Edit weights</button></div></div>`;
+ }
+ if(aSec==='xls'){
+  h=`<div class="sub">Admin · and roles allowed to export or import results</div><h3>Excel import and export</h3>
+  <div class="card"><b>Export survey results</b><p class="sub">One row per room and item, with the full location chain (site to room), rating, priority, note, surveyor and date.</p><div class="frow"><select class="sel"><option>YSC 1st Floor FCA 2027</option><option>All surveys</option></select><button class="abtn" data-a="exp">Export .xlsx</button></div></div>
+  <div class="card"><b>Import condition results</b> <span class="badge">Phase 2</span><p class="sub">Fill in the exported workbook offline, then import it. It arrives as a Submitted survey for review, and nothing overwrites live data until it is approved.</p><div class="arow"><button class="abtn sec" data-a="noop">Choose results workbook…</button></div></div>`;
+ }
+ if(aSec==='hist'){
+  h=`<div class="sub">Admin</div><h3>Import history</h3><div class="card"><table class="atbl"><thead><tr><th>When</th><th>File</th><th>Type</th><th>By</th><th>Result</th></tr></thead><tbody>
+  ${baseStep===2?`<tr><td>Just now</td><td>YSC_1st_floor.xlsx</td><td>Starfish</td><td>harvey@ynhh.org</td><td>1,000 rooms · 12 updated · 3 retired</td></tr>`:''}
+  <tr><td>Dec 3, 2026 2:10 PM</td><td>YSC_1st_floor.xlsx</td><td>Starfish</td><td>harvey@ynhh.org</td><td>1,000 rooms · 0 rejected</td></tr>
+  <tr><td>Dec 3, 2026 2:14 PM</td><td>BP_01.dxf</td><td>Floor plan</td><td>harvey@ynhh.org</td><td>982 of 986 room tags linked</td></tr></tbody></table></div>`;
+ }
+ M.innerHTML=h+`<p class="note">Prototype: sample data, nothing is saved. In the app these pages are in the Admin tab.</p>`;
+}
+$('adminBtn').onclick=()=>{aRender();$('adminModal').hidden=false};
+$('adminDone').onclick=()=>$('adminModal').hidden=true;
+$('adminModal').onclick=e=>{if(e.target.id==='adminModal')$('adminModal').hidden=true};
+$('anav').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;aSec=b.dataset.s;aTpl=null;aRender();$('amain').scrollTop=0};
+$('amain').addEventListener('click',e=>{
+ const tr=e.target.closest('tr[data-t]');if(tr){aTpl=tr.dataset.t;if(TPL[aTpl])for(const c of TD[aTpl].cats)for(const it of c.items)if(WT[aTpl][it.k]!=null)it.w=WT[aTpl][it.k];aRender();return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,t=aTpl&&TD[aTpl];
+ if(a==='pick'){baseStep=1}else if(a==='commit'){baseStep=2;flash('Imported 1,000 rooms')}else if(a==='cancelImp'||a==='again'){baseStep=0}
+ else if(a==='back'){aTpl=null}
+ else if(a==='newTpl'){const k='new'+Date.now();TD[k]={name:'New template',disc:'General',status:'Draft',pack:false,cats:[{name:'General',items:[{k:'i1',n:'New item',c:'',w:1,note:2}]}]};aTpl=k}
+ else if(a==='addItem'){t.cats[+b.dataset.ci].items.push({k:'n'+Date.now(),n:'New item',c:'',w:1,note:2})}
+ else if(a==='delItem'){t.cats[+b.dataset.ci].items.splice(+b.dataset.ii,1)}
+ else if(a==='addCat'){t.cats.push({name:'New category',items:[]})}
+ else if(a==='publish'){const v=t.status.startsWith('Pub')?+t.status.slice(-1)+1:1;t.status='Published v'+v;
+   if(TPL[aTpl]){for(const c of t.cats)for(const it of c.items)if(WT[aTpl][it.k]!=null)WT[aTpl][it.k]=+it.w||0;saveW();renderSide();refresh()}
+   flash(`Published ${t.name} v${v}`);aTpl=null}
+ else if(a==='addUser'){const em=$('nuEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){flash('Enter an email address');return}users.push([em,$('nuRole').value,/@ynhh\.org$/i.test(em)?'YNHH':'External vendor']);flash('Invite sent to '+em)}
+ else if(a==='colors'){$('adminModal').hidden=true;renderColors();$('colorsModal').hidden=false;return}
+ else if(a==='weights'){$('adminModal').hidden=true;renderW();$('wModal').hidden=false;return}
+ else if(a==='exp'){flash('Exported YSC 1st Floor FCA 2027.xlsx (sample)');return}
+ else return;
+ aRender();
+});
+$('amain').addEventListener('change',e=>{const x=e.target;
+ if(x.dataset.perm){x.checked?GR[x.dataset.r].add(x.dataset.perm):GR[x.dataset.r].delete(x.dataset.perm);flash('Permission updated');return}
+ const t=aTpl&&TD[aTpl];if(!t)return;
+ if(x.dataset.f){t[x.dataset.f]=x.type==='checkbox'?x.checked:x.value;return}
+ if(x.dataset.p){const it=t.cats[+x.dataset.ci].items[+x.dataset.ii];it[x.dataset.p]=x.dataset.p==='w'||x.dataset.p==='note'?+x.value:x.value;if(x.dataset.p==='w')aRender()}
+});
 }
 </script>
