@@ -217,6 +217,7 @@ create table template_items (
   help_text text,
   note_required_at_or_below bigint,
   default_cost double precision,
+  weight double precision,
   sort_order bigint
 );
 create index on template_items (org_id, updated_at);

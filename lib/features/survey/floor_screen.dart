@@ -42,6 +42,8 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
   Timer? _toastTimer;
   final _planKey = GlobalKey<FloorPlanViewState>();
   bool _sheetOpen = false;
+  /// null = colour by the weighted overall; otherwise one item key.
+  String? _colorBy;
 
   @override
   void initState() {
@@ -96,6 +98,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
     setState(() {
       _template = t;
       _items = items;
+      _colorBy = null;
     });
   }
 
@@ -108,6 +111,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
   }
 
   List<String> get _itemKeys => [for (final (_, items) in _items) for (final i in items) i.itemKey];
+  Map<String, double> get _weights => {for (final (_, items) in _items) for (final i in items) i.itemKey: i.weight};
   ObservationIndex get _index => ObservationIndex(
       _obs, _template?.id ?? '', {for (final e in _versionIds.entries) if (e.value == _template?.templateKey) e.key});
   List<Room> get _selectedRooms => [for (final id in _sel.ids) if (_data!.bySource[id] != null) _data!.bySource[id]!];
@@ -145,13 +149,18 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
     if (data == null) return const CupertinoPageScaffold(child: Center(child: CupertinoActivityIndicator()));
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final index = _index;
-    final keys = _itemKeys;
+    final keys = _itemKeys, weights = _weights, colorBy = _colorBy;
     final rated = data.rooms.where((r) => (index.status(r.id, keys) ?? -1) >= 0).length;
+    int? colourOf(String roomId) => index.status(roomId, keys, weights: weights, onlyItem: colorBy);
+    final colorByName = colorBy == null ? null : [for (final (_, its) in _items) ...its].where((i) => i.itemKey == colorBy).firstOrNull?.name;
 
     final panel = BulkPanel(
       rooms: _selectedRooms,
       items: _items,
       index: index,
+      weights: weights,
+      colorBy: colorBy,
+      onColorBy: (k) => setState(() => _colorBy = k),
       locked: _locked,
       onApply: _apply,
       onRemove: (r) => setState(() => _sel.ids.remove(r.sourceRoomId)),
@@ -169,7 +178,8 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
                 key: _planKey,
                 plan: data.plan!,
                 activeRoomIds: data.bySource.keys.toSet(),
-                status: (id) => index.status(data.bySource[id]!.id, keys),
+                status: (id) => colourOf(data.bySource[id]!.id),
+                flagged: colorBy == null ? (id) => index.hasCritical(data.bySource[id]!.id, keys) : null,
                 selected: _sel.ids,
                 mode: _mode,
                 labelOf: (id) => data.bySource[id]?.number ?? '',
@@ -184,7 +194,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
                 },
               ),
             ),
-            const Positioned(left: 12, bottom: 12, child: _Legend()),
+            Positioned(left: 12, bottom: 12, child: _Legend(caption: colorByName == null ? 'Colour: ${_template?.name ?? ''}, weighted overall' : 'Colour: $colorByName only', showFlag: colorBy == null)),
             Positioned(
               right: 12,
               bottom: 12,
@@ -197,8 +207,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
           ])
         : _RoomList(
             data: data,
-            index: index,
-            keys: keys,
+            status: colourOf,
             selected: _sel.ids,
             onToggle: (r) => setState(() => _sel.toggle(r.sourceRoomId)),
             onOpen: _openRoom,
@@ -353,10 +362,9 @@ class _MenuButton extends StatelessWidget {
 }
 
 class _RoomList extends StatelessWidget {
-  const _RoomList({required this.data, required this.index, required this.keys, required this.selected, required this.onToggle, required this.onOpen});
+  const _RoomList({required this.data, required this.status, required this.selected, required this.onToggle, required this.onOpen});
   final FloorData data;
-  final ObservationIndex index;
-  final List<String> keys;
+  final int? Function(String roomId) status;
   final Set<int> selected;
   final ValueChanged<Room> onToggle, onOpen;
   @override
@@ -380,7 +388,7 @@ class _RoomList extends StatelessWidget {
                 ),
                 title: Text('${r.number} · ${r.name}'),
                 subtitle: Text(r.roomType ?? ''),
-                additionalInfo: _StatusChip(status: index.status(r.id, keys)),
+                additionalInfo: _StatusChip(status: status(r.id)),
                 trailing: const CupertinoListTileChevron(),
                 onTap: () => onOpen(r),
               ),
@@ -405,7 +413,9 @@ class _StatusChip extends StatelessWidget {
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend();
+  const _Legend({required this.caption, required this.showFlag});
+  final String caption;
+  final bool showFlag;
   @override
   Widget build(BuildContext context) {
     Widget dot(Color? c, {bool ring = false}) => Container(
@@ -413,9 +423,20 @@ class _Legend extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(color: CupertinoColors.systemBackground.resolveFrom(context), borderRadius: BorderRadius.circular(12), boxShadow: const [BoxShadow(blurRadius: 12, color: Color(0x22000000))]),
-      child: Wrap(spacing: 10, runSpacing: 4, children: [
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(caption, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Wrap(spacing: 10, runSpacing: 4, children: [
         for (final v in [5, 4, 3, 2, 1]) Row(mainAxisSize: MainAxisSize.min, children: [dot(ratingColor(v)), const SizedBox(width: 4), Text('$v ${ratingLabel(v)}', style: const TextStyle(fontSize: 12))]),
+        if (showFlag)
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 12, height: 12, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: ratingColor(1)),
+                child: Text('!', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: onRating(1)))),
+            const SizedBox(width: 4),
+            const Text('Has a Critical item', style: TextStyle(fontSize: 12)),
+          ]),
         Row(mainAxisSize: MainAxisSize.min, children: [dot(null, ring: true), const SizedBox(width: 4), const Text('Not surveyed', style: TextStyle(fontSize: 12))]),
+      ]),
       ]),
     );
   }

@@ -6017,6 +6017,16 @@ class $TemplateItemsTable extends TemplateItems
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _weightMeta = const VerificationMeta('weight');
+  @override
+  late final GeneratedColumn<double> weight = GeneratedColumn<double>(
+    'weight',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
   static const VerificationMeta _sortOrderMeta = const VerificationMeta(
     'sortOrder',
   );
@@ -6043,6 +6053,7 @@ class $TemplateItemsTable extends TemplateItems
     helpText,
     noteRequiredAtOrBelow,
     defaultCost,
+    weight,
     sortOrder,
   ];
   @override
@@ -6148,6 +6159,12 @@ class $TemplateItemsTable extends TemplateItems
         ),
       );
     }
+    if (data.containsKey('weight')) {
+      context.handle(
+        _weightMeta,
+        weight.isAcceptableOrUnknown(data['weight']!, _weightMeta),
+      );
+    }
     if (data.containsKey('sort_order')) {
       context.handle(
         _sortOrderMeta,
@@ -6217,6 +6234,10 @@ class $TemplateItemsTable extends TemplateItems
         DriftSqlType.double,
         data['${effectivePrefix}default_cost'],
       ),
+      weight: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}weight'],
+      )!,
       sortOrder: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
@@ -6246,6 +6267,10 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
   /// Ratings at or below this score require a note or photo.
   final int noteRequiredAtOrBelow;
   final double? defaultCost;
+
+  /// Relative weight in the room's overall rating (weighted average). Any
+  /// positive number; shares are normalised over the rated items.
+  final double weight;
   final int sortOrder;
   const TemplateItem({
     required this.id,
@@ -6261,6 +6286,7 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
     this.helpText,
     required this.noteRequiredAtOrBelow,
     this.defaultCost,
+    required this.weight,
     required this.sortOrder,
   });
   @override
@@ -6287,6 +6313,7 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
     if (!nullToAbsent || defaultCost != null) {
       map['default_cost'] = Variable<double>(defaultCost);
     }
+    map['weight'] = Variable<double>(weight);
     map['sort_order'] = Variable<int>(sortOrder);
     return map;
   }
@@ -6314,6 +6341,7 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
       defaultCost: defaultCost == null && nullToAbsent
           ? const Value.absent()
           : Value(defaultCost),
+      weight: Value(weight),
       sortOrder: Value(sortOrder),
     );
   }
@@ -6339,6 +6367,7 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
         json['noteRequiredAtOrBelow'],
       ),
       defaultCost: serializer.fromJson<double?>(json['defaultCost']),
+      weight: serializer.fromJson<double>(json['weight']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
     );
   }
@@ -6359,6 +6388,7 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
       'helpText': serializer.toJson<String?>(helpText),
       'noteRequiredAtOrBelow': serializer.toJson<int>(noteRequiredAtOrBelow),
       'defaultCost': serializer.toJson<double?>(defaultCost),
+      'weight': serializer.toJson<double>(weight),
       'sortOrder': serializer.toJson<int>(sortOrder),
     };
   }
@@ -6377,6 +6407,7 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
     Value<String?> helpText = const Value.absent(),
     int? noteRequiredAtOrBelow,
     Value<double?> defaultCost = const Value.absent(),
+    double? weight,
     int? sortOrder,
   }) => TemplateItem(
     id: id ?? this.id,
@@ -6392,6 +6423,7 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
     helpText: helpText.present ? helpText.value : this.helpText,
     noteRequiredAtOrBelow: noteRequiredAtOrBelow ?? this.noteRequiredAtOrBelow,
     defaultCost: defaultCost.present ? defaultCost.value : this.defaultCost,
+    weight: weight ?? this.weight,
     sortOrder: sortOrder ?? this.sortOrder,
   );
   TemplateItem copyWithCompanion(TemplateItemsCompanion data) {
@@ -6415,6 +6447,7 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
       defaultCost: data.defaultCost.present
           ? data.defaultCost.value
           : this.defaultCost,
+      weight: data.weight.present ? data.weight.value : this.weight,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
     );
   }
@@ -6435,6 +6468,7 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
           ..write('helpText: $helpText, ')
           ..write('noteRequiredAtOrBelow: $noteRequiredAtOrBelow, ')
           ..write('defaultCost: $defaultCost, ')
+          ..write('weight: $weight, ')
           ..write('sortOrder: $sortOrder')
           ..write(')'))
         .toString();
@@ -6455,6 +6489,7 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
     helpText,
     noteRequiredAtOrBelow,
     defaultCost,
+    weight,
     sortOrder,
   );
   @override
@@ -6474,6 +6509,7 @@ class TemplateItem extends DataClass implements Insertable<TemplateItem> {
           other.helpText == this.helpText &&
           other.noteRequiredAtOrBelow == this.noteRequiredAtOrBelow &&
           other.defaultCost == this.defaultCost &&
+          other.weight == this.weight &&
           other.sortOrder == this.sortOrder);
 }
 
@@ -6491,6 +6527,7 @@ class TemplateItemsCompanion extends UpdateCompanion<TemplateItem> {
   final Value<String?> helpText;
   final Value<int> noteRequiredAtOrBelow;
   final Value<double?> defaultCost;
+  final Value<double> weight;
   final Value<int> sortOrder;
   final Value<int> rowid;
   const TemplateItemsCompanion({
@@ -6507,6 +6544,7 @@ class TemplateItemsCompanion extends UpdateCompanion<TemplateItem> {
     this.helpText = const Value.absent(),
     this.noteRequiredAtOrBelow = const Value.absent(),
     this.defaultCost = const Value.absent(),
+    this.weight = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -6524,6 +6562,7 @@ class TemplateItemsCompanion extends UpdateCompanion<TemplateItem> {
     this.helpText = const Value.absent(),
     this.noteRequiredAtOrBelow = const Value.absent(),
     this.defaultCost = const Value.absent(),
+    this.weight = const Value.absent(),
     required int sortOrder,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -6546,6 +6585,7 @@ class TemplateItemsCompanion extends UpdateCompanion<TemplateItem> {
     Expression<String>? helpText,
     Expression<int>? noteRequiredAtOrBelow,
     Expression<double>? defaultCost,
+    Expression<double>? weight,
     Expression<int>? sortOrder,
     Expression<int>? rowid,
   }) {
@@ -6564,6 +6604,7 @@ class TemplateItemsCompanion extends UpdateCompanion<TemplateItem> {
       if (noteRequiredAtOrBelow != null)
         'note_required_at_or_below': noteRequiredAtOrBelow,
       if (defaultCost != null) 'default_cost': defaultCost,
+      if (weight != null) 'weight': weight,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (rowid != null) 'rowid': rowid,
     });
@@ -6583,6 +6624,7 @@ class TemplateItemsCompanion extends UpdateCompanion<TemplateItem> {
     Value<String?>? helpText,
     Value<int>? noteRequiredAtOrBelow,
     Value<double?>? defaultCost,
+    Value<double>? weight,
     Value<int>? sortOrder,
     Value<int>? rowid,
   }) {
@@ -6601,6 +6643,7 @@ class TemplateItemsCompanion extends UpdateCompanion<TemplateItem> {
       noteRequiredAtOrBelow:
           noteRequiredAtOrBelow ?? this.noteRequiredAtOrBelow,
       defaultCost: defaultCost ?? this.defaultCost,
+      weight: weight ?? this.weight,
       sortOrder: sortOrder ?? this.sortOrder,
       rowid: rowid ?? this.rowid,
     );
@@ -6650,6 +6693,9 @@ class TemplateItemsCompanion extends UpdateCompanion<TemplateItem> {
     if (defaultCost.present) {
       map['default_cost'] = Variable<double>(defaultCost.value);
     }
+    if (weight.present) {
+      map['weight'] = Variable<double>(weight.value);
+    }
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
@@ -6675,6 +6721,7 @@ class TemplateItemsCompanion extends UpdateCompanion<TemplateItem> {
           ..write('helpText: $helpText, ')
           ..write('noteRequiredAtOrBelow: $noteRequiredAtOrBelow, ')
           ..write('defaultCost: $defaultCost, ')
+          ..write('weight: $weight, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -20851,6 +20898,7 @@ typedef $$TemplateItemsTableCreateCompanionBuilder =
       Value<String?> helpText,
       Value<int> noteRequiredAtOrBelow,
       Value<double?> defaultCost,
+      Value<double> weight,
       required int sortOrder,
       Value<int> rowid,
     });
@@ -20869,6 +20917,7 @@ typedef $$TemplateItemsTableUpdateCompanionBuilder =
       Value<String?> helpText,
       Value<int> noteRequiredAtOrBelow,
       Value<double?> defaultCost,
+      Value<double> weight,
       Value<int> sortOrder,
       Value<int> rowid,
     });
@@ -20966,6 +21015,11 @@ class $$TemplateItemsTableFilterComposer
 
   ColumnFilters<double> get defaultCost => $composableBuilder(
     column: $table.defaultCost,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get weight => $composableBuilder(
+    column: $table.weight,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -21067,6 +21121,11 @@ class $$TemplateItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get weight => $composableBuilder(
+    column: $table.weight,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
@@ -21145,6 +21204,9 @@ class $$TemplateItemsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get weight =>
+      $composableBuilder(column: $table.weight, builder: (column) => column);
+
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
@@ -21214,6 +21276,7 @@ class $$TemplateItemsTableTableManager
                 Value<String?> helpText = const Value.absent(),
                 Value<int> noteRequiredAtOrBelow = const Value.absent(),
                 Value<double?> defaultCost = const Value.absent(),
+                Value<double> weight = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TemplateItemsCompanion(
@@ -21230,6 +21293,7 @@ class $$TemplateItemsTableTableManager
                 helpText: helpText,
                 noteRequiredAtOrBelow: noteRequiredAtOrBelow,
                 defaultCost: defaultCost,
+                weight: weight,
                 sortOrder: sortOrder,
                 rowid: rowid,
               ),
@@ -21248,6 +21312,7 @@ class $$TemplateItemsTableTableManager
                 Value<String?> helpText = const Value.absent(),
                 Value<int> noteRequiredAtOrBelow = const Value.absent(),
                 Value<double?> defaultCost = const Value.absent(),
+                Value<double> weight = const Value.absent(),
                 required int sortOrder,
                 Value<int> rowid = const Value.absent(),
               }) => TemplateItemsCompanion.insert(
@@ -21264,6 +21329,7 @@ class $$TemplateItemsTableTableManager
                 helpText: helpText,
                 noteRequiredAtOrBelow: noteRequiredAtOrBelow,
                 defaultCost: defaultCost,
+                weight: weight,
                 sortOrder: sortOrder,
                 rowid: rowid,
               ),

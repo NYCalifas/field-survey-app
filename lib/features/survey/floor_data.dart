@@ -56,12 +56,27 @@ class ObservationIndex {
   final String templateId;
   final Map<String, Map<String, Observation>> byRoom = {};
 
-  /// null = not surveyed, -1 = in progress, else worst rating (0 = all N/A).
-  int? status(String roomId, List<String> itemKeys) {
+  /// Room colour status: null = not surveyed, -1 = in progress, 0 = all N/A,
+  /// else the weighted average of the items, rounded to a whole rating.
+  /// [weights] maps item key to weight (missing = 1).
+  /// With [onlyItem], the status is that one item's own rating.
+  int? status(String roomId, List<String> itemKeys, {Map<String, double> weights = const {}, String? onlyItem}) {
+    final m = byRoom[roomId];
+    if (onlyItem != null) return m?[onlyItem]?.rating;
+    final avg = average(roomId, itemKeys, weights: weights);
+    return avg == null ? null : avg < 0 ? -1 : roundRating(avg);
+  }
+
+  /// Exact weighted average (null = not surveyed, -1 = in progress).
+  double? average(String roomId, List<String> itemKeys, {Map<String, double> weights = const {}}) {
     final m = byRoom[roomId];
     if (m == null || m.values.every((o) => o.rating == null)) return null;
     final ratings = [for (final k in itemKeys) m[k]?.rating];
     if (ratings.any((r) => r == null)) return -1;
-    return worstRating(ratings);
+    return weightedAverage([for (final k in itemKeys) (m[k]?.rating, weights[k] ?? 1)]);
   }
+
+  /// True when any item in the room is rated Critical (1). Shown as a flag
+  /// so a single critical item is never hidden by the average.
+  bool hasCritical(String roomId, List<String> itemKeys) => itemKeys.any((k) => byRoom[roomId]?[k]?.rating == 1);
 }

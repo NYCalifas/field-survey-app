@@ -21,6 +21,9 @@ class BulkPanel extends StatefulWidget {
     required this.onOpenRoom,
     required this.onDone,
     required this.locked,
+    this.weights = const {},
+    this.colorBy,
+    this.onColorBy,
   });
   final List<Room> rooms;
   final List<(TemplateCategory, List<TemplateItem>)> items;
@@ -30,6 +33,11 @@ class BulkPanel extends StatefulWidget {
   final ValueChanged<Room> onOpenRoom;
   final VoidCallback onDone;
   final bool locked;
+  /// Item weights for the overall (weighted average) room colour.
+  final Map<String, double> weights;
+  /// Item the plan is coloured by; null = weighted overall.
+  final String? colorBy;
+  final ValueChanged<String?>? onColorBy;
 
   @override
   State<BulkPanel> createState() => _BulkPanelState();
@@ -61,6 +69,47 @@ class _BulkPanelState extends State<BulkPanel> {
     return vals.length == 1 ? (false, vals.first) : (true, null);
   }
 
+  List<TemplateItem> get _allItems => [for (final (_, its) in widget.items) ...its];
+
+  int _share(String itemKey) {
+    final total = _allItems.fold<double>(0, (s, i) => s + (widget.weights[i.itemKey] ?? 1));
+    return total <= 0 ? 0 : (100 * (widget.weights[itemKey] ?? 1) / total).round();
+  }
+
+  /// "Colour the plan by" chips: overall, or one condition.
+  Widget _colorByChips(BuildContext context) {
+    final cb = widget.onColorBy;
+    if (cb == null) return const SizedBox.shrink();
+    Widget chip(String label, String? key) {
+      final on = widget.colorBy == key;
+      return Semantics(
+        button: true,
+        selected: on,
+        child: GestureDetector(
+          onTap: () => cb(key),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+            decoration: BoxDecoration(
+              color: on ? CupertinoColors.activeBlue : CupertinoColors.tertiarySystemFill.resolveFrom(context),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(label, style: TextStyle(fontSize: 13, color: on ? CupertinoColors.white : null, fontWeight: on ? FontWeight.w600 : null)),
+          ),
+        ),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Colour the plan by', style: TextStyle(fontSize: 13, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
+      const SizedBox(height: 6),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        chip('Overall (weighted)', null),
+        for (final i in _allItems) chip(i.name, i.itemKey),
+      ]),
+    ]);
+  }
+
   int get _changes => _draft.length + (_priorityTouched ? 1 : 0) + (_note.text.trim().isEmpty ? 0 : 1);
 
   @override
@@ -77,6 +126,8 @@ class _BulkPanelState extends State<BulkPanel> {
             const Text('No rooms selected', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text('Tap rooms on the plan, draw a lasso, or pick a room type or unit to select several at once.', textAlign: TextAlign.center, style: TextStyle(color: secondary)),
+            const SizedBox(height: 20),
+            _colorByChips(context),
           ]),
         ),
       );
@@ -88,6 +139,7 @@ class _BulkPanelState extends State<BulkPanel> {
           if (one != null) ...[
             Text('${one.number} · Room ID ${one.sourceRoomId}', style: TextStyle(fontSize: 13, color: secondary)),
             Text(one.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            _overall(context, one),
             CupertinoButton(padding: EdgeInsets.zero, onPressed: () => widget.onOpenRoom(one), child: const Text('Open room checklist')),
           ] else ...[
             Text('Bulk update', style: TextStyle(fontSize: 13, color: secondary)),
@@ -112,7 +164,9 @@ class _BulkPanelState extends State<BulkPanel> {
           ],
           if (widget.locked)
             const Padding(padding: EdgeInsets.only(top: 12), child: Text('This survey is approved and locked.', style: TextStyle(color: CupertinoColors.systemOrange))),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
+          _colorByChips(context),
+          const SizedBox(height: 12),
           Text("Values you don't touch stay as they are.", style: TextStyle(fontSize: 13, color: secondary)),
           for (final (cat, items) in widget.items) ...[
             Padding(padding: const EdgeInsets.only(top: 14, bottom: 2), child: Text(cat.name.toUpperCase(), style: TextStyle(fontSize: 12, color: secondary))),
@@ -173,8 +227,17 @@ class _BulkPanelState extends State<BulkPanel> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text(it.name, style: const TextStyle(fontWeight: FontWeight.w600))),
-          if (it.uniformat != null) Text('UNIFORMAT ${it.uniformat}', style: TextStyle(fontSize: 11, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
+          Text([if (it.uniformat != null) 'UNIFORMAT ${it.uniformat}', 'weight ${_share(it.itemKey)}%'].join(' · '),
+              style: TextStyle(fontSize: 11, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
         ]),
+        if (widget.onColorBy != null)
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 28),
+            onPressed: () => widget.onColorBy!(widget.colorBy == it.itemKey ? null : it.itemKey),
+            child: Text(widget.colorBy == it.itemKey ? 'Colouring the plan by this' : 'Colour plan by this',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: widget.colorBy == it.itemKey ? CupertinoColors.secondaryLabel.resolveFrom(context) : CupertinoColors.activeBlue)),
+          ),
         status,
         const SizedBox(height: 6),
         RatingControl(
@@ -182,6 +245,42 @@ class _BulkPanelState extends State<BulkPanel> {
           mixed: mixed,
           pending: d,
           onChanged: widget.locked ? (_) {} : (v) => setState(() => d == v ? _draft.remove(it.itemKey) : _draft[it.itemKey] = v),
+        ),
+      ]),
+    );
+  }
+
+  /// Single room: exact weighted average and the rating it rounds to.
+  Widget _overall(BuildContext context, Room room) {
+    final keys = [for (final i in _allItems) i.itemKey];
+    final avg = widget.index.average(room.id, keys, weights: widget.weights);
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final crit = widget.index.hasCritical(room.id, keys);
+    final r = avg == null || avg <= 0 ? null : roundRating(avg);
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(color: CupertinoColors.tertiarySystemFill.resolveFrom(context), borderRadius: BorderRadius.circular(10)),
+      child: Row(children: [
+        if (r != null) ...[
+          Container(
+            width: 28, height: 28, alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: ratingColor(r)),
+            child: Text('$r', style: TextStyle(fontWeight: FontWeight.w700, color: onRating(r))),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: Text(
+            avg == null
+                ? 'Not surveyed yet'
+                : avg < 0
+                    ? 'Overall shows once every item is rated'
+                    : avg == 0
+                        ? 'All items N/A'
+                        : 'Overall ${avg.toStringAsFixed(1)} → ${ratingLabel(r)} (weighted)${crit ? ' · has a Critical item' : ''}',
+            style: TextStyle(fontSize: 13, color: avg == null || avg <= 0 ? secondary : null),
+          ),
         ),
       ]),
     );

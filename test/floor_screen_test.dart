@@ -71,7 +71,8 @@ void main() {
     expect(find.text('3 rooms selected'), findsOneWidget);
     expect(find.text('Not rated'), findsWidgets);
 
-    final walls = find.ancestor(of: find.text('Walls'), matching: find.byType(Column)).first;
+    // "Walls" appears as a colour-by chip and as the item row; the row comes last.
+    final walls = find.ancestor(of: find.text('Walls').last, matching: find.byType(Column)).first;
     await tester.tap(find.descendant(of: walls, matching: find.text('Good')));
     await tester.pump();
     expect(find.textContaining('Will set Good on 3 rooms'), findsOneWidget);
@@ -81,6 +82,15 @@ void main() {
     expect(obs, hasLength(3));
     expect(obs!.every((o) => o.rating == 4 && o.itemKey == 'arch.walls'), isTrue);
     expect(find.text('Undo'), findsOneWidget);
+
+    // Colour the plan by one condition, then back to the weighted overall.
+    expect(find.text('Colour: Architectural, weighted overall'), findsOneWidget);
+    await tester.tap(find.text('Colour plan by this').first);
+    await tester.pump();
+    expect(find.text('Colour: Walls only'), findsOneWidget);
+    await tester.tap(find.text('Overall (weighted)'));
+    await tester.pump();
+    expect(find.text('Colour: Architectural, weighted overall'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await settle(2);

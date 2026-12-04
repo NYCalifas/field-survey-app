@@ -76,6 +76,15 @@ select.sel{border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);bord
 .item{padding:10px 0;border-bottom:1px solid var(--sep)}
 .item .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .item .h b{font-weight:600}
+.cby{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.cby button{border:1px solid var(--sep);background:var(--panel2);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;min-height:32px}
+.cby button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.paint{text-align:left;border:0;background:none;color:var(--blue);font-size:12px;font-weight:600;cursor:pointer;padding:2px 0;min-height:28px}
+.paint.on{color:var(--ink2)}
+.overall{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:10px;padding:8px 12px;margin:10px 0 2px;font-size:13px}
+.wrow{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--sep)}
+.wrow b{flex:1;font-weight:500}.wrow input{width:64px;font-size:16px;padding:6px 8px;border:1px solid var(--sep);border-radius:8px;background:var(--panel2);text-align:right}
+.wrow .pct{width:48px;text-align:right;color:var(--ink2);font-size:13px}
 .code{font-size:11px;color:var(--ink2);white-space:nowrap}
 .mixed{font-size:12px;color:var(--r2);font-weight:600}
 .changed{font-size:12px;color:var(--blue);font-weight:600}
@@ -197,6 +206,7 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
       <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit" style="font-size:13px">Fit</button></div>
       <div class="modal" id="colorsModal" hidden><div class="sheet" role="dialog" aria-label="Rating colours"><header><button class="btn" id="colReset">Reset</button><b>Rating colours</b><button class="btn" id="colDone" style="font-weight:700">Done</button></header><div id="colRows"></div><p class="note" style="padding:0 16px 14px">Admin setting. In the app it syncs to every device. The number on each dot stays, so colour is never the only signal.</p></div></div>
       <div class="modal" id="projModal" hidden><div class="sheet psheet" role="dialog" aria-label="Survey project setup"><header><button class="btn" id="projCancel">Cancel</button><b id="projTitle">New survey project</b><button class="btn" id="projSave" style="font-weight:700">Save</button></header><div class="sum" id="projSum"></div><div id="projBody"></div></div></div>
+      <div class="modal" id="wModal" hidden><div class="sheet" role="dialog" aria-label="Condition weights"><header><button class="btn" id="wReset">Equal</button><b id="wTitle">Condition weights</b><button class="btn" id="wDone" style="font-weight:700">Done</button></header><div id="wRows"></div><p class="note" style="padding:0 16px 14px">Admin setting, per template. The room colour is the weighted average of the rated conditions, rounded to the nearest rating. N/A conditions are left out and the rest re-balance. A room with any Critical condition also gets a red flag, so it is never hidden by an average.</p></div></div>
       <div class="toast" id="toast" hidden><span id="toastT"></span><button class="btn" id="undoBtn">Undo</button></div>
     </div>
     <div class="tbl" id="tbl" hidden></div>
@@ -236,7 +246,17 @@ function seedData(){
     vals.set(r.id,v);
   });
 }
-const worst=(r,t=tpl)=>{const v=vals.get(r.id)[t];const a=TPL[t].items.map(([k])=>v[k]).filter(x=>x>0);if(!TPL[t].items.every(([k])=>v[k]!=null))return a.length?-1:null;return a.length?Math.min(...a):0};
+const eqW=t=>Object.fromEntries(TPL[t].items.map(([k])=>[k,1]));
+let WT={};for(const t in TPL)WT[t]=eqW(t);try{const w=JSON.parse(localStorage.getItem('condWeights')||'null');if(w)for(const t in TPL)WT[t]={...WT[t],...(w[t]||{})}}catch(e){}
+let colorBy=null; // null = overall (weighted); otherwise one condition key of the current template
+/* exact weighted average of rated conditions (N/A left out); null = not surveyed, -1 = in progress, 0 = all N/A */
+function avgOf(r,t=tpl){const v=vals.get(r.id)[t],its=TPL[t].items;const rated=its.filter(([k])=>v[k]!=null);if(!rated.length)return null;if(rated.length<its.length)return -1;
+  const a=rated.filter(([k])=>v[k]>0);if(!a.length)return 0;let ws=a.reduce((s,[k])=>s+(+WT[t][k]||0),0);
+  if(!ws)return Math.min(...a.map(([k])=>v[k]));return a.reduce((s,[k])=>s+(+WT[t][k]||0)*v[k],0)/ws}
+const rnd1=x=>x==null||x<=0?x:Math.min(5,Math.max(1,Math.round(x+1e-9)));
+const worst=(r,t=tpl)=>rnd1(avgOf(r,t)); // overall rating used for completion counts
+const roll=(r)=>{if(colorBy){const x=vals.get(r.id)[tpl][colorBy];return x==null?null:x}return worst(r)};
+const hasCrit=r=>!colorBy&&TPL[tpl].items.some(([k])=>vals.get(r.id)[tpl][k]===1);
 const DEF={5:'#248A3D',4:'#34C759',3:'#FFCC00',2:'#FF9500',1:'#FF3B30'};
 let RC={...DEF};try{const c=JSON.parse(localStorage.getItem('ratingColors')||'null');if(c)RC={...DEF,...c}}catch(e){}
 const colorOf=w=>w==null||w<=0?'var(--rn)':RC[w];
@@ -270,11 +290,12 @@ function drawRooms(){
   let m='',l='';
   for(const x of rooms){
     if(x.x==null||!visible(x))continue;
-    const w=worst(x),c=colorOf(w),s=sel.has(x.id);
+    const w=roll(x),c=colorOf(w),s=sel.has(x.id),fl=w!==1&&hasCrit(x);
     const hollow=w==null;
     m+=`<g class="mk" data-id="${x.id}">`+(s?`<circle cx="${x.x}" cy="${x.y}" r="${r*1.75}" fill="color-mix(in srgb,var(--blue) 25%,transparent)" stroke="var(--blue)" stroke-width="${2.2/scale}"/>`:'')+
       `<circle cx="${x.x}" cy="${x.y}" r="${r}" fill="${hollow?'var(--plan)':c}" stroke="${hollow?'var(--rn)':'#0003'}" stroke-width="${(hollow?2:1)*sw}" ${w===-1?`stroke-dasharray="${2/scale} ${2/scale}"`:''}/>`+
-      (w>0&&rpx>=9?`<text x="${x.x}" y="${x.y}" fill="${textOn(RC[w])}" style="font-size:${r*1.15}px">${w}</text>`:'')+`</g>`;
+      (w>0&&rpx>=9?`<text x="${x.x}" y="${x.y}" fill="${textOn(RC[w])}" style="font-size:${r*1.15}px">${w}</text>`:'')+
+      (fl?`<circle cx="${x.x+r*.8}" cy="${x.y-r*.8}" r="${r*.42}" fill="${RC[1]}" stroke="var(--plan)" stroke-width="${1.2/scale}"/>`+(rpx>=9?`<text x="${x.x+r*.8}" y="${x.y-r*.8}" fill="${textOn(RC[1])}" style="font-size:${r*.6}px">!</text>`:''):'')+`</g>`;
     if(showLbl)l+=`<text class="lbl" x="${x.x}" y="${x.y+r*1.9+(showNum?9/scale:6/scale)}" style="font-size:${(showNum?11:9)/scale}px;stroke-width:${3/scale}px">${esc(x.num.replace(/^(NP|SP|EP|WP)-1-/,''))}${showNum&&scale>1.1?' · '+esc(x.name):''}</text>`;
   }
   gRooms.innerHTML=m;gLbl.innerHTML=l;
@@ -339,7 +360,7 @@ $('menuBtn').onclick=()=>$('side').classList.toggle('open');
 $('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.mode;[...$('modes').children].forEach(x=>x.classList.toggle('on',x===b));svg.classList.toggle('lasso',mode==='lasso');flash(mode==='lasso'?'Draw around rooms to add them. Two fingers to pan.':'Tap rooms to add or remove them. Drag to pan.')};
 document.querySelector('.seg[role=tablist]').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.view;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));$('wrap').hidden=view!=='plan';$('tbl').hidden=view!=='list';if(view==='plan')setVB();refresh()};
 $('tpls').innerHTML=Object.entries(TPL).map(([k,t])=>`<button data-t="${k}" class="${k===tpl?'on':''}">${t.name}</button>`).join('');
-$('tpls').onclick=e=>{const b=e.target.closest('button');if(!b)return;tpl=b.dataset.t;[...$('tpls').children].forEach(x=>x.classList.toggle('on',x===b));draft={};renderSide();refresh()};
+$('tpls').onclick=e=>{const b=e.target.closest('button');if(!b)return;tpl=b.dataset.t;colorBy=null;[...$('tpls').children].forEach(x=>x.classList.toggle('on',x===b));draft={};renderSide();refresh()};
 
 /* ---------- sync ---------- */
 const ic={off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/><path d="M3 3l18 18"/></svg>',
@@ -357,15 +378,17 @@ function shared(ids,key){const s=new Set(ids.map(id=>{const v=vals.get(id);retur
 function renderInsp(){
   const ids=[...sel],B=$('inspBody'),F=$('inspFoot');
   $('insp').classList.toggle('open',ids.length>0);
-  if(!ids.length){B.innerHTML=`<div class="empty">${ic.sel}<h3>No rooms selected</h3><p>Tap rooms on the plan, draw a lasso, or pick a room type or unit to select several at once.</p></div>`;F.innerHTML='';return}
+  const cby=`<div class="sub">Colour the plan by</div><div class="cby" id="cby"><button data-c="" class="${colorBy?'':'on'}">Overall (weighted)</button>${TPL[tpl].items.map(([k,n])=>`<button data-c="${k}" class="${colorBy===k?'on':''}">${esc(n)}</button>`).join('')}</div><button class="paint" id="editW">Weights: ${TPL[tpl].items.map(([k,n])=>`${esc(n)} ${pctOf(k)}%`).join(' · ')} · Edit</button>`;
+  if(!ids.length){B.innerHTML=cby+`<div class="empty">${ic.sel}<h3>No rooms selected</h3><p>Tap rooms on the plan, draw a lasso, or pick a room type or unit to select several at once.</p></div>`;F.innerHTML='';return}
   const one=ids.length===1?byId.get(ids[0]):null;
   let h=one?`<div class="sub">${esc(one.num)} · Room ID ${one.id}</div><h3>${esc(one.name)}</h3>
    <dl class="kv"><dt>Type</dt><dd>${esc(one.type)}</dd><dt>Unit</dt><dd>${esc(one.unit||'No unit')}</dd><dt>Building</dt><dd>${esc(BLD[one.bldg]||one.bldg)}</dd><dt>Area</dt><dd>${Math.round(one.nsf)} NSF</dd></dl>`
    :`<div class="sub">Bulk update</div><h3>${ids.length} rooms selected</h3><div class="chips">${ids.slice(0,60).map(i=>{const r=byId.get(i);return `<button class="chip" data-id="${i}" title="Remove from selection">${esc(r.num.replace(/^(NP|SP|EP|WP)-1-/,''))} ✕</button>`}).join('')}${ids.length>60?`<span class="chip">+${ids.length-60} more</span>`:''}</div>`;
-  h+=`<div class="sub" style="margin-top:10px">${TPL[tpl].name} condition · values you don't touch stay as they are</div>`;
+  if(one){const a=avgOf(one);h+=`<div class="overall">${a>0?`<span class="cdot" style="background:${RC[rnd1(a)]};color:${textOn(RC[rnd1(a)])}">${rnd1(a)}</span><span>Overall <b>${a.toFixed(1)}</b> → ${LBL[rnd1(a)]} (weighted)${hasCrit(one)||TPL[tpl].items.some(([k])=>vals.get(one.id)[tpl][k]===1)?' · has a Critical condition':''}</span>`:`<span class="sub">${a==null?'Not surveyed yet':a===-1?'Overall shows once every condition is rated':'All conditions N/A'}</span>`}</div>`}
+  h+=`<div style="margin-top:12px">${cby}</div><div class="sub" style="margin-top:10px">${TPL[tpl].name} condition · values you don't touch stay as they are</div>`;
   for(const[k,n,code]of TPL[tpl].items){
     const cur=shared(ids,k),d=draft[k];
-    h+=`<div class="item"><div class="h"><b>${n}</b><span class="code">UNIFORMAT ${code}</span></div>
+    h+=`<div class="item"><div class="h"><b>${n}</b><span class="code">UNIFORMAT ${code} · weight ${pctOf(k)}%</span></div><button class="paint ${colorBy===k?'on':''}" data-paint="${k}">${colorBy===k?'Colouring the plan by this':'Colour plan by this'}</button>
      <div>${d!=null?`<span class="changed">Will set ${LBL[d]} on ${ids.length} room${ids.length>1?'s':''}</span>`:cur==='__mixed'?'<span class="mixed">Mixed values</span>':`<span class="sub">${cur==null?'Not rated':LBL[cur]}</span>`}</div>
      <div class="rate" data-k="${k}">${SC.map(([v,l])=>`<button data-v="${v}" class="${d===v?'set':''} ${d==null&&cur===v?'cur':''}" aria-label="${l}">${v||'–'}<small>${l}</small></button>`).join('')}</div></div>`;
   }
@@ -378,6 +401,9 @@ function renderInsp(){
   F.innerHTML=`<button class="ghost" id="cancel">${n?'Reset':'Done'}</button><button class="primary" id="apply" ${n?'':'disabled'}>Apply${n?` ${n} change${n>1?'s':''} to ${ids.length} room${ids.length>1?'s':''}`:''}</button>`;
 }
 $('inspBody').addEventListener('click',e=>{
+  const cb=e.target.closest('#cby button');if(cb){colorBy=cb.dataset.c||null;refresh();return}
+  const pt=e.target.closest('[data-paint]');if(pt){colorBy=colorBy===pt.dataset.paint?null:pt.dataset.paint;refresh();return}
+  if(e.target.closest('#editW')){renderW();$('wModal').hidden=false;return}
   const rb=e.target.closest('.rate button');if(rb){const k=rb.parentNode.dataset.k,v=+rb.dataset.v;draft[k]=draft[k]===v?null:v;renderInsp();return}
   const pb=e.target.closest('#pri button');if(pb){draft.pri=pb.dataset.p;renderInsp();return}
   const ch=e.target.closest('.chip[data-id]');if(ch){sel.delete(+ch.dataset.id);refresh()}
@@ -406,15 +432,16 @@ $('grab').onclick=()=>$('insp').classList.toggle('open');
 /* ---------- list view ---------- */
 function renderList(){
   const rs=rooms.filter(visible);
-  $('tbl').innerHTML=`<table><thead><tr><th></th><th>Room</th><th>Name</th><th>Type</th><th>Unit</th><th>${TPL[tpl].name}</th><th>NSF</th></tr></thead><tbody>${rs.map(r=>{const w=worst(r);return `<tr data-id="${r.id}" class="${sel.has(r.id)?'sel':''}"><td><input type="checkbox" ${sel.has(r.id)?'checked':''} aria-label="Select ${esc(r.num)}"></td><td>${esc(r.num)}</td><td>${esc(r.name)}</td><td>${esc(r.type)}</td><td>${esc((r.unit||'No unit').replace(/^Suite /,''))}</td><td><span class="dot" style="background:${colorOf(w)}"></span> ${w==null?'Not surveyed':w===-1?'In progress':LBL[w]}</td><td>${Math.round(r.nsf)}</td></tr>`}).join('')}</tbody></table>`;
+  $('tbl').innerHTML=`<table><thead><tr><th></th><th>Room</th><th>Name</th><th>Type</th><th>Unit</th><th>${colorBy?TPL[tpl].items.find(i=>i[0]===colorBy)[1]:TPL[tpl].name+' (weighted)'}</th><th>NSF</th></tr></thead><tbody>${rs.map(r=>{const w=roll(r);return `<tr data-id="${r.id}" class="${sel.has(r.id)?'sel':''}"><td><input type="checkbox" ${sel.has(r.id)?'checked':''} aria-label="Select ${esc(r.num)}"></td><td>${esc(r.num)}</td><td>${esc(r.name)}</td><td>${esc(r.type)}</td><td>${esc((r.unit||'No unit').replace(/^Suite /,''))}</td><td><span class="dot" style="background:${colorOf(w)}"></span> ${w==null?'Not surveyed':w===-1?'In progress':LBL[w]}</td><td>${Math.round(r.nsf)}</td></tr>`}).join('')}</tbody></table>`;
 }
 $('tbl').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)toggle(+tr.dataset.id)};
 
 function legend(){
-  $('legend').innerHTML=[5,4,3,2,1].map(v=>`<span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="${RC[v]}"/></svg>${v} ${LBL[v]}</span>`).join('')+
-   `<span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--rn)" stroke-width="1.5" stroke-dasharray="2 2"/></svg>In progress</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--rn)" stroke-width="2"/></svg>Not surveyed</span>`;
+  const cap=colorBy?`<b style="width:100%">Colour: ${esc(TPL[tpl].items.find(i=>i[0]===colorBy)[1])} only</b>`:`<b style="width:100%">Colour: ${esc(TPL[tpl].name)}, weighted overall</b>`;
+  $('legend').innerHTML=cap+[5,4,3,2,1].map(v=>`<span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="${RC[v]}"/></svg>${v} ${LBL[v]}</span>`).join('')+
+   (colorBy?'':`<span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${RC[1]}"/><text x="7" y="10.5" text-anchor="middle" font-size="9" font-weight="700" fill="${textOn(RC[1])}">!</text></svg>Has a Critical</span>`)+`<span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--rn)" stroke-width="1.5" stroke-dasharray="2 2"/></svg>In progress</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--rn)" stroke-width="2"/></svg>Not surveyed</span>`;
 }
-function refresh(){if(view==='plan')drawRooms();else renderList();renderInsp()}
+function refresh(){legend();if(view==='plan')drawRooms();else renderList();renderInsp()}
 new ResizeObserver(()=>{if(vb&&view==='plan'){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.h=vb.w*H/W;vb.y=cy-vb.h/2;setVB()}}).observe(svg);
 document.addEventListener('keydown',e=>{if(e.target.matches('textarea,input,select'))return;if(e.key==='Escape'){sel.clear();draft={};refresh()}if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('undoBtn').click()}if(e.key==='l')$('modes').children[1].click();if(e.key==='t')$('modes').children[0].click()});
 
@@ -447,6 +474,16 @@ $('colorsModal').onclick=e=>{if(e.target.id==='colorsModal')$('colorsModal').hid
 $('colReset').onclick=()=>{RC={...DEF};try{localStorage.removeItem('ratingColors')}catch(e){}renderColors();legend();refresh()};
 $('colRows').addEventListener('click',e=>{const b=e.target.closest('.sw button');if(!b)return;setColor(+b.closest('.crow').dataset.v,b.dataset.c)});
 $('colRows').addEventListener('change',e=>{if(!e.target.matches('.hex'))return;let h=e.target.value.trim();if(!h.startsWith('#'))h='#'+h;if(/^#[0-9a-fA-F]{6}$/.test(h))setColor(+e.target.closest('.crow').dataset.v,h);else e.target.value=RC[+e.target.closest('.crow').dataset.v]});
+
+/* ---------- condition weights (admin) ---------- */
+function pctOf(k,t=tpl){const tot=TPL[t].items.reduce((s,[i])=>s+(+WT[t][i]||0),0);return tot?Math.round(100*(+WT[t][k]||0)/tot):0}
+function saveW(){try{localStorage.setItem('condWeights',JSON.stringify(WT))}catch(e){}}
+function renderW(){$('wTitle').textContent=`${TPL[tpl].name} weights`;
+  $('wRows').innerHTML=TPL[tpl].items.map(([k,n,code])=>`<div class="wrow"><b>${esc(n)} <span class="code">${code}</span></b><input type="number" min="0" max="100" step="1" inputmode="numeric" data-w="${k}" value="${WT[tpl][k]}" aria-label="Weight for ${esc(n)}"><span class="pct" id="pct-${k}">${pctOf(k)}%</span></div>`).join('')}
+$('wRows').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;const x=Math.max(0,Math.min(100,+e.target.value||0));WT[tpl][k]=x;saveW();TPL[tpl].items.forEach(([i])=>$('pct-'+i).textContent=pctOf(i)+'%');renderSide();refresh()});
+$('wDone').onclick=()=>$('wModal').hidden=true;
+$('wModal').onclick=e=>{if(e.target.id==='wModal')$('wModal').hidden=true};
+$('wReset').onclick=()=>{WT[tpl]=eqW(tpl);saveW();renderW();renderSide();refresh()};
 
 /* ---------- survey project setup (prototype) ---------- */
 const ROLES=[['facilities_manager','Facilities manager'],['space_planner','Space planner'],['consultant','Consultant']];

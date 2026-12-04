@@ -22,6 +22,7 @@ class FloorPlanView extends StatefulWidget {
     required this.onTapRoom,
     required this.onLasso,
     this.labelOf,
+    this.flagged,
   });
   final FloorPlanData plan;
   final Set<int> activeRoomIds; // rooms on the floor being surveyed
@@ -31,6 +32,8 @@ class FloorPlanView extends StatefulWidget {
   final ValueChanged<int> onTapRoom;
   final ValueChanged<List<Offset>> onLasso;
   final String Function(int sourceRoomId)? labelOf;
+  /// Rooms that get a small red "!" flag (any Critical item).
+  final bool Function(int sourceRoomId)? flagged;
 
   @override
   State<FloorPlanView> createState() => FloorPlanViewState();
@@ -121,6 +124,7 @@ class FloorPlanViewState extends State<FloorPlanView> {
                   lasso: _lasso,
                   colors: colors,
                   labelOf: widget.labelOf,
+                  flagged: widget.flagged,
                 ),
               ),
             ),
@@ -149,7 +153,7 @@ class _PlanColors {
 
 class _PlanPainter extends CustomPainter {
   _PlanPainter({required this.plan, required this.scale, required this.visible, required this.active, required this.status,
-      required this.selected, required this.lasso, required this.colors, this.labelOf});
+      required this.selected, required this.lasso, required this.colors, this.labelOf, this.flagged});
   final FloorPlanData plan;
   final double scale;
   final Rect visible;
@@ -159,6 +163,7 @@ class _PlanPainter extends CustomPainter {
   final List<Offset>? lasso;
   final _PlanColors colors;
   final String Function(int)? labelOf;
+  final bool Function(int)? flagged;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -201,6 +206,12 @@ class _PlanPainter extends CustomPainter {
       } else {
         canvas.drawCircle(c, r, Paint()..color = ratingColor(st));
         if (st > 0 && rpx >= 9) _text(canvas, '$st', c, r * 1.15, onRating(st), bold: true);
+      }
+      if (st != 1 && (flagged?.call(room.sourceRoomId) ?? false)) {
+        final fc = c + Offset(r * .8, -r * .8);
+        canvas.drawCircle(fc, r * .45, Paint()..color = colors.background);
+        canvas.drawCircle(fc, r * .38, Paint()..color = ratingColor(1));
+        if (rpx >= 9) _text(canvas, '!', fc, r * .6, onRating(1), bold: true);
       }
       if (showLabels && labelOf != null) {
         _text(canvas, labelOf!(room.sourceRoomId), c + Offset(0, r * 1.9 + 8 / scale), 10 / scale, colors.ink);

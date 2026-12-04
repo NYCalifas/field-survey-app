@@ -169,6 +169,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
             subtitle: Text([
               if (c.items[ii].code != null && c.items[ii].code!.isNotEmpty) c.items[ii].code!,
               'note required at ${c.items[ii].noteAtOrBelow == 0 ? 'no rating' : '${c.items[ii].noteAtOrBelow} or worse'}',
+              'weight ${_fmt(c.items[ii].weight)} (${_share(c.items[ii])}% of overall)',
             ].join(' · ')),
             trailing: canEdit
                 ? Row(mainAxisSize: MainAxisSize.min, children: [
@@ -194,6 +195,14 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
     );
   }
 
+  static String _fmt(double w) => w == w.roundToDouble() ? w.toInt().toString() : w.toString();
+
+  /// Share of the room's overall rating, across all items in the template.
+  int _share(ItemDraft it) {
+    final total = _d!.categories.expand((c) => c.items).fold<double>(0, (s, i) => s + i.weight);
+    return total <= 0 ? 0 : (100 * it.weight / total).round();
+  }
+
   Future<void> _addCategory() async {
     final name = await _prompt('New category', 'e.g. Walls, Signs, Hand hygiene', '');
     if (name != null && name.isNotEmpty) setState(() => _d!.categories.add(CategoryDraft(name: name)));
@@ -209,6 +218,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
     final code = TextEditingController(text: existing?.code);
     final help = TextEditingController(text: existing?.help);
     var noteAt = existing?.noteAtOrBelow ?? 2;
+    final weight = TextEditingController(text: _fmt(existing?.weight ?? 1));
     final ok = await showCupertinoDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -229,6 +239,10 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
               children: const {0: Text('Never'), 1: Text('1'), 2: Text('≤2'), 3: Text('≤3')},
               onValueChanged: (v) => setLocal(() => noteAt = v ?? noteAt),
             ),
+            const SizedBox(height: 8),
+            const Text('Weight in the overall room rating'),
+            const SizedBox(height: 4),
+            CupertinoTextField(controller: weight, placeholder: '1', keyboardType: const TextInputType.numberWithOptions(decimal: true)),
           ]),
           actions: [
             CupertinoDialogAction(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -238,15 +252,17 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
       ),
     );
     if (ok != true || name.text.trim().isEmpty) return;
+    final w = (double.tryParse(weight.text.trim()) ?? 1).clamp(0, 1000).toDouble();
     setState(() {
       if (existing == null) {
-        c.items.add(ItemDraft(name: name.text.trim(), code: code.text, help: help.text, noteAtOrBelow: noteAt));
+        c.items.add(ItemDraft(name: name.text.trim(), code: code.text, help: help.text, noteAtOrBelow: noteAt, weight: w));
       } else {
         existing
           ..name = name.text.trim()
           ..code = code.text
           ..help = help.text
-          ..noteAtOrBelow = noteAt;
+          ..noteAtOrBelow = noteAt
+          ..weight = w;
       }
     });
   }

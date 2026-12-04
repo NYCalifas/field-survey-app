@@ -11,12 +11,13 @@ import '../domain/session.dart';
 import 'db.dart';
 
 class ItemDraft {
-  ItemDraft({this.itemKey, required this.name, this.code, this.help, this.noteAtOrBelow = 2});
+  ItemDraft({this.itemKey, required this.name, this.code, this.help, this.noteAtOrBelow = 2, this.weight = 1});
   String? itemKey; // stable across versions; generated for new items
   String name;
   String? code;
   String? help;
   int noteAtOrBelow;
+  double weight; // relative weight in the room's overall rating
 }
 
 class CategoryDraft {
@@ -71,7 +72,7 @@ class TemplateRepo {
     for (final c in cats) {
       final items = await (db.select(db.templateItems)..where((i) => i.categoryId.equals(c.id))..orderBy([(i) => OrderingTerm(expression: i.sortOrder)])).get();
       d.categories.add(CategoryDraft(name: c.name, items: [
-        for (final i in items) ItemDraft(itemKey: i.itemKey, name: i.name, code: i.uniformat, help: i.helpText, noteAtOrBelow: i.noteRequiredAtOrBelow),
+        for (final i in items) ItemDraft(itemKey: i.itemKey, name: i.name, code: i.uniformat, help: i.helpText, noteAtOrBelow: i.noteRequiredAtOrBelow, weight: i.weight),
       ]));
     }
     return d;
@@ -111,7 +112,7 @@ class TemplateRepo {
           await db.into(db.templateItems).insert(TemplateItemsCompanion.insert(
               id: '$id/${it.itemKey}', orgId: session.orgId, categoryId: cid, itemKey: it.itemKey!, name: it.name.trim(),
               uniformat: Value(it.code?.trim().isEmpty ?? true ? null : it.code!.trim()), helpText: Value(it.help),
-              noteRequiredAtOrBelow: Value(it.noteAtOrBelow), sortOrder: ii, dirty: const Value(true)));
+              noteRequiredAtOrBelow: Value(it.noteAtOrBelow), weight: Value(it.weight < 0 ? 0 : it.weight), sortOrder: ii, dirty: const Value(true)));
         }
       }
       await _audit(id, 'save-draft');

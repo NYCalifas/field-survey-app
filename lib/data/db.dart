@@ -111,6 +111,9 @@ class TemplateItems extends Table with SyncColumns {
   /// Ratings at or below this score require a note or photo.
   IntColumn get noteRequiredAtOrBelow => integer().withDefault(const Constant(2))();
   RealColumn get defaultCost => real().nullable()();
+  /// Relative weight in the room's overall rating (weighted average). Any
+  /// positive number; shares are normalised over the rated items.
+  RealColumn get weight => real().withDefault(const Constant(1))();
   IntColumn get sortOrder => integer()();
 }
 
@@ -293,7 +296,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -305,6 +308,7 @@ class AppDatabase extends _$AppDatabase {
               await m.createTable(t);
             }
           }
+          if (from < 3) await m.addColumn(templateItems, templateItems.weight);
         },
       );
 

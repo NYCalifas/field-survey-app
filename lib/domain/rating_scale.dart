@@ -70,6 +70,22 @@ int? worstRating(Iterable<int?> ratings) {
   return scored.isEmpty ? 0 : scored.reduce((a, b) => a < b ? a : b);
 }
 
+/// Weighted average of rated items, N/A (0) left out and the remaining
+/// weights re-balanced. Returns null when nothing is rated, 0 when every
+/// rated item is N/A. Falls back to the worst rating if all weights are 0.
+double? weightedAverage(Iterable<(int?, double)> ratings) {
+  final rated = [for (final (r, w) in ratings) if (r != null) (r, w)];
+  if (rated.isEmpty) return null;
+  final scored = [for (final (r, w) in rated) if (r > 0) (r, w < 0 ? 0.0 : w)];
+  if (scored.isEmpty) return 0;
+  final total = scored.fold<double>(0, (s, e) => s + e.$2);
+  if (total <= 0) return worstRating(scored.map((e) => e.$1))!.toDouble();
+  return scored.fold<double>(0, (s, e) => s + e.$1 * e.$2) / total;
+}
+
+/// Rounds an average to the nearest whole rating (half rounds up), 1..5.
+int? roundRating(double? avg) => avg == null ? null : avg <= 0 ? 0 : (avg + 1e-9).round().clamp(1, 5);
+
 enum Priority { immediate, shortTerm, longTerm }
 
 extension PriorityLabel on Priority {
