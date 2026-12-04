@@ -67,8 +67,8 @@ class AdminScreen extends ConsumerWidget {
               ),
               CupertinoListTile(
                 leading: const Icon(CupertinoIcons.paintbrush),
-                title: const Text('Rating colours'),
-                subtitle: const Text('Colour of each condition rating on plans, lists and reports'),
+                title: const Text('Rating colors'),
+                subtitle: const Text('Color of each condition rating on plans, lists and reports'),
                 trailing: const CupertinoListTileChevron(),
                 onTap: can('templates.edit') ? () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const RatingColorsScreen())) : null,
               ),

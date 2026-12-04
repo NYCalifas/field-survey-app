@@ -7,7 +7,7 @@ import '../../ui/colors.dart';
 import 'plan_model.dart';
 import 'plan_selection.dart';
 
-/// Status of a room for colouring: null = not surveyed, -1 = in progress,
+/// Status of a room for coloring: null = not surveyed, -1 = in progress,
 /// 0 = all N/A, 1..5 = worst rating.
 typedef RoomStatus = int? Function(int sourceRoomId);
 
@@ -199,7 +199,7 @@ class _PlanPainter extends CustomPainter {
         canvas.drawCircle(c, r * 1.75, Paint()..style = PaintingStyle.stroke..color = colors.selection..strokeWidth = 2.2 / scale);
       }
       if (st == null || st < 0) {
-        // Not surveyed: hollow ring. In progress: ring with a dot (shape, not colour alone).
+        // Not surveyed: hollow ring. In progress: ring with a dot (shape, not color alone).
         canvas.drawCircle(c, r, Paint()..color = colors.background);
         canvas.drawCircle(c, r, Paint()..style = PaintingStyle.stroke..color = CupertinoColors.systemGrey..strokeWidth = 2 / scale);
         if (st == -1) canvas.drawCircle(c, r * .35, Paint()..color = CupertinoColors.systemGrey);

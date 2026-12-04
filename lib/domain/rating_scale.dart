@@ -99,18 +99,18 @@ extension PriorityLabel on Priority {
       };
 }
 
-// ---------- Colour accessibility (WCAG 2.2) ----------
+// ---------- Color accessibility (WCAG 2.2) ----------
 
 double _channel(int c) {
   final s = c / 255.0;
   return s <= 0.03928 ? s / 12.92 : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
 }
 
-/// Relative luminance of an ARGB colour.
+/// Relative luminance of an ARGB color.
 double relativeLuminance(int argb) =>
     0.2126 * _channel((argb >> 16) & 0xFF) + 0.7152 * _channel((argb >> 8) & 0xFF) + 0.0722 * _channel(argb & 0xFF);
 
-/// WCAG contrast ratio between two colours, 1 to 21.
+/// WCAG contrast ratio between two colors, 1 to 21.
 double contrastRatio(int a, int b) {
   final la = relativeLuminance(a), lb = relativeLuminance(b);
   return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);

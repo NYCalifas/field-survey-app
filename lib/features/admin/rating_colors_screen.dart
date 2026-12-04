@@ -7,8 +7,8 @@ import '../../domain/rating_scale.dart';
 import '../../providers.dart';
 import '../../ui/colors.dart';
 
-/// Admin: choose the colour for each rating. Changes sync to every device.
-/// Shows a live preview and flags colours that are hard to see on the plan
+/// Admin: choose the color for each rating. Changes sync to every device.
+/// Shows a live preview and flags colors that are hard to see on the plan
 /// (WCAG 2.2 non-text contrast, 3:1) or too close to another rating.
 class RatingColorsScreen extends ConsumerStatefulWidget {
   const RatingColorsScreen({super.key});
@@ -16,7 +16,7 @@ class RatingColorsScreen extends ConsumerStatefulWidget {
   ConsumerState<RatingColorsScreen> createState() => _RatingColorsScreenState();
 }
 
-/// iOS system colours (light), plus darker variants that pass 3:1 on white.
+/// iOS system colors (light), plus darker variants that pass 3:1 on white.
 const palette = <int>[
   0xFF248A3D, 0xFF34C759, 0xFF30B0C7, 0xFF007AFF, 0xFF5856D6, 0xFFAF52DE,
   0xFFFFCC00, 0xFFB25000, 0xFFFF9500, 0xFFC93400, 0xFFFF3B30, 0xFFD70015,
@@ -38,7 +38,7 @@ class _RatingColorsScreenState extends ConsumerState<RatingColorsScreen> {
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Rating colours'),
+        middle: const Text('Rating colors'),
         // Cancel leaves without saving and returns to Admin.
         leading: CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
         trailing: CupertinoButton(
@@ -67,7 +67,7 @@ class _RatingColorsScreenState extends ConsumerState<RatingColorsScreen> {
           ),
           CupertinoListSection.insetGrouped(
             header: const Text('Ratings'),
-            footer: const Text('Every device picks up new colours at its next sync. The number on each dot stays, so colour is never the only signal.'),
+            footer: const Text('Every device picks up new colors at its next sync. The number on each dot stays, so color is never the only signal.'),
             children: [
               for (final v in scale.values)
                 CupertinoListTile(
@@ -83,7 +83,7 @@ class _RatingColorsScreenState extends ConsumerState<RatingColorsScreen> {
           ),
           CupertinoListSection.insetGrouped(children: [
             CupertinoListTile(
-              title: const Text('Reset to standard colours', style: TextStyle(color: CupertinoColors.systemRed)),
+              title: const Text('Reset to standard colors', style: TextStyle(color: CupertinoColors.systemRed)),
               onTap: () => setState(() => _colors = {for (final v in ConditionScale.standard.values) v.value: v.colorHex}),
             ),
           ]),
@@ -96,7 +96,7 @@ class _RatingColorsScreenState extends ConsumerState<RatingColorsScreen> {
     final c = contrastRatio(v.colorHex, planBackground);
     for (final o in scale.values) {
       if (o.value != v.value && !o.excluded && !v.excluded && _distance(o.colorHex, v.colorHex) < 40) {
-        return 'Looks like ${o.label}: pick a more distinct colour';
+        return 'Looks like ${o.label}: pick a more distinct color';
       }
     }
     if (c < 3 && !v.excluded) return 'Low contrast on the plan (${c.toStringAsFixed(1)}:1; 3:1 recommended)';
@@ -140,7 +140,7 @@ class _PickerSheetState extends State<_PickerSheet> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Colour for ${widget.rating.label}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+            Text('Color for ${widget.rating.label}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),
             Wrap(spacing: 10, runSpacing: 10, children: [
               for (final c in palette)

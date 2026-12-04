@@ -57,7 +57,7 @@ const permissionLabels = <String, String>{
   'export': 'Export to Excel',
   'import.base': 'Import Starfish data and floor plans',
   'import.results': 'Import condition results from Excel',
-  'templates.edit': 'Edit templates and rating colours',
+  'templates.edit': 'Edit templates and rating colors',
   'users.manage': 'Manage users',
   'roles.manage': 'Change role permissions',
 };

@@ -17,7 +17,7 @@ Pilot scope (phase 0/MVP). Spec: the "Field Survey Evaluation App: Development P
 | Survey projects: details, locations (with inheritance and exclusions), floor plans, components, per-role visibility, team, copy | `lib/data/projects.dart`, `lib/features/projects/` | done |
 | Template builder: any assessment type, categories, items, codes, note rules, draft/publish versions | `lib/data/template_repo.dart`, `lib/features/admin/templates_screen.dart` | done |
 | Roles and permissions: admin switches per role (admin can't be locked out) | `lib/domain/session.dart`, `lib/features/admin/roles_screen.dart` | done |
-| Admin-configurable rating colours with WCAG contrast check | `lib/features/admin/rating_colors_screen.dart` | done |
+| Admin-configurable rating colors with WCAG contrast check | `lib/features/admin/rating_colors_screen.dart` | done |
 | Bulk update, only touched fields, undo, locked surveys reject changes | `lib/data/repository.dart` | done |
 | Floor plan: tap, lasso, select by type or unit, bulk panel, legend | `lib/features/floor_plan/`, `lib/features/survey/` | done (DXF tags) |
 | Room checklist, "rate unrated Good", required note for Poor/Critical, report wrong data | `lib/features/survey/room_screen.dart` | done |

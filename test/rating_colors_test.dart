@@ -14,7 +14,7 @@ void main() {
     expect(textColorOn(0xFF1D1D1F), 0xFFFFFFFF);
   });
 
-  test('admin colour change is stored, synced, audited and survives bad data', () async {
+  test('admin color change is stored, synced, audited and survives bad data', () async {
     final db = AppDatabase(NativeDatabase.memory());
     final repo = Repository(db, const AppSession(orgId: ynhhOrgId, userId: 'admin', deviceId: 'd', role: Role.admin));
     await repo.seedStarterTemplatesIfEmpty();

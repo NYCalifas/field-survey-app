@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import '../features/sync/sync_service.dart';
 import '../providers.dart';
 
-/// Always-visible connection badge: icon plus word, never colour alone.
+/// Always-visible connection badge: icon plus word, never color alone.
 class ConnectionBadge extends ConsumerWidget {
   const ConnectionBadge({super.key});
   @override

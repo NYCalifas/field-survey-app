@@ -135,7 +135,7 @@ class Repository {
   Stream<ConditionScale> watchScale() => (db.select(db.ratingScales)..limit(1)).watchSingleOrNull().map(
       (r) => r == null ? ConditionScale.standard : ConditionScale.fromStored(r.id, r.name, r.valuesJson));
 
-  /// Admin: change rating colours. Synced to every device and audited.
+  /// Admin: change rating colors. Synced to every device and audited.
   Future<void> updateScaleColors(Map<int, int> colorsByValue) async {
     final row = await (db.select(db.ratingScales)..limit(1)).getSingleOrNull();
     if (row == null) {

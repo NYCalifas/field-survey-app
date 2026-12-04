@@ -34,9 +34,9 @@ class BulkPanel extends StatefulWidget {
   final ValueChanged<Room> onOpenRoom;
   final VoidCallback onDone;
   final bool locked;
-  /// Item weights for the overall (weighted average) room colour.
+  /// Item weights for the overall (weighted average) room color.
   final Map<String, double> weights;
-  /// Item the plan is coloured by; null = weighted overall.
+  /// Item the plan is colored by; null = weighted overall.
   final String? colorBy;
   final ValueChanged<String?>? onColorBy;
 
@@ -77,7 +77,7 @@ class _BulkPanelState extends State<BulkPanel> {
     return total <= 0 ? 0 : (100 * (widget.weights[itemKey] ?? 1) / total).round();
   }
 
-  /// "Colour the plan by" chips: overall, or one condition.
+  /// "Color the plan by" chips: overall, or one condition.
   Widget _colorByChips(BuildContext context) {
     final cb = widget.onColorBy;
     if (cb == null) return const SizedBox.shrink();
@@ -102,7 +102,7 @@ class _BulkPanelState extends State<BulkPanel> {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Colour the plan by', style: TextStyle(fontSize: 13, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
+      Text('Color the plan by', style: TextStyle(fontSize: 13, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
       const SizedBox(height: 6),
       Wrap(spacing: 6, runSpacing: 6, children: [
         chip('Overall (weighted)', null),
@@ -227,7 +227,15 @@ class _BulkPanelState extends State<BulkPanel> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(it.name, style: const TextStyle(fontWeight: FontWeight.w600))),
+          // The item name also toggles "color the plan by this".
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onColorBy == null ? null : () => widget.onColorBy!(widget.colorBy == it.itemKey ? null : it.itemKey),
+              child: Text(it.name,
+                  style: TextStyle(fontWeight: FontWeight.w600, color: widget.colorBy == it.itemKey ? CupertinoColors.activeBlue : null)),
+            ),
+          ),
           Text([if (it.uniformat != null) 'UNIFORMAT ${it.uniformat}', 'weight ${_share(it.itemKey)}%'].join(' · '),
               style: TextStyle(fontSize: 11, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
         ]),
@@ -236,7 +244,7 @@ class _BulkPanelState extends State<BulkPanel> {
             padding: EdgeInsets.zero,
             minimumSize: const Size(0, 28),
             onPressed: () => widget.onColorBy!(widget.colorBy == it.itemKey ? null : it.itemKey),
-            child: Text(widget.colorBy == it.itemKey ? 'Colouring the plan by this' : 'Colour plan by this',
+            child: Text(widget.colorBy == it.itemKey ? 'Coloring the plan by this' : 'Color plan by this',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: widget.colorBy == it.itemKey ? CupertinoColors.secondaryLabel.resolveFrom(context) : CupertinoColors.activeBlue)),
           ),
         status,

@@ -56,7 +56,7 @@ class ObservationIndex {
   final String templateId;
   final Map<String, Map<String, Observation>> byRoom = {};
 
-  /// Room colour status: null = not surveyed, -1 = in progress, 0 = all N/A,
+  /// Room color status: null = not surveyed, -1 = in progress, 0 = all N/A,
   /// else the weighted average of the items, rounded to a whole rating.
   /// [weights] maps item key to weight (missing = 1).
   /// With [onlyItem], the status is that one item's own rating.

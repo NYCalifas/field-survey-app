@@ -42,7 +42,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
   Timer? _toastTimer;
   final _planKey = GlobalKey<FloorPlanViewState>();
   bool _sheetOpen = false;
-  /// null = colour by the weighted overall; otherwise one item key.
+  /// null = color by the weighted overall; otherwise one item key.
   String? _colorBy;
 
   @override
@@ -151,7 +151,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
     final index = _index;
     final keys = _itemKeys, weights = _weights, colorBy = _colorBy;
     final rated = data.rooms.where((r) => (index.status(r.id, keys) ?? -1) >= 0).length;
-    int? colourOf(String roomId) => index.status(roomId, keys, weights: weights, onlyItem: colorBy);
+    int? colorOf(String roomId) => index.status(roomId, keys, weights: weights, onlyItem: colorBy);
     final colorByName = colorBy == null ? null : [for (final (_, its) in _items) ...its].where((i) => i.itemKey == colorBy).firstOrNull?.name;
 
     final panel = BulkPanel(
@@ -178,7 +178,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
                 key: _planKey,
                 plan: data.plan!,
                 activeRoomIds: data.bySource.keys.toSet(),
-                status: (id) => colourOf(data.bySource[id]!.id),
+                status: (id) => colorOf(data.bySource[id]!.id),
                 flagged: colorBy == null ? (id) => index.hasCritical(data.bySource[id]!.id, keys) : null,
                 selected: _sel.ids,
                 mode: _mode,
@@ -194,7 +194,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
                 },
               ),
             ),
-            Positioned(left: 12, bottom: 12, child: _Legend(caption: colorByName == null ? 'Colour: ${_template?.name ?? ''}, weighted overall' : 'Colour: $colorByName only', showFlag: colorBy == null)),
+            Positioned(left: 12, bottom: 12, child: _Legend(caption: colorByName == null ? 'Color: ${_template?.name ?? ''}, weighted overall' : 'Color: $colorByName only', showFlag: colorBy == null)),
             Positioned(
               right: 12,
               bottom: 12,
@@ -207,7 +207,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
           ])
         : _RoomList(
             data: data,
-            status: colourOf,
+            status: colorOf,
             selected: _sel.ids,
             onToggle: (r) => setState(() => _sel.toggle(r.sourceRoomId)),
             onOpen: _openRoom,
