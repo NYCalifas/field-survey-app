@@ -93,6 +93,9 @@ class Templates extends Table with SyncColumns {
   TextColumn get scaleId => text().references(RatingScales, #id)();
   BoolColumn get published => boolean().withDefault(const Constant(false))();
   BoolColumn get optionalPack => boolean().withDefault(const Constant(false))();
+  /// What the template rates: 'room' now; 'asset' (pins on the plan) in phase 2.
+  /// See docs/assets-phase2.md.
+  TextColumn get subjectType => text().withDefault(const Constant('room'))();
 }
 
 @DataClassName('TemplateCategory')
@@ -231,6 +234,8 @@ class Photos extends Table with SyncColumns {
   TextColumn get roomId => text().references(Rooms, #id)();
   TextColumn get templateId => text().nullable()();
   TextColumn get itemKey => text().nullable()(); // optional component tag
+  /// Phase 2: the asset (pin) the photo shows; roomId stays the room it is in.
+  TextColumn get assetId => text().nullable()();
   TextColumn get caption => text().nullable()();
   TextColumn get takenBy => text()();
   DateTimeColumn get takenAt => dateTime()();
@@ -318,7 +323,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -336,6 +341,10 @@ class AppDatabase extends _$AppDatabase {
             // Photos were not used before v5; reshape the table (room + optional component).
             await m.deleteTable('photos');
             await m.createTable(photos);
+          }
+          if (from < 6) {
+            await m.addColumn(templates, templates.subjectType);
+            await m.addColumn(photos, photos.assetId);
           }
         },
       );

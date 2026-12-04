@@ -83,9 +83,9 @@ class Repository {
 
   /// Latest published version of each template. Archived templates are left
   /// out unless [includeArchived] (projects that already use one keep it).
-  Future<List<Template>> publishedTemplates({bool includeOptional = false, bool includeArchived = false}) async {
+  Future<List<Template>> publishedTemplates({bool includeOptional = false, bool includeArchived = false, String subjectType = 'room'}) async {
     final all = await (db.select(db.templates)
-          ..where((t) => t.published.equals(true) & (includeArchived ? const Constant(true) : t.retired.equals(false)))
+          ..where((t) => t.published.equals(true) & t.subjectType.equals(subjectType) & (includeArchived ? const Constant(true) : t.retired.equals(false)))
           ..orderBy([(t) => OrderingTerm(expression: t.name)]))
         .get();
     // Latest published version per key.

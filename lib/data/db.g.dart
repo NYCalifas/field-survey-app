@@ -4700,6 +4700,18 @@ class $TemplatesTable extends Templates
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _subjectTypeMeta = const VerificationMeta(
+    'subjectType',
+  );
+  @override
+  late final GeneratedColumn<String> subjectType = GeneratedColumn<String>(
+    'subject_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('room'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4715,6 +4727,7 @@ class $TemplatesTable extends Templates
     scaleId,
     published,
     optionalPack,
+    subjectType,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4823,6 +4836,15 @@ class $TemplatesTable extends Templates
         ),
       );
     }
+    if (data.containsKey('subject_type')) {
+      context.handle(
+        _subjectTypeMeta,
+        subjectType.isAcceptableOrUnknown(
+          data['subject_type']!,
+          _subjectTypeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4884,6 +4906,10 @@ class $TemplatesTable extends Templates
         DriftSqlType.bool,
         data['${effectivePrefix}optional_pack'],
       )!,
+      subjectType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject_type'],
+      )!,
     );
   }
 
@@ -4907,6 +4933,10 @@ class Template extends DataClass implements Insertable<Template> {
   final String scaleId;
   final bool published;
   final bool optionalPack;
+
+  /// What the template rates: 'room' now; 'asset' (pins on the plan) in phase 2.
+  /// See docs/assets-phase2.md.
+  final String subjectType;
   const Template({
     required this.id,
     required this.orgId,
@@ -4921,6 +4951,7 @@ class Template extends DataClass implements Insertable<Template> {
     required this.scaleId,
     required this.published,
     required this.optionalPack,
+    required this.subjectType,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4940,6 +4971,7 @@ class Template extends DataClass implements Insertable<Template> {
     map['scale_id'] = Variable<String>(scaleId);
     map['published'] = Variable<bool>(published);
     map['optional_pack'] = Variable<bool>(optionalPack);
+    map['subject_type'] = Variable<String>(subjectType);
     return map;
   }
 
@@ -4960,6 +4992,7 @@ class Template extends DataClass implements Insertable<Template> {
       scaleId: Value(scaleId),
       published: Value(published),
       optionalPack: Value(optionalPack),
+      subjectType: Value(subjectType),
     );
   }
 
@@ -4982,6 +5015,7 @@ class Template extends DataClass implements Insertable<Template> {
       scaleId: serializer.fromJson<String>(json['scaleId']),
       published: serializer.fromJson<bool>(json['published']),
       optionalPack: serializer.fromJson<bool>(json['optionalPack']),
+      subjectType: serializer.fromJson<String>(json['subjectType']),
     );
   }
   @override
@@ -5001,6 +5035,7 @@ class Template extends DataClass implements Insertable<Template> {
       'scaleId': serializer.toJson<String>(scaleId),
       'published': serializer.toJson<bool>(published),
       'optionalPack': serializer.toJson<bool>(optionalPack),
+      'subjectType': serializer.toJson<String>(subjectType),
     };
   }
 
@@ -5018,6 +5053,7 @@ class Template extends DataClass implements Insertable<Template> {
     String? scaleId,
     bool? published,
     bool? optionalPack,
+    String? subjectType,
   }) => Template(
     id: id ?? this.id,
     orgId: orgId ?? this.orgId,
@@ -5032,6 +5068,7 @@ class Template extends DataClass implements Insertable<Template> {
     scaleId: scaleId ?? this.scaleId,
     published: published ?? this.published,
     optionalPack: optionalPack ?? this.optionalPack,
+    subjectType: subjectType ?? this.subjectType,
   );
   Template copyWithCompanion(TemplatesCompanion data) {
     return Template(
@@ -5054,6 +5091,9 @@ class Template extends DataClass implements Insertable<Template> {
       optionalPack: data.optionalPack.present
           ? data.optionalPack.value
           : this.optionalPack,
+      subjectType: data.subjectType.present
+          ? data.subjectType.value
+          : this.subjectType,
     );
   }
 
@@ -5072,7 +5112,8 @@ class Template extends DataClass implements Insertable<Template> {
           ..write('discipline: $discipline, ')
           ..write('scaleId: $scaleId, ')
           ..write('published: $published, ')
-          ..write('optionalPack: $optionalPack')
+          ..write('optionalPack: $optionalPack, ')
+          ..write('subjectType: $subjectType')
           ..write(')'))
         .toString();
   }
@@ -5092,6 +5133,7 @@ class Template extends DataClass implements Insertable<Template> {
     scaleId,
     published,
     optionalPack,
+    subjectType,
   );
   @override
   bool operator ==(Object other) =>
@@ -5109,7 +5151,8 @@ class Template extends DataClass implements Insertable<Template> {
           other.discipline == this.discipline &&
           other.scaleId == this.scaleId &&
           other.published == this.published &&
-          other.optionalPack == this.optionalPack);
+          other.optionalPack == this.optionalPack &&
+          other.subjectType == this.subjectType);
 }
 
 class TemplatesCompanion extends UpdateCompanion<Template> {
@@ -5126,6 +5169,7 @@ class TemplatesCompanion extends UpdateCompanion<Template> {
   final Value<String> scaleId;
   final Value<bool> published;
   final Value<bool> optionalPack;
+  final Value<String> subjectType;
   final Value<int> rowid;
   const TemplatesCompanion({
     this.id = const Value.absent(),
@@ -5141,6 +5185,7 @@ class TemplatesCompanion extends UpdateCompanion<Template> {
     this.scaleId = const Value.absent(),
     this.published = const Value.absent(),
     this.optionalPack = const Value.absent(),
+    this.subjectType = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TemplatesCompanion.insert({
@@ -5157,6 +5202,7 @@ class TemplatesCompanion extends UpdateCompanion<Template> {
     required String scaleId,
     this.published = const Value.absent(),
     this.optionalPack = const Value.absent(),
+    this.subjectType = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        orgId = Value(orgId),
@@ -5179,6 +5225,7 @@ class TemplatesCompanion extends UpdateCompanion<Template> {
     Expression<String>? scaleId,
     Expression<bool>? published,
     Expression<bool>? optionalPack,
+    Expression<String>? subjectType,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5195,6 +5242,7 @@ class TemplatesCompanion extends UpdateCompanion<Template> {
       if (scaleId != null) 'scale_id': scaleId,
       if (published != null) 'published': published,
       if (optionalPack != null) 'optional_pack': optionalPack,
+      if (subjectType != null) 'subject_type': subjectType,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5213,6 +5261,7 @@ class TemplatesCompanion extends UpdateCompanion<Template> {
     Value<String>? scaleId,
     Value<bool>? published,
     Value<bool>? optionalPack,
+    Value<String>? subjectType,
     Value<int>? rowid,
   }) {
     return TemplatesCompanion(
@@ -5229,6 +5278,7 @@ class TemplatesCompanion extends UpdateCompanion<Template> {
       scaleId: scaleId ?? this.scaleId,
       published: published ?? this.published,
       optionalPack: optionalPack ?? this.optionalPack,
+      subjectType: subjectType ?? this.subjectType,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5275,6 +5325,9 @@ class TemplatesCompanion extends UpdateCompanion<Template> {
     if (optionalPack.present) {
       map['optional_pack'] = Variable<bool>(optionalPack.value);
     }
+    if (subjectType.present) {
+      map['subject_type'] = Variable<String>(subjectType.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5297,6 +5350,7 @@ class TemplatesCompanion extends UpdateCompanion<Template> {
           ..write('scaleId: $scaleId, ')
           ..write('published: $published, ')
           ..write('optionalPack: $optionalPack, ')
+          ..write('subjectType: $subjectType, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -9219,6 +9273,17 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _assetIdMeta = const VerificationMeta(
+    'assetId',
+  );
+  @override
+  late final GeneratedColumn<String> assetId = GeneratedColumn<String>(
+    'asset_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _captionMeta = const VerificationMeta(
     'caption',
   );
@@ -9320,6 +9385,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     roomId,
     templateId,
     itemKey,
+    assetId,
     caption,
     takenBy,
     takenAt,
@@ -9404,6 +9470,12 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
       context.handle(
         _itemKeyMeta,
         itemKey.isAcceptableOrUnknown(data['item_key']!, _itemKeyMeta),
+      );
+    }
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
       );
     }
     if (data.containsKey('caption')) {
@@ -9509,6 +9581,10 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
         DriftSqlType.string,
         data['${effectivePrefix}item_key'],
       ),
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}asset_id'],
+      ),
       caption: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}caption'],
@@ -9561,6 +9637,9 @@ class Photo extends DataClass implements Insertable<Photo> {
   final String roomId;
   final String? templateId;
   final String? itemKey;
+
+  /// Phase 2: the asset (pin) the photo shows; roomId stays the room it is in.
+  final String? assetId;
   final String? caption;
   final String takenBy;
   final DateTime takenAt;
@@ -9584,6 +9663,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     required this.roomId,
     this.templateId,
     this.itemKey,
+    this.assetId,
     this.caption,
     required this.takenBy,
     required this.takenAt,
@@ -9611,6 +9691,9 @@ class Photo extends DataClass implements Insertable<Photo> {
     }
     if (!nullToAbsent || itemKey != null) {
       map['item_key'] = Variable<String>(itemKey);
+    }
+    if (!nullToAbsent || assetId != null) {
+      map['asset_id'] = Variable<String>(assetId);
     }
     if (!nullToAbsent || caption != null) {
       map['caption'] = Variable<String>(caption);
@@ -9647,6 +9730,9 @@ class Photo extends DataClass implements Insertable<Photo> {
       itemKey: itemKey == null && nullToAbsent
           ? const Value.absent()
           : Value(itemKey),
+      assetId: assetId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(assetId),
       caption: caption == null && nullToAbsent
           ? const Value.absent()
           : Value(caption),
@@ -9680,6 +9766,7 @@ class Photo extends DataClass implements Insertable<Photo> {
       roomId: serializer.fromJson<String>(json['roomId']),
       templateId: serializer.fromJson<String?>(json['templateId']),
       itemKey: serializer.fromJson<String?>(json['itemKey']),
+      assetId: serializer.fromJson<String?>(json['assetId']),
       caption: serializer.fromJson<String?>(json['caption']),
       takenBy: serializer.fromJson<String>(json['takenBy']),
       takenAt: serializer.fromJson<DateTime>(json['takenAt']),
@@ -9704,6 +9791,7 @@ class Photo extends DataClass implements Insertable<Photo> {
       'roomId': serializer.toJson<String>(roomId),
       'templateId': serializer.toJson<String?>(templateId),
       'itemKey': serializer.toJson<String?>(itemKey),
+      'assetId': serializer.toJson<String?>(assetId),
       'caption': serializer.toJson<String?>(caption),
       'takenBy': serializer.toJson<String>(takenBy),
       'takenAt': serializer.toJson<DateTime>(takenAt),
@@ -9726,6 +9814,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     String? roomId,
     Value<String?> templateId = const Value.absent(),
     Value<String?> itemKey = const Value.absent(),
+    Value<String?> assetId = const Value.absent(),
     Value<String?> caption = const Value.absent(),
     String? takenBy,
     DateTime? takenAt,
@@ -9745,6 +9834,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     roomId: roomId ?? this.roomId,
     templateId: templateId.present ? templateId.value : this.templateId,
     itemKey: itemKey.present ? itemKey.value : this.itemKey,
+    assetId: assetId.present ? assetId.value : this.assetId,
     caption: caption.present ? caption.value : this.caption,
     takenBy: takenBy ?? this.takenBy,
     takenAt: takenAt ?? this.takenAt,
@@ -9768,6 +9858,7 @@ class Photo extends DataClass implements Insertable<Photo> {
           ? data.templateId.value
           : this.templateId,
       itemKey: data.itemKey.present ? data.itemKey.value : this.itemKey,
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
       caption: data.caption.present ? data.caption.value : this.caption,
       takenBy: data.takenBy.present ? data.takenBy.value : this.takenBy,
       takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
@@ -9794,6 +9885,7 @@ class Photo extends DataClass implements Insertable<Photo> {
           ..write('roomId: $roomId, ')
           ..write('templateId: $templateId, ')
           ..write('itemKey: $itemKey, ')
+          ..write('assetId: $assetId, ')
           ..write('caption: $caption, ')
           ..write('takenBy: $takenBy, ')
           ..write('takenAt: $takenAt, ')
@@ -9818,6 +9910,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     roomId,
     templateId,
     itemKey,
+    assetId,
     caption,
     takenBy,
     takenAt,
@@ -9841,6 +9934,7 @@ class Photo extends DataClass implements Insertable<Photo> {
           other.roomId == this.roomId &&
           other.templateId == this.templateId &&
           other.itemKey == this.itemKey &&
+          other.assetId == this.assetId &&
           other.caption == this.caption &&
           other.takenBy == this.takenBy &&
           other.takenAt == this.takenAt &&
@@ -9862,6 +9956,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
   final Value<String> roomId;
   final Value<String?> templateId;
   final Value<String?> itemKey;
+  final Value<String?> assetId;
   final Value<String?> caption;
   final Value<String> takenBy;
   final Value<DateTime> takenAt;
@@ -9882,6 +9977,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     this.roomId = const Value.absent(),
     this.templateId = const Value.absent(),
     this.itemKey = const Value.absent(),
+    this.assetId = const Value.absent(),
     this.caption = const Value.absent(),
     this.takenBy = const Value.absent(),
     this.takenAt = const Value.absent(),
@@ -9903,6 +9999,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     required String roomId,
     this.templateId = const Value.absent(),
     this.itemKey = const Value.absent(),
+    this.assetId = const Value.absent(),
     this.caption = const Value.absent(),
     required String takenBy,
     required DateTime takenAt,
@@ -9930,6 +10027,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     Expression<String>? roomId,
     Expression<String>? templateId,
     Expression<String>? itemKey,
+    Expression<String>? assetId,
     Expression<String>? caption,
     Expression<String>? takenBy,
     Expression<DateTime>? takenAt,
@@ -9951,6 +10049,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
       if (roomId != null) 'room_id': roomId,
       if (templateId != null) 'template_id': templateId,
       if (itemKey != null) 'item_key': itemKey,
+      if (assetId != null) 'asset_id': assetId,
       if (caption != null) 'caption': caption,
       if (takenBy != null) 'taken_by': takenBy,
       if (takenAt != null) 'taken_at': takenAt,
@@ -9974,6 +10073,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     Value<String>? roomId,
     Value<String?>? templateId,
     Value<String?>? itemKey,
+    Value<String?>? assetId,
     Value<String?>? caption,
     Value<String>? takenBy,
     Value<DateTime>? takenAt,
@@ -9995,6 +10095,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
       roomId: roomId ?? this.roomId,
       templateId: templateId ?? this.templateId,
       itemKey: itemKey ?? this.itemKey,
+      assetId: assetId ?? this.assetId,
       caption: caption ?? this.caption,
       takenBy: takenBy ?? this.takenBy,
       takenAt: takenAt ?? this.takenAt,
@@ -10040,6 +10141,9 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     if (itemKey.present) {
       map['item_key'] = Variable<String>(itemKey.value);
     }
+    if (assetId.present) {
+      map['asset_id'] = Variable<String>(assetId.value);
+    }
     if (caption.present) {
       map['caption'] = Variable<String>(caption.value);
     }
@@ -10083,6 +10187,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
           ..write('roomId: $roomId, ')
           ..write('templateId: $templateId, ')
           ..write('itemKey: $itemKey, ')
+          ..write('assetId: $assetId, ')
           ..write('caption: $caption, ')
           ..write('takenBy: $takenBy, ')
           ..write('takenAt: $takenAt, ')
@@ -20771,6 +20876,7 @@ typedef $$TemplatesTableCreateCompanionBuilder = TemplatesCompanion Function({
   required String scaleId,
   Value<bool> published,
   Value<bool> optionalPack,
+  Value<String> subjectType,
   Value<int> rowid,
 });
 typedef $$TemplatesTableUpdateCompanionBuilder = TemplatesCompanion Function({
@@ -20787,6 +20893,7 @@ typedef $$TemplatesTableUpdateCompanionBuilder = TemplatesCompanion Function({
   Value<String> scaleId,
   Value<bool> published,
   Value<bool> optionalPack,
+  Value<String> subjectType,
   Value<int> rowid,
 });
 
@@ -20917,6 +21024,11 @@ class $$TemplatesTableFilterComposer
 
   ColumnFilters<bool> get optionalPack => $composableBuilder(
     column: $table.optionalPack,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subjectType => $composableBuilder(
+    column: $table.subjectType,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -21063,6 +21175,11 @@ class $$TemplatesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get subjectType => $composableBuilder(
+    column: $table.subjectType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RatingScalesTableOrderingComposer get scaleId {
     final $$RatingScalesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -21135,6 +21252,11 @@ class $$TemplatesTableAnnotationComposer
 
   GeneratedColumn<bool> get optionalPack => $composableBuilder(
     column: $table.optionalPack,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get subjectType => $composableBuilder(
+    column: $table.subjectType,
     builder: (column) => column,
   );
 
@@ -21258,6 +21380,7 @@ class $$TemplatesTableTableManager
                 Value<String> scaleId = const Value.absent(),
                 Value<bool> published = const Value.absent(),
                 Value<bool> optionalPack = const Value.absent(),
+                Value<String> subjectType = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TemplatesCompanion(
                 id: id,
@@ -21273,6 +21396,7 @@ class $$TemplatesTableTableManager
                 scaleId: scaleId,
                 published: published,
                 optionalPack: optionalPack,
+                subjectType: subjectType,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -21290,6 +21414,7 @@ class $$TemplatesTableTableManager
                 required String scaleId,
                 Value<bool> published = const Value.absent(),
                 Value<bool> optionalPack = const Value.absent(),
+                Value<String> subjectType = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TemplatesCompanion.insert(
                 id: id,
@@ -21305,6 +21430,7 @@ class $$TemplatesTableTableManager
                 scaleId: scaleId,
                 published: published,
                 optionalPack: optionalPack,
+                subjectType: subjectType,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -23978,6 +24104,7 @@ typedef $$PhotosTableCreateCompanionBuilder = PhotosCompanion Function({
   required String roomId,
   Value<String?> templateId,
   Value<String?> itemKey,
+  Value<String?> assetId,
   Value<String?> caption,
   required String takenBy,
   required DateTime takenAt,
@@ -23999,6 +24126,7 @@ typedef $$PhotosTableUpdateCompanionBuilder = PhotosCompanion Function({
   Value<String> roomId,
   Value<String?> templateId,
   Value<String?> itemKey,
+  Value<String?> assetId,
   Value<String?> caption,
   Value<String> takenBy,
   Value<DateTime> takenAt,
@@ -24095,6 +24223,11 @@ class $$PhotosTableFilterComposer
 
   ColumnFilters<String> get itemKey => $composableBuilder(
     column: $table.itemKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get assetId => $composableBuilder(
+    column: $table.assetId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -24234,6 +24367,11 @@ class $$PhotosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get assetId => $composableBuilder(
+    column: $table.assetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get caption => $composableBuilder(
     column: $table.caption,
     builder: (column) => ColumnOrderings(column),
@@ -24356,6 +24494,9 @@ class $$PhotosTableAnnotationComposer
   GeneratedColumn<String> get itemKey =>
       $composableBuilder(column: $table.itemKey, builder: (column) => column);
 
+  GeneratedColumn<String> get assetId =>
+      $composableBuilder(column: $table.assetId, builder: (column) => column);
+
   GeneratedColumn<String> get caption =>
       $composableBuilder(column: $table.caption, builder: (column) => column);
 
@@ -24467,6 +24608,7 @@ class $$PhotosTableTableManager
                 Value<String> roomId = const Value.absent(),
                 Value<String?> templateId = const Value.absent(),
                 Value<String?> itemKey = const Value.absent(),
+                Value<String?> assetId = const Value.absent(),
                 Value<String?> caption = const Value.absent(),
                 Value<String> takenBy = const Value.absent(),
                 Value<DateTime> takenAt = const Value.absent(),
@@ -24487,6 +24629,7 @@ class $$PhotosTableTableManager
                 roomId: roomId,
                 templateId: templateId,
                 itemKey: itemKey,
+                assetId: assetId,
                 caption: caption,
                 takenBy: takenBy,
                 takenAt: takenAt,
@@ -24509,6 +24652,7 @@ class $$PhotosTableTableManager
                 required String roomId,
                 Value<String?> templateId = const Value.absent(),
                 Value<String?> itemKey = const Value.absent(),
+                Value<String?> assetId = const Value.absent(),
                 Value<String?> caption = const Value.absent(),
                 required String takenBy,
                 required DateTime takenAt,
@@ -24529,6 +24673,7 @@ class $$PhotosTableTableManager
                 roomId: roomId,
                 templateId: templateId,
                 itemKey: itemKey,
+                assetId: assetId,
                 caption: caption,
                 takenBy: takenBy,
                 takenAt: takenAt,

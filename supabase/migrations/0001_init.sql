@@ -180,7 +180,8 @@ create table templates (
   discipline text,
   scale_id text,
   published boolean,
-  optional_pack boolean
+  optional_pack boolean,
+  subject_type text
 );
 create index on templates (org_id, updated_at);
 create trigger templates_touch before insert or update on templates for each row execute function touch_updated_at();
@@ -300,6 +301,7 @@ create table photos (
   room_id text,
   template_id text,
   item_key text,
+  asset_id text,
   caption text,
   taken_by text,
   taken_at timestamptz,
