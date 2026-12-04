@@ -18,6 +18,9 @@ class DictationButton extends StatefulWidget {
   State<DictationButton> createState() => _DictationButtonState();
 }
 
+/// Closes the on-screen keyboard (tap outside a field, Done key, dictation).
+void hideKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+
 /// One recogniser per app: platform speech engines are single-session.
 final _speech = SpeechToText();
 bool? _available;
@@ -34,6 +37,8 @@ class _DictationButtonState extends State<DictationButton> {
       return;
     }
     _base = widget.controller.text.trimRight();
+    // Dictating needs no keyboard: close it so it doesn't cover the screen.
+    hideKeyboard();
     setState(() => _listening = true);
     await _speech.listen(
       onResult: (r) {
@@ -58,6 +63,7 @@ class _DictationButtonState extends State<DictationButton> {
 
   Future<void> _stop() async {
     await _speech.stop();
+    hideKeyboard();
     if (mounted) setState(() => _listening = false);
   }
 

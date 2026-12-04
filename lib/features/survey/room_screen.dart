@@ -100,7 +100,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
         trailing: const ConnectionBadge(),
       ),
       child: SafeArea(
-        child: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+        child: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.only(bottom: 32), children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -200,6 +200,7 @@ class _ItemRowState extends State<_ItemRow> {
         const SizedBox(height: 8),
         CupertinoTextField(
           controller: _note,
+          onTapOutside: (_) => hideKeyboard(), textInputAction: TextInputAction.done, onSubmitted: (_) => hideKeyboard(), 
           placeholder: needsNote ? 'Note required for Poor or Critical' : 'Note',
           placeholderStyle: TextStyle(color: needsNote ? CupertinoColors.systemOrange : CupertinoColors.placeholderText.resolveFrom(context)),
           prefix: const Padding(padding: EdgeInsets.only(left: 8), child: Icon(CupertinoIcons.text_bubble, size: 18)),

@@ -179,6 +179,7 @@ class _PhotoDetailScreenState extends ConsumerState<PhotoDetailScreen> {
               const SizedBox(height: 10),
               CupertinoTextField(
                 controller: _caption,
+                onTapOutside: (_) => hideKeyboard(), textInputAction: TextInputAction.done, onSubmitted: (_) => hideKeyboard(), 
                 enabled: editable,
                 placeholder: 'Caption',
                 suffix: editable ? DictationButton(controller: _caption) : null,
