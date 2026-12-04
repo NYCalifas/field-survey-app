@@ -1,0 +1,74 @@
+// Excel export: one row per observation with the full location chain as
+// columns, so any report can be rebuilt in Excel. Header row is frozen.
+import 'package:excel/excel.dart';
+
+import '../../domain/rating_scale.dart';
+import '../db.dart';
+
+const observationColumns = [
+  'Site', 'Building Code', 'Building', 'Floor', 'Unit', 'Room ID', 'Room Number', 'Room Name', 'Room Type',
+  'Survey', 'Survey Status', 'Template', 'Template Version', 'Category', 'Item Key', 'Item', 'UNIFORMAT',
+  'Rating', 'Rating Label', 'Priority', 'Estimated Cost', 'Note', 'Updated (UTC)', 'Updated By Device',
+];
+
+class ExcelExporter {
+  ExcelExporter(this.db);
+  final AppDatabase db;
+
+  /// Builds the workbook bytes. [surveyIds] limits the export; null = all surveys.
+  Future<List<int>> exportObservations({List<String>? surveyIds}) async {
+    final sites = {for (final s in await db.select(db.sites).get()) s.id: s};
+    final buildings = {for (final b in await db.select(db.buildings).get()) b.id: b};
+    final floors = {for (final f in await db.select(db.floors).get()) f.id: f};
+    final units = {for (final u in await db.select(db.units).get()) u.id: u};
+    final rooms = {for (final r in await db.select(db.rooms).get()) r.id: r};
+    final surveys = {for (final s in await db.select(db.surveys).get()) s.id: s};
+    final templates = {for (final t in await db.select(db.templates).get()) t.id: t};
+    final cats = {for (final c in await db.select(db.templateCategories).get()) c.id: c};
+    final items = <String, TemplateItem>{};
+    for (final i in await db.select(db.templateItems).get()) {
+      final c = cats[i.categoryId];
+      if (c != null) items['${c.templateId}|${i.itemKey}'] = i;
+    }
+    final q = db.select(db.observations);
+    if (surveyIds != null) q.where((o) => o.surveyId.isIn(surveyIds));
+    final obs = await q.get();
+
+    final book = Excel.createExcel();
+    final sheetName = 'Observations';
+    book.rename(book.getDefaultSheet()!, sheetName);
+    final sh = book[sheetName];
+    sh.appendRow([for (final c in observationColumns) TextCellValue(c)]);
+    for (var i = 0; i < observationColumns.length; i++) {
+      sh.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0)).cellStyle = CellStyle(bold: true);
+    }
+
+    final rows = <List<CellValue?>>[];
+    for (final o in obs) {
+      final room = rooms[o.locationId];
+      final floor = room == null ? null : floors[room.floorId];
+      final b = floor == null ? null : buildings[floor.buildingId];
+      final site = b == null ? null : sites[b.siteId];
+      final unit = room?.unitId == null ? null : units[room!.unitId];
+      final t = templates[o.templateId];
+      final item = items['${o.templateId}|${o.itemKey}'];
+      final cat = item == null ? null : cats[item.categoryId];
+      final s = surveys[o.surveyId];
+      final rv = ConditionScale.standard.byValue(o.rating);
+      TextCellValue? tx(String? v) => v == null ? null : TextCellValue(v);
+      rows.add([
+        tx(site?.name), tx(b?.code), tx(b?.name), tx(floor?.name), tx(unit?.name ?? (room != null ? 'No unit' : null)),
+        room == null ? null : IntCellValue(room.sourceRoomId), tx(room?.number), tx(room?.name), tx(room?.roomType),
+        tx(s?.name), tx(s?.status), tx(t?.name), t == null ? null : IntCellValue(t.version), tx(cat?.name),
+        TextCellValue(o.itemKey), tx(item?.name), tx(item?.uniformat),
+        o.rating == null ? null : IntCellValue(o.rating!), tx(rv?.label), tx(PriorityLabel.parse(o.priority)?.label),
+        o.cost == null ? null : DoubleCellValue(o.cost!), tx(o.note), TextCellValue(o.updatedAt.toUtc().toIso8601String()), tx(o.deviceId),
+      ]);
+    }
+    rows.sort((a, b) => [0, 2, 3, 6, 11, 14].map((i) => (a[i]?.toString() ?? '').compareTo(b[i]?.toString() ?? '')).firstWhere((c) => c != 0, orElse: () => 0));
+    for (final r in rows) {
+      sh.appendRow(r);
+    }
+    return book.save()!;
+  }
+}

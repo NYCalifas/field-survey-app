@@ -1,0 +1,249 @@
+// Local offline-first database (SQLite via Drift).
+//
+// Every synced table carries: id (UUID), orgId, updatedAt, deviceId and
+// a `dirty` flag. Writes go to the local database first; the outbox
+// (see sync/outbox.dart) pushes them to the backend when online.
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+part 'db.g.dart';
+
+/// Columns shared by every synced record.
+mixin SyncColumns on Table {
+  TextColumn get id => text()();
+  TextColumn get orgId => text()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get deviceId => text().nullable()();
+  BoolColumn get dirty => boolean().withDefault(const Constant(false))();
+  BoolColumn get retired => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+// ---------- Location tree (imported from Starfish, read-only to users) ----------
+
+class Sites extends Table with SyncColumns {
+  TextColumn get code => text()();
+  TextColumn get name => text()();
+}
+
+class Buildings extends Table with SyncColumns {
+  TextColumn get siteId => text().references(Sites, #id)();
+  TextColumn get code => text()(); // Starfish "Building Code"
+  TextColumn get name => text()();
+  TextColumn get address => text().nullable()();
+  TextColumn get buildingType => text().nullable()();
+}
+
+class Floors extends Table with SyncColumns {
+  TextColumn get buildingId => text().references(Buildings, #id)();
+  TextColumn get code => text()(); // Starfish "Floor Code", unique per building
+  TextColumn get name => text()(); // Starfish "Floor"
+}
+
+/// A unit is a nursing unit or suite (Starfish "Suite Name").
+/// It belongs to a building and can span several floors.
+class Units extends Table with SyncColumns {
+  TextColumn get buildingId => text().references(Buildings, #id)();
+  TextColumn get name => text()();
+  TextColumn get typeOfCare => text().nullable()();
+}
+
+class Rooms extends Table with SyncColumns {
+  /// Starfish "Room ID": the stable key for re-imports, surveys and plans.
+  IntColumn get sourceRoomId => integer().unique()();
+  TextColumn get floorId => text().references(Floors, #id)();
+  TextColumn get unitId => text().nullable().references(Units, #id)();
+  TextColumn get number => text()(); // display only, can repeat
+  TextColumn get name => text()();
+  TextColumn get roomType => text().nullable()();
+  TextColumn get status => text().nullable()();
+  RealColumn get areaNsf => real().nullable()();
+  TextColumn get zone => text().nullable()();
+  TextColumn get subBuildingId => text().nullable()();
+  TextColumn get extraJson => text().nullable()(); // unmapped source columns
+}
+
+@DataClassName('ImportBatch')
+class ImportBatches extends Table with SyncColumns {
+  TextColumn get kind => text()(); // starfish | results | floorplan
+  TextColumn get fileName => text()();
+  TextColumn get importedBy => text()();
+  DateTimeColumn get importedAt => dateTime()();
+  IntColumn get added => integer().withDefault(const Constant(0))();
+  IntColumn get changed => integer().withDefault(const Constant(0))();
+  IntColumn get retiredCount => integer().withDefault(const Constant(0))();
+  IntColumn get rejected => integer().withDefault(const Constant(0))();
+}
+
+// ---------- Templates (admin-configured, versioned) ----------
+
+class RatingScales extends Table with SyncColumns {
+  TextColumn get name => text()();
+  /// JSON list of {value, label, color, score}; see domain/rating_scale.dart
+  TextColumn get valuesJson => text()();
+}
+
+class Templates extends Table with SyncColumns {
+  TextColumn get templateKey => text()(); // stable across versions
+  IntColumn get version => integer()();
+  TextColumn get name => text()();
+  TextColumn get discipline => text()(); // Architectural, Furniture, MEP, Space
+  TextColumn get scaleId => text().references(RatingScales, #id)();
+  BoolColumn get published => boolean().withDefault(const Constant(false))();
+  BoolColumn get optionalPack => boolean().withDefault(const Constant(false))();
+}
+
+@DataClassName('TemplateCategory')
+class TemplateCategories extends Table with SyncColumns {
+  TextColumn get templateId => text().references(Templates, #id)();
+  TextColumn get name => text()();
+  IntColumn get sortOrder => integer()();
+}
+
+class TemplateItems extends Table with SyncColumns {
+  TextColumn get categoryId => text().references(TemplateCategories, #id)();
+  TextColumn get itemKey => text()(); // stable across versions, used by Excel round-trip
+  TextColumn get name => text()();
+  TextColumn get uniformat => text().nullable()(); // e.g. C3010
+  TextColumn get helpText => text().nullable()();
+  /// Ratings at or below this score require a note or photo.
+  IntColumn get noteRequiredAtOrBelow => integer().withDefault(const Constant(2))();
+  RealColumn get defaultCost => real().nullable()();
+  IntColumn get sortOrder => integer()();
+}
+
+/// Attaches a template to a level (site/building/floor/unit/room) or a room type.
+class ParameterAssignments extends Table with SyncColumns {
+  TextColumn get level => text()(); // site|building|floor|unit|room|roomType
+  TextColumn get targetId => text()(); // location id, or room type text
+  TextColumn get templateKey => text()();
+  BoolColumn get requiredFlag => boolean().withDefault(const Constant(true))();
+  BoolColumn get inherit => boolean().withDefault(const Constant(true))();
+}
+
+// ---------- Surveys ----------
+
+class Surveys extends Table with SyncColumns {
+  TextColumn get scopeLevel => text()();
+  TextColumn get scopeId => text()();
+  TextColumn get name => text()();
+  TextColumn get surveyorId => text()();
+  TextColumn get status => text().withDefault(const Constant('draft'))(); // draft|submitted|approved|locked
+  DateTimeColumn get surveyDate => dateTime()();
+}
+
+/// One row per item per location per survey.
+class Observations extends Table with SyncColumns {
+  TextColumn get surveyId => text().references(Surveys, #id)();
+  TextColumn get locationLevel => text()();
+  TextColumn get locationId => text()();
+  TextColumn get templateId => text().references(Templates, #id)();
+  TextColumn get itemKey => text()();
+  IntColumn get rating => integer().nullable()(); // 0 = N/A
+  RealColumn get quantity => real().nullable()();
+  TextColumn get priority => text().nullable()(); // immediate|short|long
+  TextColumn get action => text().nullable()();
+  RealColumn get cost => real().nullable()();
+  TextColumn get note => text().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {surveyId, locationId, templateId, itemKey},
+      ];
+}
+
+class Photos extends Table with SyncColumns {
+  TextColumn get observationId => text().references(Observations, #id)();
+  TextColumn get localPath => text()();
+  TextColumn get remotePath => text().nullable()();
+  TextColumn get caption => text().nullable()();
+  DateTimeColumn get takenAt => dateTime()();
+  BoolColumn get uploaded => boolean().withDefault(const Constant(false))();
+}
+
+class ChangeRequests extends Table with SyncColumns {
+  TextColumn get roomId => text().references(Rooms, #id)();
+  TextColumn get field => text()();
+  TextColumn get currentValue => text().nullable()();
+  TextColumn get proposedValue => text()();
+  TextColumn get requestedBy => text()();
+  TextColumn get status => text().withDefault(const Constant('open'))();
+}
+
+// ---------- Floor plans ----------
+
+/// A floor plan version. `planJson` follows docs/floor-plan-format.md:
+/// background linework plus one entry per room with an anchor point and,
+/// when the source provides it (IFC), an outline polygon.
+/// One Revit sheet can cover the same level of several buildings (e.g. the
+/// four YSC pavilions), so a plan lists every floor it covers.
+class FloorPlans extends Table with SyncColumns {
+  TextColumn get name => text()();
+  TextColumn get floorIdsJson => text()(); // JSON list of floor ids
+  IntColumn get version => integer()();
+  TextColumn get source => text()(); // dxf-tags | ifc | dwg-polylines
+  TextColumn get planJson => text()();
+}
+
+// ---------- Device-local tables (not synced) ----------
+
+/// Append-only audit trail; synced as inserts only.
+class AuditEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get orgId => text()();
+  TextColumn get userId => text()();
+  TextColumn get deviceId => text()();
+  TextColumn get entity => text()();
+  TextColumn get entityId => text()();
+  TextColumn get action => text()(); // insert|update|bulk-update|undo|import
+  TextColumn get beforeJson => text().nullable()();
+  TextColumn get afterJson => text().nullable()();
+  DateTimeColumn get at => dateTime()();
+  BoolColumn get synced => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Changes waiting to upload. Processed in order; retried with backoff.
+@DataClassName('OutboxEntry')
+class Outbox extends Table {
+  IntColumn get seq => integer().autoIncrement()();
+  TextColumn get entity => text()(); // backend table name
+  TextColumn get entityId => text()();
+  TextColumn get op => text()(); // upsert|delete
+  TextColumn get payloadJson => text()();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+  TextColumn get lastError => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class KeyValues extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
+@DriftDatabase(tables: [
+  Sites, Buildings, Floors, Units, Rooms, ImportBatches,
+  RatingScales, Templates, TemplateCategories, TemplateItems, ParameterAssignments,
+  Surveys, Observations, Photos, ChangeRequests, FloorPlans,
+  AuditEvents, Outbox, KeyValues,
+])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
+
+  @override
+  int get schemaVersion => 1;
+
+  static QueryExecutor _open() => driftDatabase(name: 'field_survey');
+
+  Future<String?> getValue(String key) async =>
+      (await (select(keyValues)..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
+
+  Future<void> setValue(String key, String value) =>
+      into(keyValues).insertOnConflictUpdate(KeyValuesCompanion.insert(key: key, value: value));
+}

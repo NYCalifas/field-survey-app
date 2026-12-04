@@ -1,0 +1,227 @@
+import 'dart:math' as math;
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:vector_math/vector_math_64.dart' show Vector3;
+
+import '../../ui/colors.dart';
+import 'plan_model.dart';
+import 'plan_selection.dart';
+
+/// Status of a room for colouring: null = not surveyed, -1 = in progress,
+/// 0 = all N/A, 1..5 = worst rating.
+typedef RoomStatus = int? Function(int sourceRoomId);
+
+class FloorPlanView extends StatefulWidget {
+  const FloorPlanView({
+    super.key,
+    required this.plan,
+    required this.activeRoomIds,
+    required this.status,
+    required this.selected,
+    required this.mode,
+    required this.onTapRoom,
+    required this.onLasso,
+    this.labelOf,
+  });
+  final FloorPlanData plan;
+  final Set<int> activeRoomIds; // rooms on the floor being surveyed
+  final RoomStatus status;
+  final Set<int> selected;
+  final SelectMode mode;
+  final ValueChanged<int> onTapRoom;
+  final ValueChanged<List<Offset>> onLasso;
+  final String Function(int sourceRoomId)? labelOf;
+
+  @override
+  State<FloorPlanView> createState() => FloorPlanViewState();
+}
+
+class FloorPlanViewState extends State<FloorPlanView> {
+  final _tc = TransformationController();
+  List<Offset>? _lasso;
+  Size? _viewport;
+  bool _fitted = false;
+
+  double get _scale => _tc.value.getMaxScaleOnAxis();
+
+  void fit({Iterable<int>? toRooms}) {
+    final vp = _viewport;
+    if (vp == null) return;
+    Rect r = Offset.zero & widget.plan.size;
+    final ids = (toRooms ?? widget.activeRoomIds).toSet();
+    final pts = [for (final room in widget.plan.rooms) if (ids.contains(room.sourceRoomId)) room.center];
+    if (pts.isNotEmpty) {
+      final xs = pts.map((p) => p.dx), ys = pts.map((p) => p.dy);
+      r = Rect.fromLTRB(xs.reduce(math.min), ys.reduce(math.min), xs.reduce(math.max), ys.reduce(math.max)).inflate(150);
+    }
+    final s = math.min(vp.width / r.width, vp.height / r.height);
+    final dx = (vp.width - r.width * s) / 2 - r.left * s;
+    final dy = (vp.height - r.height * s) / 2 - r.top * s;
+    _tc.value = Matrix4.identity()
+      ..translateByVector3(Vector3(dx, dy, 0))
+      ..scaleByVector3(Vector3(s, s, 1));
+  }
+
+  void zoomBy(double f) {
+    final vp = _viewport;
+    if (vp == null) return;
+    final c = Offset(vp.width / 2, vp.height / 2);
+    final p = _tc.toScene(c);
+    _tc.value = _tc.value.clone()
+      ..translateByVector3(Vector3(p.dx, p.dy, 0))
+      ..scaleByVector3(Vector3(f, f, 1))
+      ..translateByVector3(Vector3(-p.dx, -p.dy, 0));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lassoMode = widget.mode == SelectMode.lasso;
+    return LayoutBuilder(builder: (context, box) {
+      _viewport = box.biggest;
+      if (!_fitted) {
+        _fitted = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => fit());
+      }
+      final colors = _PlanColors.of(context);
+      return ColoredBox(
+        color: colors.background,
+        child: InteractiveViewer(
+          transformationController: _tc,
+          constrained: false,
+          boundaryMargin: const EdgeInsets.all(double.infinity),
+          minScale: 0.01,
+          maxScale: 40,
+          panEnabled: !lassoMode,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (d) {
+              final room = hitRoom(widget.plan, d.localPosition, 16 / _scale);
+              if (room != null && widget.activeRoomIds.contains(room.sourceRoomId)) widget.onTapRoom(room.sourceRoomId);
+            },
+            onPanStart: lassoMode ? (d) => setState(() => _lasso = [d.localPosition]) : null,
+            onPanUpdate: lassoMode ? (d) => setState(() => _lasso!.add(d.localPosition)) : null,
+            onPanEnd: lassoMode
+                ? (_) {
+                    final l = _lasso;
+                    setState(() => _lasso = null);
+                    if (l != null) widget.onLasso(l);
+                  }
+                : null,
+            child: AnimatedBuilder(
+              animation: _tc,
+              builder: (context, _) => CustomPaint(
+                size: widget.plan.size,
+                painter: _PlanPainter(
+                  plan: widget.plan,
+                  scale: _scale,
+                  visible: _visibleRect(),
+                  active: widget.activeRoomIds,
+                  status: widget.status,
+                  selected: widget.selected,
+                  lasso: _lasso,
+                  colors: colors,
+                  labelOf: widget.labelOf,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    });
+  }
+
+  Rect _visibleRect() {
+    final vp = _viewport ?? Size.zero;
+    return Rect.fromPoints(_tc.toScene(Offset.zero), _tc.toScene(Offset(vp.width, vp.height)));
+  }
+}
+
+class _PlanColors {
+  _PlanColors(this.background, this.wall, this.thin, this.glazing, this.selection, this.ink);
+  final Color background, wall, thin, glazing, selection, ink;
+  static _PlanColors of(BuildContext c) {
+    final dark = CupertinoTheme.brightnessOf(c) == Brightness.dark;
+    return dark
+        ? _PlanColors(const Color(0xFF111114), const Color(0xFFD8D8DE), const Color(0xFF6E6E73), const Color(0xFF3A8FB7), const Color(0xFF0A84FF), CupertinoColors.white)
+        : _PlanColors(const Color(0xFFFBFBFD), const Color(0xFF1D1D1F), const Color(0xFF8E8E93), const Color(0xFF5AC8FA), const Color(0xFF007AFF), CupertinoColors.black);
+  }
+}
+
+class _PlanPainter extends CustomPainter {
+  _PlanPainter({required this.plan, required this.scale, required this.visible, required this.active, required this.status,
+      required this.selected, required this.lasso, required this.colors, this.labelOf});
+  final FloorPlanData plan;
+  final double scale;
+  final Rect visible;
+  final Set<int> active;
+  final RoomStatus status;
+  final Set<int> selected;
+  final List<Offset>? lasso;
+  final _PlanColors colors;
+  final String Function(int)? labelOf;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final thin = Paint()..style = PaintingStyle.stroke..color = colors.thin..strokeWidth = 0.6 / scale;
+    final glaz = Paint()..style = PaintingStyle.stroke..color = colors.glazing..strokeWidth = 0.6 / scale;
+    final wall = Paint()..style = PaintingStyle.stroke..color = colors.wall..strokeWidth = math.max(1.1 / scale, 0.9);
+    for (final k in ['detl', 'fixt', 'stair', 'door']) {
+      final p = plan.layers[k];
+      if (p != null) canvas.drawPath(p, thin);
+    }
+    if (plan.layers['glaz'] != null) canvas.drawPath(plan.layers['glaz']!, glaz);
+    if (plan.layers['wall'] != null) canvas.drawPath(plan.layers['wall']!, wall);
+
+    final rpx = (1.5 + scale * 26).clamp(3.5, 14.0);
+    final r = rpx / scale;
+    final cull = visible.inflate(r * 3);
+    final showLabels = scale > 0.32;
+    for (final room in plan.rooms) {
+      final c = room.center;
+      if (!cull.contains(c)) continue;
+      final isActive = active.contains(room.sourceRoomId);
+      final st = isActive ? status(room.sourceRoomId) : null;
+      final sel = selected.contains(room.sourceRoomId);
+
+      if (room.hasOutline) {
+        final path = Path()..addPolygon(room.outline!, true);
+        canvas.drawPath(path, Paint()..color = (st == null || st < 0 ? CupertinoColors.systemGrey3 : ratingColor(st)).withValues(alpha: isActive ? .35 : .08));
+        if (sel) canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..color = colors.selection..strokeWidth = 3 / scale);
+      }
+      if (!isActive) continue;
+      if (sel) {
+        canvas.drawCircle(c, r * 1.75, Paint()..color = colors.selection.withValues(alpha: .25));
+        canvas.drawCircle(c, r * 1.75, Paint()..style = PaintingStyle.stroke..color = colors.selection..strokeWidth = 2.2 / scale);
+      }
+      if (st == null || st < 0) {
+        // Not surveyed: hollow ring. In progress: ring with a dot (shape, not colour alone).
+        canvas.drawCircle(c, r, Paint()..color = colors.background);
+        canvas.drawCircle(c, r, Paint()..style = PaintingStyle.stroke..color = CupertinoColors.systemGrey..strokeWidth = 2 / scale);
+        if (st == -1) canvas.drawCircle(c, r * .35, Paint()..color = CupertinoColors.systemGrey);
+      } else {
+        canvas.drawCircle(c, r, Paint()..color = ratingColor(st));
+        if (st > 0 && rpx >= 9) _text(canvas, '$st', c, r * 1.15, onRating(st), bold: true);
+      }
+      if (showLabels && labelOf != null) {
+        _text(canvas, labelOf!(room.sourceRoomId), c + Offset(0, r * 1.9 + 8 / scale), 10 / scale, colors.ink);
+      }
+    }
+    final l = lasso;
+    if (l != null && l.length > 1) {
+      final p = Path()..addPolygon(l, true);
+      canvas.drawPath(p, Paint()..color = colors.selection.withValues(alpha: .12));
+      canvas.drawPath(p, Paint()..style = PaintingStyle.stroke..color = colors.selection..strokeWidth = 1.5 / scale);
+    }
+  }
+
+  void _text(Canvas canvas, String s, Offset center, double size, Color color, {bool bold = false}) {
+    final tp = TextPainter(
+      text: TextSpan(text: s, style: TextStyle(fontSize: size, color: color, fontWeight: bold ? FontWeight.w700 : FontWeight.w600)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlanPainter old) => true;
+}

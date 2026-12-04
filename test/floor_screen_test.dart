@@ -1,0 +1,88 @@
+import 'dart:convert';
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull, Column;
+import 'package:drift/native.dart';
+import 'package:field_survey/app.dart';
+import 'package:field_survey/data/db.dart';
+import 'package:field_survey/data/import/starfish_import.dart';
+import 'package:field_survey/domain/session.dart';
+import 'package:field_survey/features/sync/backend.dart';
+import 'package:field_survey/features/sync/sync_service.dart';
+import 'package:field_survey/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'starfish_import_test.dart' show header, row;
+
+void main() {
+  testWidgets('select rooms on the plan and bulk-apply a rating', (tester) async {
+    tester.view.physicalSize = const Size(1366, 1024);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const session = AppSession(orgId: ynhhOrgId, userId: 'u1', deviceId: 'd1', role: Role.admin);
+    final db = AppDatabase(NativeDatabase.memory());
+    late String floorId;
+    await tester.runAsync(() async {
+      final imp = StarfishImporter(db, session);
+      await imp.commit(await imp.preview([header, row(1, '101'), row(2, '102'), row(3, '103', suite: null)]), fileName: 't.xlsx');
+      floorId = (await db.select(db.floors).get()).single.id;
+      await db.into(db.floorPlans).insert(FloorPlansCompanion.insert(
+            id: 'p1', orgId: ynhhOrgId, name: 'plan', floorIdsJson: jsonEncode([floorId]), version: 1, source: 'dxf-tags',
+            planJson: jsonEncode({
+              'format': 'fsplan/1', 'source': 'dxf-tags', 'width': 1000, 'height': 600,
+              'layers': {'wall': 'M0 0L1000 0 1000 600 0 600 0 0M500 0L500 600'},
+              'rooms': [
+                {'sourceRoomId': 1, 'number': '101', 'anchor': [250, 300], 'outline': null},
+                {'sourceRoomId': 2, 'number': '102', 'anchor': [750, 300], 'outline': null},
+                {'sourceRoomId': 3, 'number': '103', 'anchor': [750, 500], 'outline': [[600, 420], [900, 420], [900, 580], [600, 580]]},
+              ],
+            })));
+    });
+    final sync = SyncService(db, NoBackend());
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [dbProvider.overrideWithValue(db), sessionProvider.overrideWithValue(session), syncServiceProvider.overrideWithValue(sync)],
+      child: const FieldSurveyApp(home: HomeShell()),
+    ));
+    Future<void> settle([int n = 8]) async {
+      for (var i = 0; i < n; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await settle();
+
+    // Open the building, then the floor.
+    await tester.tap(find.text('Building B1'));
+    await settle();
+    await tester.tap(find.text('1ST FLOOR'));
+    await settle(15);
+    expect(find.text('No rooms selected'), findsOneWidget);
+
+    // Select every room of type OFFICE, set Walls = 4, apply.
+    await tester.tap(find.text('Select type'));
+    await settle(4);
+    await tester.tap(find.text('OFFICE (3)'));
+    await settle(6);
+    expect(find.text('3 rooms selected'), findsOneWidget);
+    expect(find.text('Not rated'), findsWidgets);
+
+    final walls = find.ancestor(of: find.text('Walls'), matching: find.byType(Column)).first;
+    await tester.tap(find.descendant(of: walls, matching: find.text('Good')));
+    await tester.pump();
+    expect(find.textContaining('Will set Good on 3 rooms'), findsOneWidget);
+    await tester.tap(find.textContaining('Apply 1 change to 3 rooms'));
+    await settle(10);
+    final obs = await tester.runAsync(() => db.select(db.observations).get());
+    expect(obs, hasLength(3));
+    expect(obs!.every((o) => o.rating == 4 && o.itemKey == 'arch.walls'), isTrue);
+    expect(find.text('Undo'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await settle(2);
+    await tester.runAsync(() => db.close());
+  }, timeout: const Timeout(Duration(minutes: 2)));
+}
