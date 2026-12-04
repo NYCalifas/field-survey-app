@@ -33,7 +33,7 @@ void main() {
       (sourceRoomId: 9, number: '101', name: 'Other floor', floorId: 'f2'),
     ];
     final res = convertDxfToPlan(sheet, rooms);
-    expect(res.floorId, 'f1');
+    expect(res.floorIds, ['f1'], reason: 'one stray match on f2 is not enough to include it');
     expect(res.placed, 2);
     expect(res.unplaced.map((r) => r.number), ['103']);
     expect(res.tagsFound, 3);
@@ -44,6 +44,24 @@ void main() {
     expect(plan.size.height, 500);
     final r101 = plan.rooms.firstWhere((r) => r.number == '101');
     expect(r101.anchor.dy, 500 - 304, reason: 'y is flipped so the plan reads top-down');
+  });
+
+  test('a sheet covering two buildings attaches to both floors', () {
+    final two = dxf([
+      (0, 'SECTION'), (2, 'ENTITIES'),
+      (0, 'LINE'), (8, 'A-WALL'), (10, 0), (20, 0), (11, 1000), (21, 500),
+      for (final (i, n) in ['N-1', 'N-2', 'N-3', 'S-1', 'S-2', 'S-3'].indexed) ...[
+        (0, 'TEXT'), (8, 'A-AREA-IDEN'), (10, 100 + i * 100), (20, 200), (40, 8), (1, n),
+      ],
+      (0, 'ENDSEC'), (0, 'EOF'),
+    ]);
+    final res = convertDxfToPlan(two, [
+      for (final (i, n) in ['N-1', 'N-2', 'N-3'].indexed) (sourceRoomId: 10 + i, number: n, name: '', floorId: 'north-1'),
+      for (final (i, n) in ['S-1', 'S-2', 'S-3', 'S-4'].indexed) (sourceRoomId: 20 + i, number: n, name: '', floorId: 'south-1'),
+    ]);
+    expect(res.floorIds.toSet(), {'north-1', 'south-1'});
+    expect(res.placed, 6);
+    expect(res.unplaced.map((r) => r.number), ['S-4']);
   });
 
   test('no matching tags gives no plan', () {

@@ -11,10 +11,11 @@ import 'dart:math' as math;
 typedef DxfRoomRef = ({int sourceRoomId, String number, String name, String floorId});
 
 class DxfPlanResult {
-  DxfPlanResult({required this.json, required this.floorId, required this.placed, required this.unplaced, required this.tagsFound});
+  DxfPlanResult({required this.json, required this.floorIds, required this.placed, required this.unplaced, required this.tagsFound});
   /// fsplan/1 JSON, or null when no room tag matched.
   final String? json;
-  final String? floorId;
+  /// Floors the sheet covers (e.g. the 1st floor of each pavilion).
+  final List<String> floorIds;
   final int placed;
   final List<DxfRoomRef> unplaced;
   final int tagsFound;
@@ -216,23 +217,28 @@ DxfPlanResult convertDxfToPlan(String dxf, List<DxfRoomRef> rooms) {
     tags.add((text: text, x: mirrored ? -e.num(10) : e.num(10), y: e.num(20), h: e.type == 'TEXT' ? e.num(40, 7.5) : 7.5));
   }
 
-  // Pick the floor whose room numbers match the most tags.
+  // Which floors does this sheet show? One sheet often covers the same level
+  // of several buildings (Starfish keeps a floor per building), so take every
+  // floor with a good share of its rooms tagged, plus the best match.
   final byFloor = <String, Map<String, List<DxfRoomRef>>>{};
   for (final r in rooms) {
     ((byFloor[r.floorId] ??= {})[r.number.trim()] ??= []).add(r);
   }
-  String? floorId;
-  var best = 0;
+  final tagTexts = {for (final t in tags) t.text};
+  final score = <String, (int, int)>{};
   for (final f in byFloor.entries) {
-    final n = tags.where((t) => f.value.containsKey(t.text)).length;
-    if (n > best) {
-      best = n;
-      floorId = f.key;
-    }
+    final total = f.value.values.fold<int>(0, (a, l) => a + l.length);
+    final hits = f.value.entries.where((e) => tagTexts.contains(e.key)).fold<int>(0, (a, e) => a + e.value.length);
+    if (hits > 0) score[f.key] = (hits, total);
   }
-  if (floorId == null || segs.isEmpty) {
-    return DxfPlanResult(json: null, floorId: null, placed: 0, unplaced: const [], tagsFound: tags.length);
+  if (score.isEmpty || segs.isEmpty) {
+    return DxfPlanResult(json: null, floorIds: const [], placed: 0, unplaced: const [], tagsFound: tags.length);
   }
+  final bestFloor = score.entries.reduce((a, b) => a.value.$1 >= b.value.$1 ? a : b).key;
+  final floorIds = [
+    for (final e in score.entries)
+      if (e.key == bestFloor || (e.value.$1 >= 3 && e.value.$1 >= e.value.$2 * 0.25)) e.key
+  ];
 
   // ---- normalise to plan units (y down, origin top-left) ----
   var x0 = double.infinity, x1 = -double.infinity, y0 = double.infinity, y1 = -double.infinity;
@@ -263,7 +269,12 @@ DxfPlanResult convertDxfToPlan(String dxf, List<DxfRoomRef> rooms) {
     layers[c] = sb.toString();
   }
 
-  final floorRooms = byFloor[floorId]!;
+  final floorRooms = <String, List<DxfRoomRef>>{};
+  for (final f in floorIds) {
+    for (final e in byFloor[f]!.entries) {
+      (floorRooms[e.key] ??= []).addAll(e.value);
+    }
+  }
   final used = <int>{};
   final placedRooms = <Map<String, Object?>>[];
   for (final t in tags) {
@@ -281,7 +292,7 @@ DxfPlanResult convertDxfToPlan(String dxf, List<DxfRoomRef> rooms) {
     'layers': layers, 'rooms': placedRooms,
     'unplaced': [for (final r in unplaced) {'sourceRoomId': r.sourceRoomId, 'number': r.number, 'name': r.name}],
   });
-  return DxfPlanResult(json: json, floorId: floorId, placed: placedRooms.length, unplaced: unplaced, tagsFound: tags.length);
+  return DxfPlanResult(json: json, floorIds: floorIds, placed: placedRooms.length, unplaced: unplaced, tagsFound: tags.length);
 }
 
 /// Maps a point from the entity's coordinate system to world coordinates.
