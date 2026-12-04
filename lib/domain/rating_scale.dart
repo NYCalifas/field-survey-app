@@ -1,8 +1,13 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
 /// The shared 5-point condition scale (common FCA practice), plus N/A.
 /// Admins can add other scales; reports compare like with like only
 /// within one scale.
 class RatingValue {
   const RatingValue(this.value, this.label, this.meaning, this.colorHex);
+
+  RatingValue withColor(int argb) => RatingValue(value, label, meaning, argb);
   final int value; // 0 = N/A (excluded from scores)
   final String label;
   final String meaning;
@@ -32,6 +37,24 @@ class ConditionScale {
     RatingValue(0, 'N/A', 'Not present / not inspected', 0xFFAEAEB2),
   ]);
 
+  /// Admin-configured scale, as stored in rating_scales.values_json.
+  /// Missing or bad entries fall back to the standard values.
+  static ConditionScale fromStored(String id, String name, String valuesJson) {
+    try {
+      final list = (jsonDecode(valuesJson) as List).cast<Map<String, dynamic>>();
+      return ConditionScale(id, name, [
+        for (final v in list)
+          RatingValue((v['value'] as num).toInt(), v['label'] as String, v['meaning'] as String? ?? '', (v['color'] as num).toInt()),
+      ]);
+    } catch (_) {
+      return standard;
+    }
+  }
+
+  ConditionScale withColors(Map<int, int> colorsByValue) => ConditionScale(id, name, [
+        for (final v in values) colorsByValue.containsKey(v.value) ? v.withColor(colorsByValue[v.value]!) : v,
+      ]);
+
   List<Map<String, Object>> toJson() => [
         for (final v in values)
           {'value': v.value, 'label': v.label, 'meaning': v.meaning, 'color': v.colorHex},
@@ -59,3 +82,23 @@ extension PriorityLabel on Priority {
         _ => null,
       };
 }
+
+// ---------- Colour accessibility (WCAG 2.2) ----------
+
+double _channel(int c) {
+  final s = c / 255.0;
+  return s <= 0.03928 ? s / 12.92 : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
+}
+
+/// Relative luminance of an ARGB colour.
+double relativeLuminance(int argb) =>
+    0.2126 * _channel((argb >> 16) & 0xFF) + 0.7152 * _channel((argb >> 8) & 0xFF) + 0.0722 * _channel(argb & 0xFF);
+
+/// WCAG contrast ratio between two colours, 1 to 21.
+double contrastRatio(int a, int b) {
+  final la = relativeLuminance(a), lb = relativeLuminance(b);
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+/// Black or white, whichever reads better on [argb] (for the number on a dot).
+int textColorOn(int argb) => contrastRatio(argb, 0xFF000000) >= contrastRatio(argb, 0xFFFFFFFF) ? 0xFF000000 : 0xFFFFFFFF;

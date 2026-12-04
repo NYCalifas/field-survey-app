@@ -42,8 +42,11 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
   @override
   void initState() {
     super.initState();
+    activeScale.addListener(_onScale);
     _load();
   }
+
+  void _onScale() => setState(() {});
 
   @override
   void didUpdateWidget(FloorScreen old) {
@@ -79,6 +82,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
 
   @override
   void dispose() {
+    activeScale.removeListener(_onScale);
     _obsSub?.cancel();
     _toastTimer?.cancel();
     super.dispose();

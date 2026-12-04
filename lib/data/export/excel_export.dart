@@ -30,6 +30,8 @@ class ExcelExporter {
       final c = cats[i.categoryId];
       if (c != null) items['${c.templateId}|${i.itemKey}'] = i;
     }
+    final scaleRow = await (db.select(db.ratingScales)..limit(1)).getSingleOrNull();
+    final scale = scaleRow == null ? ConditionScale.standard : ConditionScale.fromStored(scaleRow.id, scaleRow.name, scaleRow.valuesJson);
     final q = db.select(db.observations);
     if (surveyIds != null) q.where((o) => o.surveyId.isIn(surveyIds));
     final obs = await q.get();
@@ -54,7 +56,7 @@ class ExcelExporter {
       final item = items['${o.templateId}|${o.itemKey}'];
       final cat = item == null ? null : cats[item.categoryId];
       final s = surveys[o.surveyId];
-      final rv = ConditionScale.standard.byValue(o.rating);
+      final rv = scale.byValue(o.rating);
       TextCellValue? tx(String? v) => v == null ? null : TextCellValue(v);
       rows.add([
         tx(site?.name), tx(b?.code), tx(b?.name), tx(floor?.name), tx(unit?.name ?? (room != null ? 'No unit' : null)),

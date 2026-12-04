@@ -15,6 +15,7 @@ import '../../data/import/xlsx_reader.dart';
 import '../../domain/session.dart';
 import '../../providers.dart';
 import '../floor_plan/plan_model.dart';
+import 'rating_colors_screen.dart';
 
 class AdminScreen extends ConsumerWidget {
   const AdminScreen({super.key});
@@ -42,6 +43,18 @@ class AdminScreen extends ConsumerWidget {
                 subtitle: const Text('Plan file made from the Revit DXF (IFC later)'),
                 trailing: const CupertinoListTileChevron(),
                 onTap: can('import.base') ? () => _importPlan(context, ref) : null,
+              ),
+            ],
+          ),
+          CupertinoListSection.insetGrouped(
+            header: const Text('Settings'),
+            children: [
+              CupertinoListTile(
+                leading: const Icon(CupertinoIcons.paintbrush),
+                title: const Text('Rating colours'),
+                subtitle: const Text('Colour of each condition rating on plans, lists and reports'),
+                trailing: const CupertinoListTileChevron(),
+                onTap: can('templates.edit') ? () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const RatingColorsScreen())) : null,
               ),
             ],
           ),

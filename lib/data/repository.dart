@@ -114,6 +114,28 @@ class Repository {
     return keys;
   }
 
+  // ---------- rating scale ----------
+
+  /// The org's rating scale (first one; the pilot has one shared scale).
+  Stream<ConditionScale> watchScale() => (db.select(db.ratingScales)..limit(1)).watchSingleOrNull().map(
+      (r) => r == null ? ConditionScale.standard : ConditionScale.fromStored(r.id, r.name, r.valuesJson));
+
+  /// Admin: change rating colours. Synced to every device and audited.
+  Future<void> updateScaleColors(Map<int, int> colorsByValue) async {
+    final row = await (db.select(db.ratingScales)..limit(1)).getSingleOrNull();
+    if (row == null) {
+      throw StateError('No rating scale yet');
+    }
+    final next = ConditionScale.fromStored(row.id, row.name, row.valuesJson).withColors(colorsByValue);
+    await db.transaction(() async {
+      await (db.update(db.ratingScales)..where((r) => r.id.equals(row.id))).write(RatingScalesCompanion(
+          valuesJson: Value(jsonEncode(next.toJson())), dirty: const Value(true), updatedAt: Value(DateTime.now().toUtc()), deviceId: Value(session.deviceId)));
+      final after = await (db.select(db.ratingScales)..where((r) => r.id.equals(row.id))).getSingle();
+      await _queue('rating_scales', row.id, after);
+      await _audit('rating_scales', row.id, 'update', row, after);
+    });
+  }
+
   // ---------- surveys ----------
 
   Future<Survey> openOrCreateSurvey({required String scopeLevel, required String scopeId, required String name}) async {

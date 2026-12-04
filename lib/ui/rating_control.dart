@@ -15,7 +15,7 @@ class RatingControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final values = ConditionScale.standard.values;
+    final values = activeScale.value.values;
     return Row(children: [
       for (final v in values)
         Expanded(

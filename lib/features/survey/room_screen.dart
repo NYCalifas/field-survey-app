@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../../data/db.dart';
 import '../../data/repository.dart';
 import '../../providers.dart';
+import '../../ui/colors.dart';
 import '../../ui/rating_control.dart';
 import '../../ui/sync_badge.dart';
 
@@ -30,8 +31,11 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   @override
   void initState() {
     super.initState();
+    activeScale.addListener(_onScale);
     _load();
   }
+
+  void _onScale() => setState(() {});
 
   Future<void> _load() async {
     final db = ref.read(dbProvider), repo = ref.read(repoProvider);
@@ -50,6 +54,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
 
   @override
   void dispose() {
+    activeScale.removeListener(_onScale);
     _sub?.cancel();
     super.dispose();
   }

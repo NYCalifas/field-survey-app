@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'features/admin/admin_screen.dart';
 import 'features/browse/sidebar.dart';
 import 'features/survey/floor_screen.dart';
+import 'domain/rating_scale.dart';
+import 'providers.dart';
+import 'ui/colors.dart';
 
 class FieldSurveyApp extends StatelessWidget {
   const FieldSurveyApp({super.key, required this.home});
@@ -27,6 +32,23 @@ class HomeShell extends ConsumerStatefulWidget {
 class _HomeShellState extends ConsumerState<HomeShell> {
   String? _floorId;
   final _detailNav = GlobalKey<NavigatorState>();
+  StreamSubscription<ConditionScale>? _scaleSub;
+
+  @override
+  void initState() {
+    super.initState();
+    final repo = ref.read(repoProvider);
+    repo.seedStarterTemplatesIfEmpty().then((_) {
+      if (!mounted) return;
+      _scaleSub = repo.watchScale().listen((s) => activeScale.value = s);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scaleSub?.cancel();
+    super.dispose();
+  }
 
   void _openAdmin() => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const AdminScreen()));
 
