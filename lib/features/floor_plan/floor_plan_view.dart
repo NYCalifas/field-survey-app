@@ -57,7 +57,7 @@ class FloorPlanViewState extends State<FloorPlanView> {
 
   void _pointerDown(PointerDownEvent e) {
     if (e.kind == PointerDeviceKind.mouse && e.buttons != kPrimaryMouseButton) return;
-    _down[e.pointer] = e.localPosition;
+    _down[e.pointer] = _tc.toScene(e.localPosition);
     if (_down.length == 1) _downAt = e.timeStamp;
     if (_down.length >= 2) {
       _pinched = true;
@@ -72,15 +72,16 @@ class FloorPlanViewState extends State<FloorPlanView> {
   void _pointerMove(PointerMoveEvent e) {
     if (widget.mode != SelectMode.lasso || _pinched || _down.length != 1 || !_down.containsKey(e.pointer)) return;
     if (_lassoPointer == null) {
-      final moved = (e.localPosition - _down[e.pointer]!).distance * _scale;
+      final here = _tc.toScene(e.localPosition);
+      final moved = (here - _down[e.pointer]!).distance * _scale;
       final waited = _downAt == null || e.kind == PointerDeviceKind.mouse || e.timeStamp - _downAt! >= _lassoDelay;
       if (moved < _lassoSlop || !waited) return;
       setState(() {
         _lassoPointer = e.pointer;
-        _lasso = [_down[e.pointer]!, e.localPosition];
+        _lasso = [_down[e.pointer]!, here];
       });
     } else if (_lassoPointer == e.pointer) {
-      setState(() => _lasso!.add(e.localPosition));
+      setState(() => _lasso!.add(_tc.toScene(e.localPosition)));
     }
   }
 
@@ -154,11 +155,19 @@ class FloorPlanViewState extends State<FloorPlanView> {
           color: colors.background,
           // In lasso mode one finger draws; two fingers (pinch) still pan and zoom.
           // With a mouse, right- or middle-drag pans in either mode.
+          // The lasso listens on the whole viewport (not just the drawing), so a
+          // lasso can start anywhere, including outside the building.
           child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: _pointerDown,
+            onPointerUp: _pointerEnd,
+            onPointerCancel: _pointerEnd,
             onPointerMove: (e) {
               if (e.kind == PointerDeviceKind.mouse && e.buttons & (kSecondaryMouseButton | kMiddleMouseButton) != 0) {
                 _tc.value = Matrix4.translationValues(e.delta.dx, e.delta.dy, 0) * _tc.value;
+                return;
               }
+              _pointerMove(e);
             },
             child: InteractiveViewer(
               transformationController: _tc,
@@ -169,33 +178,27 @@ class FloorPlanViewState extends State<FloorPlanView> {
               // In lasso mode one finger draws, so the viewer only pans once a
               // second finger is down (pinch to zoom, two-finger pan).
               panEnabled: !lassoMode || _down.length >= 2,
-              child: Listener(
-                onPointerDown: _pointerDown,
-                onPointerMove: _pointerMove,
-                onPointerUp: _pointerEnd,
-                onPointerCancel: _pointerEnd,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (d) {
-                    final room = hitRoom(widget.plan, d.localPosition, 16 / _scale);
-                    if (room != null && widget.activeRoomIds.contains(room.sourceRoomId)) widget.onTapRoom(room.sourceRoomId);
-                  },
-                  child: AnimatedBuilder(
-                    animation: _tc,
-                    builder: (context, _) => CustomPaint(
-                      size: widget.plan.size,
-                      painter: _PlanPainter(
-                        plan: widget.plan,
-                        scale: _scale,
-                        visible: _visibleRect(),
-                        active: widget.activeRoomIds,
-                        status: widget.status,
-                        selected: widget.selected,
-                        lasso: _lasso,
-                        colors: colors,
-                        labelOf: widget.labelOf,
-                        flagged: widget.flagged,
-                      ),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: (d) {
+                  final room = hitRoom(widget.plan, d.localPosition, 16 / _scale);
+                  if (room != null && widget.activeRoomIds.contains(room.sourceRoomId)) widget.onTapRoom(room.sourceRoomId);
+                },
+                child: AnimatedBuilder(
+                  animation: _tc,
+                  builder: (context, _) => CustomPaint(
+                    size: widget.plan.size,
+                    painter: _PlanPainter(
+                      plan: widget.plan,
+                      scale: _scale,
+                      visible: _visibleRect(),
+                      active: widget.activeRoomIds,
+                      status: widget.status,
+                      selected: widget.selected,
+                      lasso: _lasso,
+                      colors: colors,
+                      labelOf: widget.labelOf,
+                      flagged: widget.flagged,
                     ),
                   ),
                 ),

@@ -61,4 +61,21 @@ void main() {
     expect(lassos, isEmpty);
     expect(key.currentState!.scaleForTest, greaterThan(before));
   });
+
+  testWidgets('a lasso can start outside the drawing', (t) async {
+    final (lassos, key) = await pump(t);
+    key.currentState!.zoomBy(0.2); // zoom far out: the drawing is a small patch mid-screen
+    await t.pump();
+    final g = await t.startGesture(const Offset(5, 5)); // empty background, outside the plan
+    await t.pump(const Duration(milliseconds: 150));
+    for (final p in const [Offset(795, 5), Offset(795, 595), Offset(5, 595), Offset(5, 10)]) {
+      await g.moveTo(p, timeStamp: const Duration(milliseconds: 400));
+      await t.pump(const Duration(milliseconds: 20));
+    }
+    await g.up();
+    await t.pump();
+    expect(lassos, hasLength(1));
+    final first = lassos.single.first;
+    expect(first.dx < 0 || first.dy < 0, isTrue, reason: 'the lasso began off the drawing, in plan coordinates');
+  });
 }
