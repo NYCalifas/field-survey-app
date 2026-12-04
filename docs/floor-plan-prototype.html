@@ -512,7 +512,7 @@ $('wModal').onclick=e=>{if(e.target.id==='wModal')$('wModal').hidden=true};
 $('wReset').onclick=()=>{WT[tpl]=eqW(tpl);saveW();renderW();renderSide();refresh()};
 
 /* ---------- survey project setup (prototype) ---------- */
-let ROLES=[['facilities_manager','Facilities manager'],['space_planner','Space planner'],['consultant','Consultant']];
+let ROLES=[['facilities_manager','Facilities manager'],['space_mgmt_specialist','Space management specialist'],['consultant','Consultant']];
 let projects=[{name:'YSC 1st Floor FCA 2027',status:'Active',due:'2027-03-31',rooms:353,comps:2,team:3}];
 let P=null;const openB=new Set(),openU=new Set();
 function newDraft(){return{name:'',status:'Draft',start:new Date().toLocaleDateString('en-CA'),due:'',loc:{},plan:true,
@@ -552,7 +552,7 @@ function renderProj(){
 }
 function renderProjects(){$('projList').innerHTML=projects.map((p,i)=>`<button class="row projrow" data-pi="${i}"><span class="t">${esc(p.name)}</span><span class="sub">${esc(p.status)} · ${p.rooms} rooms${p.due?' · due '+esc(p.due):''}</span></button>`).join('')}
 $('newProj').onclick=()=>{P=newDraft();$('projTitle').textContent='New survey project';renderProj();$('projModal').hidden=false};
-$('projList').onclick=e=>{const b=e.target.closest('[data-pi]');if(!b)return;P=newDraft();const p=projects[+b.dataset.pi];P.name=p.name;P.status=p.status;P.due=p.due;P.loc[keyB('YNHH_YSC South Pavilion')]=true;P.comp.mep.on=true;P.comp.ffe.on=true;P.comp.ffe.vis=new Set(['space_planner']);$('projTitle').textContent='Edit project';renderProj();$('projModal').hidden=false};
+$('projList').onclick=e=>{const b=e.target.closest('[data-pi]');if(!b)return;P=newDraft();const p=projects[+b.dataset.pi];P.name=p.name;P.status=p.status;P.due=p.due;P.loc[keyB('YNHH_YSC South Pavilion')]=true;P.comp.mep.on=true;P.comp.ffe.on=true;P.comp.ffe.vis=new Set(['space_mgmt_specialist']);$('projTitle').textContent='Edit project';renderProj();$('projModal').hidden=false};
 $('projCancel').onclick=()=>$('projModal').hidden=true;
 $('projModal').addEventListener('click',e=>{
   if(e.target.id==='projModal'){$('projModal').hidden=true;return}
@@ -580,11 +580,11 @@ load();
 /* ---------- admin area (prototype) ---------- */
 const ASEC=[['base','Base data (Starfish)'],['plans','Floor plans'],['tpl','Templates'],['roles','Roles and permissions'],['users','Users'],['look','Rating colours and weights'],['xls','Excel import and export'],['hist','Import history']];
 const PERMS=[['project.setup','Set up survey projects'],['project.componentVisibility','Choose which roles see each component'],['survey.edit','Survey and rate rooms'],['survey.approve','Approve and lock surveys'],['changeRequest.create','Report wrong room data'],['export','Export to Excel'],['import.base','Import Starfish data and floor plans'],['import.results','Import condition results from Excel'],['templates.edit','Edit templates, colours and weights'],['users.manage','Manage users'],['roles.manage','Change role permissions']];
-const AROLES=[['admin','Admin',{b:1,d:'Runs the system: imports, templates, users and permissions.'}],['facilities_manager','Facilities manager',{b:1,d:'Sets up projects, surveys and approves.'}],['space_planner','Space planner',{b:1,d:'Surveys rooms and exports results.'}],['consultant','Consultant',{b:1,ext:1,d:'External surveyor delegated by YNHH.'}]];
+const AROLES=[['admin','Admin',{b:1,d:'Runs the system: imports, templates, users and permissions.'}],['facilities_manager','Facilities manager',{b:1,d:'Sets up projects, surveys and approves.'}],['space_mgmt_specialist','Space management specialist',{b:1,d:'Surveys rooms and exports results.'}],['consultant','Consultant',{b:1,ext:1,d:'External surveyor delegated by YNHH.'}]];
 const actR=()=>AROLES.filter(r=>!r[2].arch);
 const syncROLES=()=>{ROLES=actR().filter(r=>r[0]!=='admin').map(r=>[r[0],r[1]])};
-const GR={admin:new Set(PERMS.map(p=>p[0])),facilities_manager:new Set(['project.setup','survey.edit','survey.approve','export','changeRequest.create']),space_planner:new Set(['survey.edit','export','changeRequest.create']),consultant:new Set(['survey.edit'])};
-let users=[['harvey@ynhh.org','Admin','YNHH'],['fm.lead@ynhh.org','Facilities manager','YNHH'],['planner@ynhh.org','Space planner','YNHH'],['surveyor@consultant-firm.com','Consultant','External vendor']];
+const GR={admin:new Set(PERMS.map(p=>p[0])),facilities_manager:new Set(['project.setup','survey.edit','survey.approve','export','changeRequest.create']),space_mgmt_specialist:new Set(['survey.edit','export','changeRequest.create']),consultant:new Set(['survey.edit'])};
+let users=[['harvey@ynhh.org','Admin','YNHH'],['fm.lead@ynhh.org','Facilities manager','YNHH'],['planner@ynhh.org','Space management specialist','YNHH'],['surveyor@consultant-firm.com','Consultant','External vendor']];
 let aSec='base',aTpl=null,baseStep=0;
 const TD={}; // template drafts for the builder
 for(const[k,t]of Object.entries(TPLS))TD[k]={name:t.name.replace(' (custom example)',''),disc:k==='sign'?'Signage':t.name,status:k==='sign'?'Draft':'Published v1',pack:k==='sign',use:k==='arch'?{p:1,o:1412}:k==='mep'?{p:1,o:388}:k==='ffe'?{p:1,o:0}:{p:0,o:0},arch:false,cats:[{name:k==='arch'?'Interiors':k==='mep'?'Building systems':k==='ffe'?'Furnishings':'Signs',items:t.items.map(([ik,n,c])=>({k:ik,n,c,w:(WT[k]&&WT[k][ik])||1,note:2}))}]};
@@ -629,7 +629,7 @@ function aRender(){aNav();const M=$('amain');let h='';
   <div class="card"><b>Roles</b><table class="atbl" style="margin-top:6px"><tbody>${AROLES.map(([c,n,m])=>`<tr><td><b>${esc(n)}</b>${m.ext?' <span class="badge o">External vendor</span>':''}${m.arch?' <span class="badge">Archived</span>':''}<div class="sub">${esc(m.d||'')}${m.base?` · started from ${esc(AROLES.find(r=>r[0]===m.base)[1])}`:''}</div></td><td style="text-align:right;white-space:nowrap">${m.b?'<span class="sub">Built-in</span>':m.arch?`<button class="btn" data-a="roleRestore" data-c="${c}">Restore</button>`:`<button class="btn" data-a="roleArchive" data-c="${c}" style="color:var(--r1)">Archive</button>`}</td></tr>`).join('')}</tbody></table></div>
   <div class="card"><b>New role</b><p class="sub">Starts with the permissions of an existing role; adjust the switches above afterwards.</p>
    <div class="frow"><input class="inp" id="nrName" placeholder="Role name, e.g. Infection preventionist"></div>
-   <div class="frow"><label>Based on</label><select class="sel" id="nrBase">${actR().map(([c,n])=>`<option value="${c}" ${c==='space_planner'?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+   <div class="frow"><label>Based on</label><select class="sel" id="nrBase">${actR().map(([c,n])=>`<option value="${c}" ${c==='space_mgmt_specialist'?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
    <div class="frow"><input class="inp" id="nrDesc" placeholder="Description (optional)"></div>
    <label class="sub" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="chk" id="nrExt"> External vendor (own email, assigned buildings only)</label>
    <div class="arow"><button class="abtn" data-a="roleCreate">Create role</button></div></div>

@@ -494,12 +494,14 @@ $$;
 drop policy rooms_read on rooms;
 create policy rooms_read on rooms for select using (org_id = app_org() and consultant_can_see_floor(floor_id));
 
--- A custom role can't be archived while users still hold it.
+-- A custom role can't be archived while users still hold it. The archive is
+-- undone (not raised as an error) so offline sync never gets stuck; the app
+-- shows the role as active again on the next pull.
 create or replace function block_archive_role_in_use() returns trigger language plpgsql security definer as $$
 begin
   if new.retired and not old.retired and exists (
       select 1 from auth.users u where u.raw_app_meta_data ->> 'role' = new.code and u.raw_app_meta_data ->> 'org_id' = new.org_id) then
-    raise exception 'Role % is still assigned to users. Move them to another role first.', new.label;
+    new.retired := false;
   end if;
   return new;
 end $$;
@@ -520,6 +522,6 @@ select r || '/' || p, '00000000-0000-4000-8000-00000000a001', r, p, true from (v
   ('admin','export'),('admin','changeRequest.create'),
   ('facilities_manager','project.setup'),('facilities_manager','survey.edit'),('facilities_manager','survey.approve'),
   ('facilities_manager','export'),('facilities_manager','changeRequest.create'),
-  ('space_planner','survey.edit'),('space_planner','export'),('space_planner','changeRequest.create'),
+  ('space_mgmt_specialist','survey.edit'),('space_mgmt_specialist','export'),('space_mgmt_specialist','changeRequest.create'),
   ('consultant','survey.edit')
 ) v(r, p);

@@ -88,7 +88,7 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
 
   Future<void> _newRole(PermissionsRepo repo) async {
     final name = TextEditingController(), desc = TextEditingController();
-    var basedOn = Role.spacePlanner;
+    var basedOn = Role.spaceManagementSpecialist;
     var external = false;
     final ok = await showCupertinoDialog<bool>(
       context: context,

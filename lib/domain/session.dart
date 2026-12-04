@@ -22,9 +22,9 @@ class Role {
 
   static const admin = Role('admin', 'Admin', description: 'Runs the system: imports, templates, users and permissions.', builtIn: true);
   static const facilitiesManager = Role('facilities_manager', 'Facilities manager', description: 'Sets up projects, surveys and approves.', builtIn: true);
-  static const spacePlanner = Role('space_planner', 'Space planner', description: 'Surveys rooms and exports results.', builtIn: true);
+  static const spaceManagementSpecialist = Role('space_mgmt_specialist', 'Space management specialist', description: 'Surveys rooms and exports results.', builtIn: true);
   static const consultant = Role('consultant', 'Consultant', description: 'External surveyor delegated by YNHH.', externalVendor: true, builtIn: true);
-  static const builtIns = [admin, facilitiesManager, spacePlanner, consultant];
+  static const builtIns = [admin, facilitiesManager, spaceManagementSpecialist, consultant];
 
   /// Custom roles, kept up to date from the database (including archived ones).
   static List<Role> custom = const [];
@@ -71,7 +71,7 @@ class Permissions {
       'users.manage', 'roles.manage', 'survey.edit', 'survey.approve', 'export', 'changeRequest.create',
     },
     Role.facilitiesManager: {'project.setup', 'survey.edit', 'survey.approve', 'export', 'changeRequest.create'},
-    Role.spacePlanner: {'survey.edit', 'export', 'changeRequest.create'},
+    Role.spaceManagementSpecialist: {'survey.edit', 'export', 'changeRequest.create'},
     Role.consultant: {'survey.edit'},
   };
 

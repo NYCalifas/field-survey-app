@@ -137,7 +137,7 @@ select r || '/' || p, '00000000-0000-4000-8000-00000000a001', r, p, true from (v
   ('admin','export'),('admin','changeRequest.create'),
   ('facilities_manager','project.setup'),('facilities_manager','survey.edit'),('facilities_manager','survey.approve'),
   ('facilities_manager','export'),('facilities_manager','changeRequest.create'),
-  ('space_planner','survey.edit'),('space_planner','export'),('space_planner','changeRequest.create'),
+  ('space_mgmt_specialist','survey.edit'),('space_mgmt_specialist','export'),('space_mgmt_specialist','changeRequest.create'),
   ('consultant','survey.edit')
 ) v(r, p);
 """)

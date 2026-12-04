@@ -41,22 +41,22 @@ void main() {
   test('admin can change role permissions; admin cannot be locked out', () async {
     final perms = PermissionsRepo(db, admin);
     final sub = perms.watch().listen((_) {});
-    expect(Permissions.can(Role.spacePlanner, 'project.setup'), isFalse);
-    await perms.set(Role.spacePlanner, 'project.setup', true);
+    expect(Permissions.can(Role.spaceManagementSpecialist, 'project.setup'), isFalse);
+    await perms.set(Role.spaceManagementSpecialist, 'project.setup', true);
     await perms.set(Role.admin, 'roles.manage', false);
     await pumpEventQueue();
-    expect(Permissions.can(Role.spacePlanner, 'project.setup'), isTrue);
+    expect(Permissions.can(Role.spaceManagementSpecialist, 'project.setup'), isTrue);
     expect(Permissions.can(Role.admin, 'roles.manage'), isTrue);
-    expect(() => PermissionsRepo(db, const AppSession(orgId: ynhhOrgId, userId: 'p', deviceId: 'd', role: Role.spacePlanner)).set(Role.consultant, 'export', true),
+    expect(() => PermissionsRepo(db, const AppSession(orgId: ynhhOrgId, userId: 'p', deviceId: 'd', role: Role.spaceManagementSpecialist)).set(Role.consultant, 'export', true),
         throwsStateError);
     await sub.cancel();
   });
 
   test('component visibility per role, set only by roles allowed to', () async {
     final svc = ProjectService(db, admin);
-    final id = await svc.save(ProjectDraft(name: 'P', components: {'arch': null, 'ffe': null}, visibility: {'ffe': {'space_planner'}}));
+    final id = await svc.save(ProjectDraft(name: 'P', components: {'arch': null, 'ffe': null}, visibility: {'ffe': {'space_mgmt_specialist'}}));
     final scope = await svc.resolve(id);
-    expect(scope.visibleTo('ffe', Role.spacePlanner), isTrue);
+    expect(scope.visibleTo('ffe', Role.spaceManagementSpecialist), isTrue);
     expect(scope.visibleTo('ffe', Role.consultant), isFalse);
     expect(scope.visibleTo('ffe', Role.admin), isTrue);
     expect(scope.visibleTo('arch', Role.consultant), isTrue);
@@ -98,12 +98,12 @@ void main() {
     final roles = <List<Role>>[];
     final sub1 = perms.watchRoles().listen(roles.add);
     final sub2 = perms.watch().listen((_) {});
-    await perms.createRole(label: 'Infection preventionist', basedOn: Role.spacePlanner, description: 'ICRA rounds');
+    await perms.createRole(label: 'Infection preventionist', basedOn: Role.spaceManagementSpecialist, description: 'ICRA rounds');
     await pumpEventQueue();
     final ip = Role.fromCode('infection_preventionist')!;
     expect(ip.label, 'Infection preventionist');
     expect(Role.values, contains(ip));
-    expect(Permissions.can(ip, 'export'), isTrue, reason: 'copied from Space planner');
+    expect(Permissions.can(ip, 'export'), isTrue, reason: 'copied from Space management specialist');
     expect(Permissions.can(ip, 'project.setup'), isFalse);
     await perms.set(ip, 'project.setup', true);
     await pumpEventQueue();

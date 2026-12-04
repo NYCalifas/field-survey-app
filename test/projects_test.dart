@@ -59,7 +59,7 @@ void main() {
   });
 
   test('only roles with project.setup can save', () async {
-    final planner = ProjectService(db, const AppSession(orgId: ynhhOrgId, userId: 'p', deviceId: 'd', role: Role.spacePlanner));
+    final planner = ProjectService(db, const AppSession(orgId: ynhhOrgId, userId: 'p', deviceId: 'd', role: Role.spaceManagementSpecialist));
     expect(() => planner.save(ProjectDraft(name: 'X')), throwsStateError);
     expect(ProjectService(db, const AppSession(orgId: ynhhOrgId, userId: 'f', deviceId: 'd', role: Role.facilitiesManager)).canSetUp, isTrue);
   });
