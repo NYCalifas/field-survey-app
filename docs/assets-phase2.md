@@ -24,6 +24,27 @@ survey rates the same assets and builds condition history.
 - **Survey projects**: components can be room templates, asset categories, or both.
 - **Excel**: Assets sheet in export; asset register import.
 
+## Field workflow (confirmed 2026-12-04)
+
+Assets are found in the field, not pre-loaded:
+
+1. **Place**: the surveyor drops a pin where the asset is seen on the plan and
+   picks its category.
+2. **Locate automatically**: the pin takes its site, building, floor, unit and
+   room from where it lands. The room comes from the room outline under the pin
+   (IFC outlines); while only DXF room tags exist, the nearest room tag is
+   suggested and the surveyor confirms or changes it. Unit, floor, building and
+   site follow the room's existing parent links, so they are never typed.
+   Moving a pin re-runs this. A pin outside any room (rare) asks for the room.
+3. **Collect data**: category fields (tag, serial, manufacturer, model, size,
+   install year...) defined in the asset template, plus photos.
+4. **Evaluate**: the category's condition items and weights, same rating scale
+   and colors as rooms.
+
+The stored location is the room (plus floor for speed); site, building and unit
+are always derived from it, so a Starfish re-import that moves a room to another
+unit updates its assets too.
+
 ## Ready in the pilot schema (v6)
 
 - `templates.subject_type` (default `'room'`); room surveys only list room templates.
