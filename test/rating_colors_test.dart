@@ -24,7 +24,7 @@ void main() {
     final scale = await repo.watchScale().first;
     expect(scale.byValue(1)!.colorHex, 0xFF5856D6);
     expect(scale.byValue(5)!.colorHex, ConditionScale.standard.byValue(5)!.colorHex, reason: 'other ratings unchanged');
-    expect(await db.outbox.count().getSingle(), before + 1);
+    expect(await db.outbox.count().getSingle(), before + 2, reason: "the scale row and its audit event");
     expect((await db.select(db.auditEvents).get()).where((a) => a.entity == 'rating_scales'), hasLength(1));
 
     expect(ConditionScale.fromStored('x', 'x', 'not json').values, ConditionScale.standard.values);

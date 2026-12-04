@@ -9,8 +9,18 @@ import '../domain/rating_scale.dart';
 import '../domain/session.dart';
 import '../domain/starter_templates.dart';
 import 'db.dart';
+import 'import/starfish_import.dart' show stableId;
 
 const _uuid = Uuid();
+
+/// Same survey id on every device for the same scope, project and round.
+String surveyIdFor(String orgId, {required String scopeLevel, required String scopeId, String? projectId, int round = 0}) =>
+    stableId(orgId, 'survey', '${projectId ?? '-'}/$scopeLevel/$scopeId/$round');
+
+/// Same observation id on every device for the same survey, room, template and item,
+/// so concurrent offline edits update one row instead of creating duplicates.
+String observationIdFor(String orgId, String surveyId, String roomId, String templateId, String itemKey) =>
+    stableId(orgId, 'obs', '$surveyId/$roomId/$templateId/$itemKey');
 
 /// A field value to write during a (bulk) update. Null fields are untouched.
 class ObservationPatch {
@@ -148,7 +158,14 @@ class Repository {
           ..limit(1))
         .getSingleOrNull();
     if (existing != null) return existing;
-    final id = _uuid.v4();
+    // Deterministic id: two devices that start the same floor offline land in
+    // the same survey once they sync. Approved/locked rounds bump the round number.
+    final closed = await (db.select(db.surveys)
+          ..where((s) =>
+              s.scopeLevel.equals(scopeLevel) & s.scopeId.equals(scopeId) & s.status.isNotIn(['draft']) &
+              (projectId == null ? s.projectId.isNull() : s.projectId.equals(projectId))))
+        .get();
+    final id = surveyIdFor(session.orgId, scopeLevel: scopeLevel, scopeId: scopeId, projectId: projectId, round: closed.length);
     final row = SurveysCompanion.insert(
         id: id, orgId: session.orgId, scopeLevel: scopeLevel, scopeId: scopeId, name: name, projectId: Value(projectId),
         surveyorId: session.userId, surveyDate: DateTime.now(), dirty: const Value(true), deviceId: Value(session.deviceId));
@@ -188,7 +205,7 @@ class Repository {
                 ..where((o) => o.surveyId.equals(surveyId) & o.locationId.equals(roomId) & o.templateId.equals(templateId) & o.itemKey.equals(e.key)))
               .getSingleOrNull();
           if (cur != null) before.add(cur);
-          final id = cur?.id ?? _uuid.v4();
+          final id = cur?.id ?? observationIdFor(session.orgId, surveyId, roomId, templateId, e.key);
           if (cur == null) created.add(id);
           String? note = cur?.note;
           if (patch.note != null && patch.note!.isNotEmpty) {
@@ -243,13 +260,20 @@ class Repository {
   Future<void> _queue(String entity, String id, DataClass row) => db.into(db.outbox).insert(
       OutboxCompanion.insert(entity: entity, entityId: id, op: 'upsert', payloadJson: jsonEncode(row.toJson(serializer: const _SnakeSerializer()))));
 
-  Future<void> _audit(String entity, String id, String action, DataClass? before, DataClass? after) => db.into(db.auditEvents).insert(AuditEventsCompanion.insert(
-        id: _uuid.v4(), orgId: session.orgId, userId: session.userId, deviceId: session.deviceId,
-        entity: entity, entityId: id, action: action,
-        beforeJson: Value(before == null ? null : jsonEncode(before.toJson())),
-        afterJson: Value(after == null ? null : jsonEncode(after.toJson())),
-        at: DateTime.now().toUtc(),
-      ));
+  /// Appends to the change history and queues it for the server, so the
+  /// history of a shared survey includes every surveyor's edits.
+  Future<void> _audit(String entity, String id, String action, DataClass? before, DataClass? after) async {
+    final auditId = _uuid.v4();
+    await db.into(db.auditEvents).insert(AuditEventsCompanion.insert(
+          id: auditId, orgId: session.orgId, userId: session.userId, deviceId: session.deviceId,
+          entity: entity, entityId: id, action: action,
+          beforeJson: Value(before == null ? null : jsonEncode(before.toJson())),
+          afterJson: Value(after == null ? null : jsonEncode(after.toJson())),
+          at: DateTime.now().toUtc(),
+        ));
+    final row = await (db.select(db.auditEvents)..where((a) => a.id.equals(auditId))).getSingle();
+    await _queue('audit_events', auditId, row);
+  }
 }
 
 /// Serialises DateTimes as ISO-8601 for the backend.

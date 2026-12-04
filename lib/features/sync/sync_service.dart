@@ -123,12 +123,18 @@ class SyncService {
       if (rows.isEmpty) continue;
       final info = db.allTables.firstWhere((t) => t.actualTableName == table);
       String? maxTs;
+      // Rows edited here but still waiting in the outbox keep the local version;
+      // the next push sends it (rule: last synced edit wins, history in audit_events).
+      final dirtyIds = {
+        for (final o in await (db.select(db.outbox)..where((o) => o.entity.equals(table))).get()) o.entityId,
+      };
       await db.batch((b) {
         for (final r in rows) {
+          final ts0 = r['updated_at'] as String?;
+          if (ts0 != null && (maxTs == null || ts0.compareTo(maxTs!) > 0)) maxTs = ts0;
+          if (dirtyIds.contains(r['id'])) continue;
           final dc = (info as TableInfo<Table, dynamic>).map(_toSqlRow(info, r));
           b.insert(info, dc as Insertable, mode: InsertMode.insertOrReplace);
-          final ts = r['updated_at'] as String?;
-          if (ts != null && (maxTs == null || ts.compareTo(maxTs!) > 0)) maxTs = ts;
         }
       });
       if (maxTs != null) await db.setValue('pull:$table', maxTs!);
