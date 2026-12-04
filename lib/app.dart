@@ -10,6 +10,7 @@ import 'features/survey/floor_screen.dart';
 import 'domain/rating_scale.dart';
 import 'providers.dart';
 import 'ui/colors.dart';
+import 'ui/sidebar_toggle.dart';
 
 class FieldSurveyApp extends StatelessWidget {
   const FieldSurveyApp({super.key, required this.home});
@@ -49,6 +50,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final perms = ref.read(permissionsRepoProvider);
     _roleSub = perms.watchRoles().listen((_) => mounted ? setState(() {}) : null);
     _permSub = perms.watch().listen((_) => mounted ? setState(() {}) : null);
+    final db = ref.read(dbProvider);
+    db.getValue('ui.sidebarCollapsed').then((v) => sidebarVisible.value = v != 'true');
+    sidebarVisible.addListener(_onSidebar);
   }
 
   @override
@@ -56,7 +60,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _scaleSub?.cancel();
     _permSub?.cancel();
     _roleSub?.cancel();
+    sidebarVisible.removeListener(_onSidebar);
     super.dispose();
+  }
+
+  void _onSidebar() {
+    if (!mounted) return;
+    setState(() {});
+    ref.read(dbProvider).setValue('ui.sidebarCollapsed', (!sidebarVisible.value).toString());
   }
 
   void _openAdmin() => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const AdminScreen()));
@@ -75,10 +86,17 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 onFloor: (fid) => Navigator.of(c).push(CupertinoPageRoute(builder: (_) => FloorScreen(floorId: fid, projectId: p.id)))))),
       );
     }
+    final showSidebar = sidebarVisible.value;
     return Row(children: [
-      SizedBox(
-        width: 300,
-        child: LocationSidebar(
+      AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        width: showSidebar ? 300 : 0,
+        child: OverflowBox(
+          alignment: Alignment.centerRight,
+          minWidth: 300,
+          maxWidth: 300,
+          child: ExcludeSemantics(excluding: !showSidebar, child: LocationSidebar(
           selectedFloorId: _floorId,
           onAdmin: _openAdmin,
           selectedProjectId: _projectId,
@@ -96,9 +114,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               _detailNav = GlobalKey<NavigatorState>();
             });
           },
+        )),
         ),
       ),
-      Container(width: 0.5, color: CupertinoColors.separator.resolveFrom(context)),
+      if (showSidebar) Container(width: 0.5, color: CupertinoColors.separator.resolveFrom(context)),
       Expanded(
         child: Navigator(
           key: _detailNav,
@@ -123,6 +142,7 @@ class _NoFloor extends StatelessWidget {
   const _NoFloor();
   @override
   Widget build(BuildContext context) => CupertinoPageScaffold(
+        navigationBar: const CupertinoNavigationBar(leading: SidebarToggle()),
         child: Center(
           child: Text('Choose a project or a floor to start surveying', style: TextStyle(fontSize: 17, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
         ),

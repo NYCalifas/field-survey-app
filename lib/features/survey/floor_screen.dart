@@ -8,6 +8,7 @@ import '../../data/projects.dart';
 import '../../data/repository.dart';
 import '../../providers.dart';
 import '../../ui/colors.dart';
+import '../../ui/sidebar_toggle.dart';
 import '../../ui/sync_badge.dart';
 import '../floor_plan/floor_plan_view.dart';
 import '../floor_plan/plan_selection.dart';
@@ -215,6 +216,10 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
+        leading: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (Navigator.of(context).canPop()) const CupertinoNavigationBarBackButton(),
+          const SidebarToggle(),
+        ]),
         middle: Text('${data.floor.name} · ${data.building.name}', overflow: TextOverflow.ellipsis),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           Text('$rated of ${data.rooms.length} rated  ', style: TextStyle(fontSize: 13, color: CupertinoColors.secondaryLabel.resolveFrom(context))),

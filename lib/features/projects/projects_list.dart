@@ -1,4 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+
+import '../../ui/sidebar_toggle.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -21,40 +24,59 @@ class ProjectsList extends ConsumerWidget {
         final all = snap.data ?? const <SurveyProject>[];
         Widget section(String title, Iterable<SurveyProject> ps) => ps.isEmpty
             ? const SizedBox.shrink()
-            : CupertinoListSection.insetGrouped(header: Text(title), children: [
-                for (final p in ps)
-                  CupertinoListTile(
-                    backgroundColor: p.id == selectedId ? CupertinoColors.activeBlue.withValues(alpha: .15) : null,
-                    leading: const Icon(CupertinoIcons.doc_text_search),
-                    title: Text(p.name),
-                    subtitle: Text(p.dueDate == null ? _status(p.status) : '${_status(p.status)} · due ${DateFormat.yMMMd().format(p.dueDate!)}'),
-                    onTap: () => onProject(p),
+            : CupertinoListSection.insetGrouped(
+                header: Text(title),
+                children: [
+                  for (final p in ps)
+                    CupertinoListTile(
+                      backgroundColor: p.id == selectedId ? CupertinoColors.activeBlue.withValues(alpha: .15) : null,
+                      leading: const Icon(CupertinoIcons.doc_text_search),
+                      title: Text(p.name),
+                      subtitle: Text(p.dueDate == null ? _status(p.status) : '${_status(p.status)} · due ${DateFormat.yMMMd().format(p.dueDate!)}'),
+                      onTap: () => onProject(p),
+                    ),
+                ],
+              );
+        return ListView(
+          children: [
+            if (svc.canSetUp)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: CupertinoButton.tinted(
+                  onPressed: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const ProjectSetupScreen())),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(CupertinoIcons.add),
+                      SizedBox(width: 6),
+                      Flexible(child: Text('New survey project', overflow: TextOverflow.ellipsis)),
+                    ],
                   ),
-              ]);
-        return ListView(children: [
-          if (svc.canSetUp)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: CupertinoButton.tinted(
-                onPressed: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const ProjectSetupScreen())),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(CupertinoIcons.add), SizedBox(width: 6), Flexible(child: Text('New survey project', overflow: TextOverflow.ellipsis))]),
+                ),
               ),
-            ),
-          section('Active', all.where((p) => p.status == 'active')),
-          section('Draft', all.where((p) => p.status == 'draft')),
-          section('Closed', all.where((p) => p.status == 'closed')),
-          if (all.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(svc.canSetUp ? 'No projects yet. Set one up to choose locations, plans, components and team.' : 'No projects assigned to you yet.',
-                  textAlign: TextAlign.center, style: TextStyle(color: CupertinoColors.secondaryLabel.resolveFrom(context))),
-            ),
-        ]);
+            section('Active', all.where((p) => p.status == 'active')),
+            section('Draft', all.where((p) => p.status == 'draft')),
+            section('Closed', all.where((p) => p.status == 'closed')),
+            if (all.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  svc.canSetUp ? 'No projects yet. Set one up to choose locations, plans, components and team.' : 'No projects assigned to you yet.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: CupertinoColors.secondaryLabel.resolveFrom(context)),
+                ),
+              ),
+          ],
+        );
       },
     );
   }
 
-  static String _status(String s) => switch (s) { 'active' => 'Active', 'closed' => 'Closed', _ => 'Draft' };
+  static String _status(String s) => switch (s) {
+    'active' => 'Active',
+    'closed' => 'Closed',
+    _ => 'Draft',
+  };
 }
 
 /// A project's home: its floors, progress, and setup.
@@ -102,6 +124,10 @@ class _ProjectHomeState extends ConsumerState<ProjectHome> {
     final canEdit = ref.read(projectServiceProvider).canSetUp;
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
+        leading: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (Navigator.of(context).canPop()) const CupertinoNavigationBarBackButton(),
+          const SidebarToggle(),
+        ]),
         middle: Text(p.name),
         trailing: canEdit
             ? CupertinoButton(
@@ -115,30 +141,37 @@ class _ProjectHomeState extends ConsumerState<ProjectHome> {
             : null,
       ),
       child: SafeArea(
-        child: ListView(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.name, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -.5)),
-              Text('${s.roomIds.length} rooms · ${s.floorIds.length} floors · ${s.components.length} components${p.dueDate == null ? '' : ' · due ${DateFormat.yMMMd().format(p.dueDate!)}'}',
-                  style: TextStyle(color: CupertinoColors.secondaryLabel.resolveFrom(context))),
-              if (p.description != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(p.description!)),
-            ]),
-          ),
-          CupertinoListSection.insetGrouped(
-            header: const Text('Floors'),
-            children: [
-              for (final (b, f, n) in _floors)
-                CupertinoListTile(
-                  leading: const Icon(CupertinoIcons.square_stack_3d_up),
-                  title: Text('${b.name} · ${f.name}'),
-                  additionalInfo: Text('$n rooms'),
-                  trailing: const CupertinoListTileChevron(),
-                  onTap: () => widget.onFloor(f.id),
-                ),
-            ],
-          ),
-        ]),
+        child: ListView(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(p.name, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -.5)),
+                  Text(
+                    '${s.roomIds.length} rooms · ${s.floorIds.length} floors · ${s.components.length} components${p.dueDate == null ? '' : ' · due ${DateFormat.yMMMd().format(p.dueDate!)}'}',
+                    style: TextStyle(color: CupertinoColors.secondaryLabel.resolveFrom(context)),
+                  ),
+                  if (p.description != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(p.description!)),
+                ],
+              ),
+            ),
+            CupertinoListSection.insetGrouped(
+              header: const Text('Floors'),
+              children: [
+                for (final (b, f, n) in _floors)
+                  CupertinoListTile(
+                    leading: const Icon(CupertinoIcons.square_stack_3d_up),
+                    title: Text('${b.name} · ${f.name}'),
+                    additionalInfo: Text('$n rooms'),
+                    trailing: const CupertinoListTileChevron(),
+                    onTap: () => widget.onFloor(f.id),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

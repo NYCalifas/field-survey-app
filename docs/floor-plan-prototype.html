@@ -120,6 +120,11 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
 .note{font-size:12px;color:var(--ink2);margin-top:14px;line-height:1.45}
 .menu{display:none}
 @media(max-width:1100px){.app{grid-template-columns:240px minmax(0,1fr) 310px}}
+.app{transition:grid-template-columns .22s ease}
+@media(min-width:901px){.app.noside{grid-template-columns:0 minmax(0,1fr) 340px}.app.noside .side{visibility:hidden}}
+@media(min-width:901px) and (max-width:1100px){.app.noside{grid-template-columns:0 minmax(0,1fr) 310px}}
+@media(max-width:900px){.sidebtn{display:none}}
+@media(prefers-reduced-motion:reduce){.app{transition:none}}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:absolute;z-index:20;left:0;top:0;bottom:0;width:280px;box-shadow:4px 0 24px #0003;transform:translateX(-105%);transition:transform .25s}.side.open{transform:none}.menu{display:inline-flex}
 .insp{position:absolute;z-index:15;left:0;right:0;bottom:0;max-height:62%;border-left:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 28px #0003;transform:translateY(calc(100% - 64px));transition:transform .25s}.insp.open{transform:none}.grab{display:block!important}.legend{bottom:76px}.zoom{bottom:76px}.toast{bottom:150px}}
 .tlabel{white-space:nowrap}@media(max-width:600px){.tlabel{display:none}.nav h2{font-size:17px}}
@@ -213,6 +218,7 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
 
   <main class="main">
     <div class="nav">
+      <button class="btn sidebtn" id="sideBtn" aria-label="Hide sidebar" title="Hide sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
       <button class="btn menu" id="menuBtn" aria-label="Show sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <h2 id="title">All pavilions</h2>
       <div class="seg" role="tablist"><button class="on" data-view="plan">Plan</button><button data-view="list">List</button></div>
@@ -389,6 +395,9 @@ $('unplaced').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;sel
 $('typeSel').onchange=e=>{const t=e.target.value;if(!t)return;const ids=rooms.filter(r=>visible(r)&&r.type===t).map(r=>r.id);ids.forEach(i=>sel.add(i));draft={};flash(`Added ${ids.length} ${t.toLowerCase()} room${ids.length>1?'s':''}`);e.target.value='';refresh()};
 $('clearBtn').onclick=()=>{sel.clear();draft={};refresh()};
 $('menuBtn').onclick=()=>$('side').classList.toggle('open');
+function setSide(hidden){$('app').classList.toggle('noside',hidden);const b=$('sideBtn');b.setAttribute('aria-label',hidden?'Show sidebar':'Hide sidebar');b.title=b.getAttribute('aria-label');try{localStorage.setItem('sideHidden',hidden?'1':'')}catch(e){}}
+$('sideBtn').onclick=()=>setSide(!$('app').classList.contains('noside'));
+try{if(localStorage.getItem('sideHidden'))setSide(true)}catch(e){}
 $('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.mode;[...$('modes').children].forEach(x=>x.classList.toggle('on',x===b));svg.classList.toggle('lasso',mode==='lasso');flash(mode==='lasso'?'Draw around rooms to add them. Two fingers to pan.':'Tap rooms to add or remove them. Drag to pan.')};
 document.querySelector('.seg[role=tablist]').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.view;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));$('wrap').hidden=view!=='plan';$('tbl').hidden=view!=='list';if(view==='plan')setVB();refresh()};
 $('tpls').innerHTML=Object.entries(TPL).map(([k,t])=>`<button data-t="${k}" class="${k===tpl?'on':''}">${t.name}</button>`).join('');
