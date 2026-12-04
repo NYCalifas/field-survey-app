@@ -41,6 +41,17 @@ class TemplateSummary {
   final Template latest;
   final int? publishedVersion;
   bool get hasDraft => !latest.published;
+  bool get archived => latest.retired;
+}
+
+/// Where a template is used. A template that was never used can be deleted;
+/// one with ratings or in a project can only be archived, so history and
+/// reports stay intact.
+class TemplateUsage {
+  const TemplateUsage(this.observations, this.projects);
+  final int observations;
+  final int projects;
+  bool get unused => observations == 0 && projects == 0;
 }
 
 class TemplateRepo {
@@ -53,7 +64,7 @@ class TemplateRepo {
 
   Stream<List<TemplateSummary>> watchAll() => db.select(db.templates).watch().map((all) {
         final byKey = <String, List<Template>>{};
-        for (final t in all.where((t) => !t.retired)) {
+        for (final t in all) {
           (byKey[t.templateKey] ??= []).add(t);
         }
         return [
@@ -137,6 +148,65 @@ class TemplateRepo {
       await _audit(templateId, 'publish');
     });
   }
+
+  Future<TemplateUsage> usage(String templateKey) async {
+    final ids = [for (final t in await (db.select(db.templates)..where((t) => t.templateKey.equals(templateKey))).get()) t.id];
+    final obs = await (db.selectOnly(db.observations)..addColumns([db.observations.id.count()])..where(db.observations.templateId.isIn(ids)))
+        .map((r) => r.read(db.observations.id.count()) ?? 0)
+        .getSingle();
+    final projects = await (db.selectOnly(db.projectComponents, distinct: true)
+          ..addColumns([db.projectComponents.projectId])
+          ..where(db.projectComponents.templateKey.equals(templateKey) & db.projectComponents.retired.equals(false)))
+        .get();
+    return TemplateUsage(obs, projects.length);
+  }
+
+  /// Archive (or restore) every version: hidden from new projects and the
+  /// template picker; existing ratings, reports and projects keep it.
+  Future<void> setArchived(String templateKey, bool archived) async {
+    if (!canEdit) throw StateError('Your role cannot edit templates');
+    await db.transaction(() async {
+      final versions = await (db.select(db.templates)..where((t) => t.templateKey.equals(templateKey))).get();
+      for (final v in versions) {
+        await (db.update(db.templates)..where((t) => t.id.equals(v.id)))
+            .write(TemplatesCompanion(retired: Value(archived), dirty: const Value(true), updatedAt: Value(DateTime.now().toUtc())));
+        if (v.published) await _queue('templates', v.id, await (db.select(db.templates)..where((t) => t.id.equals(v.id))).getSingle());
+      }
+      await _audit(templateKey, archived ? 'archive' : 'restore');
+    });
+  }
+
+  /// Permanently deletes a template that was never used (no ratings, no projects).
+  Future<void> deleteUnused(String templateKey) async {
+    if (!canEdit) throw StateError('Your role cannot edit templates');
+    if (!(await usage(templateKey)).unused) throw StateError('This template has been used. Archive it instead.');
+    await db.transaction(() async {
+      final versions = await (db.select(db.templates)..where((t) => t.templateKey.equals(templateKey))).get();
+      for (final v in versions) {
+        final cats = await (db.select(db.templateCategories)..where((c) => c.templateId.equals(v.id))).get();
+        for (final c in cats) {
+          for (final i in await (db.select(db.templateItems)..where((i) => i.categoryId.equals(c.id))).get()) {
+            if (v.published) await _queueDelete('template_items', i.id);
+          }
+          if (v.published) await _queueDelete('template_categories', c.id);
+        }
+        if (v.published) await _queueDelete('templates', v.id);
+        for (final c in cats) {
+          await (db.delete(db.templateItems)..where((i) => i.categoryId.equals(c.id))).go();
+        }
+        await (db.delete(db.templateCategories)..where((c) => c.templateId.equals(v.id))).go();
+        await (db.delete(db.templates)..where((t) => t.id.equals(v.id))).go();
+      }
+      for (final a in await (db.select(db.parameterAssignments)..where((a) => a.templateKey.equals(templateKey))).get()) {
+        await _queueDelete('parameter_assignments', a.id);
+      }
+      await (db.delete(db.parameterAssignments)..where((a) => a.templateKey.equals(templateKey))).go();
+      await _audit(templateKey, 'delete');
+    });
+  }
+
+  Future<void> _queueDelete(String entity, String id) =>
+      db.into(db.outbox).insert(OutboxCompanion.insert(entity: entity, entityId: id, op: 'delete', payloadJson: '{}'));
 
   Future<void> discardDraft(String templateId) => db.transaction(() async {
         await _deleteVersion(templateId);

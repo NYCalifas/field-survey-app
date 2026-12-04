@@ -585,7 +585,7 @@ const GR={admin:new Set(PERMS.map(p=>p[0])),facilities_manager:new Set(['project
 let users=[['harvey@ynhh.org','Admin','YNHH'],['fm.lead@ynhh.org','Facilities manager','YNHH'],['planner@ynhh.org','Space planner','YNHH'],['surveyor@consultant-firm.com','Consultant','External vendor']];
 let aSec='base',aTpl=null,baseStep=0;
 const TD={}; // template drafts for the builder
-for(const[k,t]of Object.entries(TPLS))TD[k]={name:t.name.replace(' (custom example)',''),disc:k==='sign'?'Signage':t.name,status:k==='sign'?'Draft':'Published v1',pack:k==='sign',cats:[{name:k==='arch'?'Interiors':k==='mep'?'Building systems':k==='ffe'?'Furnishings':'Signs',items:t.items.map(([ik,n,c])=>({k:ik,n,c,w:(WT[k]&&WT[k][ik])||1,note:2}))}]};
+for(const[k,t]of Object.entries(TPLS))TD[k]={name:t.name.replace(' (custom example)',''),disc:k==='sign'?'Signage':t.name,status:k==='sign'?'Draft':'Published v1',pack:k==='sign',use:k==='arch'?{p:1,o:1412}:k==='mep'?{p:1,o:388}:k==='ffe'?{p:1,o:0}:{p:0,o:0},arch:false,cats:[{name:k==='arch'?'Interiors':k==='mep'?'Building systems':k==='ffe'?'Furnishings':'Signs',items:t.items.map(([ik,n,c])=>({k:ik,n,c,w:(WT[k]&&WT[k][ik])||1,note:2}))}]};
 function aNav(){$('anav').innerHTML=ASEC.map(([k,n])=>`<button data-s="${k}" class="${k===aSec?'on':''}">${esc(n)}</button>`).join('')}
 function aRender(){aNav();const M=$('amain');let h='';
  if(aSec==='base'){
@@ -610,14 +610,15 @@ function aRender(){aNav();const M=$('amain');let h='';
  }
  if(aSec==='tpl'){
   if(!aTpl){h=`<div class="sub">Admin · or any role allowed to edit templates</div><h3>Templates</h3><p class="sub">A template is any kind of assessment: building condition, furniture, signage, infection control rounds and so on. Published versions never change; editing makes a new draft version, and old ratings carry over.</p>
-   <div class="card"><table class="atbl"><thead><tr><th>Template</th><th>Discipline</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody>${Object.entries(TD).map(([k,t])=>`<tr data-t="${k}" style="cursor:pointer"><td><b>${esc(t.name)}</b>${t.pack?' <span class="badge">More templates</span>':''}</td><td>${esc(t.disc)}</td><td>${t.cats.reduce((s,c)=>s+c.items.length,0)}</td><td><span class="badge ${t.status.startsWith('Pub')?'g':'o'}">${t.status}</span></td><td style="color:var(--blue)">Edit ›</td></tr>`).join('')}</tbody></table>
-   <div class="arow"><button class="abtn" data-a="newTpl">New template</button></div></div>`}
+   <div class="card"><table class="atbl"><thead><tr><th>Template</th><th>Discipline</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody>${Object.entries(TD).filter(([,t])=>!t.arch&&!t.isNew).map(([k,t])=>`<tr data-t="${k}" style="cursor:pointer"><td><b>${esc(t.name)}</b>${t.pack?' <span class="badge">More templates</span>':''}</td><td>${esc(t.disc)}</td><td>${t.cats.reduce((s,c)=>s+c.items.length,0)}</td><td><span class="badge ${t.status.startsWith('Pub')?'g':'o'}">${t.status}</span></td><td style="color:var(--blue)">Edit ›</td></tr>`).join('')}</tbody></table>
+   <div class="arow"><button class="abtn" data-a="newTpl">New template</button></div></div>${Object.values(TD).some(t=>t.arch)?`<div class="card"><b>Archived</b><p class="sub">Hidden from new projects. Existing ratings, projects and reports keep them.</p><table class="atbl"><tbody>${Object.entries(TD).filter(([,t])=>t.arch).map(([k,t])=>`<tr><td>${esc(t.name)}</td><td>${esc(t.disc)}</td><td style="text-align:right"><button class="btn" data-a="restore" data-k="${k}">Restore</button></td></tr>`).join('')}</tbody></table></div>`:''}`}
   else{const t=TD[aTpl];const tot=t.cats.reduce((s,c)=>s+c.items.reduce((a,i)=>a+(+i.w||0),0),0)||1;
-   h=`<button class="btn" data-a="back" style="padding-left:0">‹ Templates</button><h3>${esc(t.name)}</h3><div class="frow"><label>Name</label><input class="inp" data-f="name" value="${esc(t.name)}"><label>Discipline</label><input class="inp" data-f="disc" value="${esc(t.disc)}"></div>
+   h=`<button class="btn" data-a="back" style="padding-left:0">‹ Templates</button><h3>${t.isNew?'New template':esc(t.name)}</h3><div class="frow"><label>Name</label><input class="inp" data-f="name" value="${esc(t.name)}"><label>Discipline</label><input class="inp" data-f="disc" value="${esc(t.disc)}"></div>
    <label class="sub" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="chk" data-f="pack" ${t.pack?'checked':''}> Optional pack, shown under "More templates"</label>
    ${t.cats.map((c,ci)=>`<div class="tcat">${esc(c.name)}</div><div class="titem h"><span>Item</span><span>Code</span><span>Weight</span><span class="nt">Note required at</span><span></span></div>${c.items.map((it,ii)=>`<div class="titem"><input data-ci="${ci}" data-ii="${ii}" data-p="n" value="${esc(it.n)}" aria-label="Item name"><input data-ci="${ci}" data-ii="${ii}" data-p="c" value="${esc(it.c)}" aria-label="Code"><span style="display:flex;gap:4px;align-items:center"><input type="number" min="0" data-ci="${ci}" data-ii="${ii}" data-p="w" value="${it.w}" aria-label="Weight"><small class="sub">${Math.round(100*(+it.w||0)/tot)}%</small></span><select class="nt" data-ci="${ci}" data-ii="${ii}" data-p="note"><option value="0" ${it.note==0?'selected':''}>Never</option><option value="1" ${it.note==1?'selected':''}>1 Critical</option><option value="2" ${it.note==2?'selected':''}>2 or worse</option><option value="3" ${it.note==3?'selected':''}>3 or worse</option></select><button class="del" data-a="delItem" data-ci="${ci}" data-ii="${ii}" aria-label="Delete item">⊖</button></div>`).join('')}<button class="btn" data-a="addItem" data-ci="${ci}" style="padding-left:0">+ Add item</button>`).join('')}
    <div class="arow"><button class="btn" data-a="addCat" style="padding-left:0">+ Add category</button></div>
-   <div class="arow"><button class="abtn" data-a="publish">Publish as version ${t.status.startsWith('Pub')?+t.status.slice(-1)+1:1}</button><button class="abtn sec" data-a="back">Save draft</button></div>
+   <div class="arow"><button class="abtn" data-a="publish">Publish as version ${t.status.startsWith('Pub')?+t.status.slice(-1)+1:1}</button><button class="abtn sec" data-a="saveDraft">Save draft</button>${t.isNew?`<button class="btn" data-a="back">Cancel</button>`:''}</div>
+   ${t.isNew?'':`<div class="card" style="margin-top:18px">${t.use.p||t.use.o?`<b>Archive template</b><p class="sub">Used in ${t.use.p} project${t.use.p===1?'':'s'} with ${t.use.o.toLocaleString()} rating${t.use.o===1?'':'s'}, so it can't be deleted. Archiving hides it from new projects; existing ratings, projects and reports keep it. You can restore it later.</p><div class="arow"><button class="abtn sec" style="color:var(--r1)" data-a="archive">Archive template</button></div>`:`<b>Delete template</b><p class="sub">Never used in a project or rating, so it can be deleted permanently.</p><div class="arow"><button class="abtn sec" style="color:var(--r1)" data-a="delTpl">Delete template</button></div>`}</div>`}
    <p class="note">Rating scale: 5 Excellent to 1 Critical, plus N/A (shared by all templates). Weights set each item's share of the room's overall colour.</p>`}
  }
  if(aSec==='roles'){
@@ -654,12 +655,16 @@ $('amain').addEventListener('click',e=>{
  const tr=e.target.closest('tr[data-t]');if(tr){aTpl=tr.dataset.t;if(TPL[aTpl])for(const c of TD[aTpl].cats)for(const it of c.items)if(WT[aTpl][it.k]!=null)it.w=WT[aTpl][it.k];aRender();return}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,t=aTpl&&TD[aTpl];
  if(a==='pick'){baseStep=1}else if(a==='commit'){baseStep=2;flash('Imported 1,000 rooms')}else if(a==='cancelImp'||a==='again'){baseStep=0}
- else if(a==='back'){aTpl=null}
- else if(a==='newTpl'){const k='new'+Date.now();TD[k]={name:'New template',disc:'General',status:'Draft',pack:false,cats:[{name:'General',items:[{k:'i1',n:'New item',c:'',w:1,note:2}]}]};aTpl=k}
+ else if(a==='back'){if(t&&t.isNew)delete TD[aTpl];aTpl=null}
+ else if(a==='saveDraft'){t.isNew=false;t.status=t.status.startsWith('Pub')?t.status:'Draft';flash(`Saved draft: ${t.name}`);aTpl=null}
+ else if(a==='delTpl'){const n=t.name;delete TD[aTpl];aTpl=null;flash(`Deleted ${n}`)}
+ else if(a==='archive'){t.arch=true;flash(`Archived ${t.name}`);aTpl=null}
+ else if(a==='restore'){TD[b.dataset.k].arch=false;flash(`Restored ${TD[b.dataset.k].name}`)}
+ else if(a==='newTpl'){const k='new'+Date.now();TD[k]={name:'New template',disc:'General',status:'Draft',pack:false,isNew:true,use:{p:0,o:0},arch:false,cats:[{name:'General',items:[{k:'i1',n:'New item',c:'',w:1,note:2}]}]};aTpl=k}
  else if(a==='addItem'){t.cats[+b.dataset.ci].items.push({k:'n'+Date.now(),n:'New item',c:'',w:1,note:2})}
  else if(a==='delItem'){t.cats[+b.dataset.ci].items.splice(+b.dataset.ii,1)}
  else if(a==='addCat'){t.cats.push({name:'New category',items:[]})}
- else if(a==='publish'){const v=t.status.startsWith('Pub')?+t.status.slice(-1)+1:1;t.status='Published v'+v;
+ else if(a==='publish'){const v=t.status.startsWith('Pub')?+t.status.slice(-1)+1:1;t.status='Published v'+v;t.isNew=false;
    if(TPL[aTpl]){for(const c of t.cats)for(const it of c.items)if(WT[aTpl][it.k]!=null)WT[aTpl][it.k]=+it.w||0;saveW();renderSide();refresh()}
    flash(`Published ${t.name} v${v}`);aTpl=null}
  else if(a==='addUser'){const em=$('nuEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){flash('Enter an email address');return}users.push([em,$('nuRole').value,/@ynhh\.org$/i.test(em)?'YNHH':'External vendor']);flash('Invite sent to '+em)}

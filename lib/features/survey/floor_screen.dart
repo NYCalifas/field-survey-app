@@ -69,7 +69,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
         scopeLevel: 'floor', scopeId: widget.floorId, projectId: widget.projectId,
         name: '${scope == null ? '' : '${scope.project.name} · '}${data.building.name} · ${data.floor.name}');
     final role = ref.read(sessionProvider).role;
-    var templates = await repo.publishedTemplates(includeOptional: scope != null);
+    var templates = await repo.publishedTemplates(includeOptional: scope != null, includeArchived: scope != null);
     if (scope != null) templates = templates.where((t) => scope.visibleTo(t.templateKey, role)).toList();
     final allTemplates = await db.select(db.templates).get();
     await _obsSub?.cancel();

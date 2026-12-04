@@ -45,7 +45,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
     final role = ref.read(sessionProvider).role;
     final List<Template> templates;
     if (scope != null) {
-      templates = (await repo.publishedTemplates(includeOptional: true)).where((t) => scope.visibleTo(t.templateKey, role)).toList();
+      templates = (await repo.publishedTemplates(includeOptional: true, includeArchived: true)).where((t) => scope.visibleTo(t.templateKey, role)).toList();
     } else {
       final keys = await repo.templateKeysForRoom(room);
       templates = (await repo.publishedTemplates()).where((t) => keys.isEmpty || keys.contains(t.templateKey)).toList();

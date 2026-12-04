@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:field_survey/data/db.dart';
 import 'package:field_survey/data/permissions_repo.dart';
@@ -67,5 +68,28 @@ void main() {
     expect((await svc.resolve(id)).visibleTo('ffe', Role.consultant), isFalse);
     expect(await db.select(db.surveyProjects).get(), hasLength(1));
     expect(await (db.select(db.projectComponents)..where((c) => c.retired.equals(false))).get(), hasLength(2));
+  });
+
+  test('unused templates can be deleted; used ones only archived', () async {
+    final repo = TemplateRepo(db, admin);
+    final r = Repository(db, admin);
+    final id = await repo.saveDraft(TemplateDraft(name: 'Scratch', discipline: 'Test', categories: [CategoryDraft(name: 'C', items: [ItemDraft(name: 'A')])]));
+    await repo.publish(id);
+    expect((await repo.usage('scratch')).unused, isTrue);
+    await repo.deleteUnused('scratch');
+    expect(await db.select(db.templates).get(), isEmpty);
+    expect(await (db.select(db.outbox)..where((o) => o.op.equals('delete') & o.entity.equals('templates'))).get(), hasLength(1));
+
+    final id2 = await repo.saveDraft(TemplateDraft(name: 'Used', discipline: 'Test', categories: [CategoryDraft(name: 'C', items: [ItemDraft(name: 'A')])]));
+    await repo.publish(id2);
+    final s = await r.openOrCreateSurvey(scopeLevel: 'floor', scopeId: 'f1', name: 'F');
+    await r.bulkUpdate(surveyId: s.id, templateId: id2, roomIds: ['room1'], patchesByItem: {'used.a': const ObservationPatch(rating: 3)});
+    expect((await repo.usage('used')).observations, 1);
+    expect(() => repo.deleteUnused('used'), throwsStateError);
+    await repo.setArchived('used', true);
+    expect((await r.publishedTemplates()).map((t) => t.templateKey), isNot(contains('used')));
+    expect((await r.publishedTemplates(includeArchived: true)).map((t) => t.templateKey), contains('used'));
+    await repo.setArchived('used', false);
+    expect((await r.publishedTemplates()).map((t) => t.templateKey), contains('used'));
   });
 }
