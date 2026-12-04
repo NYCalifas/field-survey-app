@@ -223,7 +223,7 @@ class _BulkPanelState extends State<BulkPanel> {
         : mixed
             ? const Text('Mixed values', style: TextStyle(fontSize: 12, color: CupertinoColors.systemOrange, fontWeight: FontWeight.w600))
             : Text(ratingLabel(value), style: TextStyle(fontSize: 12, color: CupertinoColors.secondaryLabel.resolveFrom(context)));
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -257,6 +257,18 @@ class _BulkPanelState extends State<BulkPanel> {
         ),
       ]),
     );
+    if (widget.colorBy != it.itemKey) return row;
+    // The component the plan is colored by gets a light blue band, edge to edge.
+    return Stack(clipBehavior: Clip.none, children: [
+      Positioned(
+        left: -16,
+        right: -16,
+        top: 0,
+        bottom: 0,
+        child: ColoredBox(color: CupertinoColors.activeBlue.resolveFrom(context).withValues(alpha: .12)),
+      ),
+      row,
+    ]);
   }
 
   /// Single room: exact weighted average and the rating it rounds to.
