@@ -85,6 +85,24 @@ void main() {
     expect(obs!.every((o) => o.rating == 4 && o.itemKey == 'arch.walls'), isTrue);
     expect(find.text('Undo'), findsOneWidget);
 
+    // A bulk note goes into each room's log; with no account name it asks once.
+    final noteField = find.byWidgetPredicate((w) => w is CupertinoTextField && w.placeholder == 'Saved with your name and time; earlier notes stay');
+    await tester.dragUntilVisible(noteField, find.byType(ListView).last, const Offset(0, -200));
+    await tester.pump();
+    await tester.enterText(noteField, 'Ceiling stained');
+    await tester.pump();
+    await tester.tap(find.textContaining('Apply 1 change to 3 rooms'));
+    await settle(4);
+    expect(find.text('Your name'), findsOneWidget);
+    await tester.enterText(find.byWidgetPredicate((w) => w is CupertinoTextField && w.placeholder == 'First and last name'), 'Harvey U');
+    await tester.tap(find.text('Save'));
+    await settle(8);
+    final notes = await tester.runAsync(() => db.select(db.notes).get());
+    expect(notes, hasLength(3));
+    expect(notes!.every((n) => n.body == 'Ceiling stained' && n.authorName == 'Harvey U' && n.itemKey == null), isTrue);
+    tester.state<ScrollableState>(find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first).position.jumpTo(0);
+    await settle(2);
+
     // Color the plan by one condition, then back to the weighted overall.
     expect(find.text('Color: Architectural, weighted overall'), findsOneWidget);
     await tester.tap(find.text('Color plan by this').first);

@@ -1,7 +1,9 @@
 /// Who and where: the context stamped on every record and audit event.
 class AppSession {
-  const AppSession({required this.orgId, required this.userId, required this.deviceId, required this.role});
+  const AppSession({required this.orgId, required this.userId, required this.deviceId, required this.role, this.displayName});
   final String orgId;
+  /// Name from the signed-in account (for note stamps); null when local-only.
+  final String? displayName;
   final String userId;
   final String deviceId;
   final Role role;

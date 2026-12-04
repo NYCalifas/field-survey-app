@@ -1,9 +1,11 @@
 // Excel export: one row per observation with the full location chain as
 // columns, so any report can be rebuilt in Excel. Header row is frozen.
+import 'package:drift/drift.dart' show CustomExpression, OrderingTerm;
 import 'package:excel/excel.dart';
 
 import '../../domain/rating_scale.dart';
 import '../db.dart';
+import '../notes.dart';
 import '../photos.dart';
 
 const observationColumns = [
@@ -14,6 +16,10 @@ const observationColumns = [
 
 const photoColumns = [
   'Standard Name', 'Site', 'Building Code', 'Floor', 'Room Number', 'Room ID', 'Survey', 'Component', 'Caption', 'Taken By', 'Taken (UTC)',
+];
+
+const noteColumns = [
+  'Site', 'Building Code', 'Floor', 'Room Number', 'Room ID', 'Room Name', 'Survey', 'About', 'Note', 'Author', 'Added (UTC)',
 ];
 
 class ExcelExporter {
@@ -40,6 +46,17 @@ class ExcelExporter {
     final q = db.select(db.observations);
     if (surveyIds != null) q.where((o) => o.surveyId.isIn(surveyIds));
     final obs = await q.get();
+    final nq = db.select(db.notes)
+      ..where((n) => n.retired.equals(false))
+      ..orderBy([(n) => OrderingTerm(expression: n.createdAt), (n) => OrderingTerm(expression: const CustomExpression<int>('rowid'))]);
+    if (surveyIds != null) nq.where((n) => n.surveyId.isIn(surveyIds));
+    final notes = await nq.get();
+    // Item notes fill the Note column, one "[time name] text" line each.
+    final noteText = <String, String>{};
+    for (final n in notes.where((n) => n.itemKey != null)) {
+      final k = '${n.surveyId}|${n.roomId}|${n.templateId}|${n.itemKey}';
+      noteText[k] = noteText[k] == null ? noteLine(n) : '${noteText[k]}\n${noteLine(n)}';
+    }
 
     final book = Excel.createExcel();
     final sheetName = 'Observations';
@@ -69,7 +86,7 @@ class ExcelExporter {
         tx(s?.name), tx(s?.status), tx(t?.name), t == null ? null : IntCellValue(t.version), tx(cat?.name),
         TextCellValue(o.itemKey), tx(item?.name), tx(item?.uniformat),
         o.rating == null ? null : IntCellValue(o.rating!), tx(rv?.label), tx(PriorityLabel.parse(o.priority)?.label),
-        o.cost == null ? null : DoubleCellValue(o.cost!), tx(o.note), TextCellValue(o.updatedAt.toUtc().toIso8601String()), tx(o.deviceId),
+        o.cost == null ? null : DoubleCellValue(o.cost!), tx(noteText['${o.surveyId}|${o.locationId}|${o.templateId}|${o.itemKey}']), TextCellValue(o.updatedAt.toUtc().toIso8601String()), tx(o.deviceId),
       ]);
     }
     rows.sort((a, b) => [0, 2, 3, 6, 11, 14].map((i) => (a[i]?.toString() ?? '').compareTo(b[i]?.toString() ?? '')).firstWhere((c) => c != 0, orElse: () => 0));
@@ -101,6 +118,40 @@ class ExcelExporter {
           TextCellValue(item?.name ?? p.itemKey ?? 'Whole room'), tx(p.caption), tx(users[p.takenBy] ?? p.takenBy),
           TextCellValue(p.takenAt.toUtc().toIso8601String()),
         ]);
+      }
+    }
+    // Notes sheet: the full log, whole-room notes included.
+    if (notes.isNotEmpty) {
+      final ns = book['Notes'];
+      ns.appendRow([for (final c in noteColumns) TextCellValue(c)]);
+      for (var i = 0; i < noteColumns.length; i++) {
+        ns.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0)).cellStyle = CellStyle(bold: true);
+      }
+      final noteRows = <List<CellValue?>>[];
+      for (final n in notes) {
+        final room = rooms[n.roomId];
+        final floor = room == null ? null : floors[room.floorId];
+        final b = floor == null ? null : buildings[floor.buildingId];
+        final site = b == null ? null : sites[b.siteId];
+        final item = n.itemKey == null ? null : items['${n.templateId}|${n.itemKey}'];
+        TextCellValue? tx(String? v) => v == null ? null : TextCellValue(v);
+        noteRows.add([
+          tx(site?.code), tx(b?.code), tx(floor?.code), tx(room?.number), room == null ? null : IntCellValue(room.sourceRoomId),
+          tx(room?.name), tx(surveys[n.surveyId]?.name), TextCellValue(n.itemKey == null ? 'Whole room' : (item?.name ?? n.itemKey!)),
+          TextCellValue(n.body), TextCellValue(n.authorName), TextCellValue(n.createdAt.toUtc().toIso8601String()),
+        ]);
+      }
+      // By location, then oldest first within a room (rows arrive oldest first).
+      final order = {for (var i = 0; i < noteRows.length; i++) noteRows[i]: i};
+      noteRows.sort((a, b) {
+        for (final i in [0, 1, 2, 3, 6]) {
+          final c = (a[i]?.toString() ?? '').compareTo(b[i]?.toString() ?? '');
+          if (c != 0) return c;
+        }
+        return order[a]!.compareTo(order[b]!);
+      });
+      for (final r in noteRows) {
+        ns.appendRow(r);
       }
     }
     return book.save()!;

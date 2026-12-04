@@ -76,6 +76,7 @@ class _RootState extends State<_Root> {
       userId: user?.id ?? 'local-admin',
       deviceId: widget.deviceId,
       role: role,
+      displayName: (user?.userMetadata?['full_name'] as String?) ?? user?.email,
     );
     return ProviderScope(
       overrides: [

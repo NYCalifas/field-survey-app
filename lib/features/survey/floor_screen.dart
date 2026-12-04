@@ -15,6 +15,7 @@ import '../floor_plan/floor_plan_view.dart';
 import '../floor_plan/plan_selection.dart';
 import 'bulk_panel.dart';
 import 'floor_data.dart';
+import 'notes_widgets.dart';
 import 'room_screen.dart';
 
 /// The floor screen: plan or list, multi-select, bulk update, undo.
@@ -140,11 +141,18 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
     _toastTimer = Timer(const Duration(seconds: 6), () => mounted ? setState(() => _toast = null) : null);
   }
 
-  Future<void> _apply(Map<String, ObservationPatch> patches) async {
+  Future<void> _apply(Map<String, ObservationPatch> patches, String note) async {
     final rooms = _selectedRooms;
-    final cs = await ref.read(repoProvider).bulkUpdate(
-          surveyId: _survey!.id, templateId: _template!.id, roomIds: [for (final r in rooms) r.id], patchesByItem: patches);
-    _undo.add(cs);
+    final roomIds = [for (final r in rooms) r.id];
+    if (note.isNotEmpty) {
+      final notes = ref.read(notesRepoProvider);
+      if (!await ensureAuthorName(context, notes)) return;
+      await notes.add(surveyId: _survey!.id, roomIds: roomIds, body: note);
+    }
+    if (patches.isNotEmpty) {
+      _undo.add(await ref.read(repoProvider).bulkUpdate(
+          surveyId: _survey!.id, templateId: _template!.id, roomIds: roomIds, patchesByItem: patches));
+    }
     _flash('Applied to ${rooms.length} room${rooms.length == 1 ? '' : 's'}');
   }
 

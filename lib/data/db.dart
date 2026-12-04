@@ -3,8 +3,13 @@
 // Every synced table carries: id (UUID), orgId, updatedAt, deviceId and
 // a `dirty` flag. Writes go to the local database first; the outbox
 // (see sync/outbox.dart) pushes them to the backend when online.
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:uuid/uuid.dart';
+
+import 'repository.dart' show IsoSerializer;
 
 part 'db.g.dart';
 
@@ -81,6 +86,7 @@ class ImportBatches extends Table with SyncColumns {
 
 class RatingScales extends Table with SyncColumns {
   TextColumn get name => text()();
+
   /// JSON list of {value, label, color, score}; see domain/rating_scale.dart
   TextColumn get valuesJson => text()();
 }
@@ -93,6 +99,7 @@ class Templates extends Table with SyncColumns {
   TextColumn get scaleId => text().references(RatingScales, #id)();
   BoolColumn get published => boolean().withDefault(const Constant(false))();
   BoolColumn get optionalPack => boolean().withDefault(const Constant(false))();
+
   /// What the template rates: 'room' now; 'asset' (pins on the plan) in phase 2.
   /// See docs/assets-phase2.md.
   TextColumn get subjectType => text().withDefault(const Constant('room'))();
@@ -111,9 +118,11 @@ class TemplateItems extends Table with SyncColumns {
   TextColumn get name => text()();
   TextColumn get uniformat => text().nullable()(); // e.g. C3010
   TextColumn get helpText => text().nullable()();
+
   /// Ratings at or below this score require a note or photo.
   IntColumn get noteRequiredAtOrBelow => integer().withDefault(const Constant(2))();
   RealColumn get defaultCost => real().nullable()();
+
   /// Relative weight in the room's overall rating (weighted average). Any
   /// positive number; shares are normalised over the rated items.
   RealColumn get weight => real().withDefault(const Constant(1))();
@@ -159,6 +168,7 @@ class ProjectComponents extends Table with SyncColumns {
   TextColumn get templateKey => text()();
   TextColumn get itemKey => text().nullable()();
   BoolColumn get requiredFlag => boolean().withDefault(const Constant(true))();
+
   /// Comma-separated role codes that see this component; null = everyone.
   TextColumn get visibleRoles => text().nullable()();
 }
@@ -221,8 +231,8 @@ class Observations extends Table with SyncColumns {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {surveyId, locationId, templateId, itemKey},
-      ];
+    {surveyId, locationId, templateId, itemKey},
+  ];
 }
 
 /// A photo of one room, optionally tagged to one component (template item).
@@ -239,13 +249,32 @@ class Photos extends Table with SyncColumns {
   TextColumn get caption => text().nullable()();
   TextColumn get takenBy => text()();
   DateTimeColumn get takenAt => dateTime()();
+
   /// Device file (app documents/photos/{id}.jpg); empty on devices that only have the server copy.
   TextColumn get localPath => text().withDefault(const Constant(''))();
+
   /// Storage path: {orgId}/{surveyId}/{id}.jpg
   TextColumn get remotePath => text()();
   BoolColumn get uploaded => boolean().withDefault(const Constant(false))();
   IntColumn get width => integer().nullable()();
   IntColumn get height => integer().nullable()();
+}
+
+/// A note on a room (itemKey null) or on one component of it. Notes are a
+/// log: each entry keeps its author and time, later notes add entries and
+/// never overwrite, and only the author can remove their own.
+@DataClassName('NoteEntry')
+class Notes extends Table with SyncColumns {
+  TextColumn get surveyId => text().references(Surveys, #id)();
+  TextColumn get roomId => text().references(Rooms, #id)();
+  TextColumn get templateId => text().nullable()();
+  TextColumn get itemKey => text().nullable()();
+  TextColumn get body => text()();
+
+  /// Account id ('' for notes carried over from before the log existed).
+  TextColumn get authorId => text()();
+  TextColumn get authorName => text()();
+  DateTimeColumn get createdAt => dateTime()();
 }
 
 class ChangeRequests extends Table with SyncColumns {
@@ -312,48 +341,109 @@ class KeyValues extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [
-  Sites, Buildings, Floors, Units, Rooms, ImportBatches,
-  RatingScales, Templates, TemplateCategories, TemplateItems, ParameterAssignments,
-  Surveys, Observations, Photos, ChangeRequests, FloorPlans,
-  SurveyProjects, ProjectLocations, ProjectComponents, ProjectPlans, ProjectMembers, RolePermissions, CustomRoles,
-  AuditEvents, Outbox, KeyValues,
-])
+@DriftDatabase(
+  tables: [
+    Sites,
+    Buildings,
+    Floors,
+    Units,
+    Rooms,
+    ImportBatches,
+    RatingScales,
+    Templates,
+    TemplateCategories,
+    TemplateItems,
+    ParameterAssignments,
+    Surveys,
+    Observations,
+    Photos,
+    Notes,
+    ChangeRequests,
+    FloorPlans,
+    SurveyProjects,
+    ProjectLocations,
+    ProjectComponents,
+    ProjectPlans,
+    ProjectMembers,
+    RolePermissions,
+    CustomRoles,
+    AuditEvents,
+    Outbox,
+    KeyValues,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.addColumn(surveys, surveys.projectId);
-            for (final TableInfo t in [surveyProjects, projectLocations, projectComponents, projectPlans, projectMembers, rolePermissions]) {
-              await m.createTable(t);
-            }
-          }
-          if (from < 3) await m.addColumn(templateItems, templateItems.weight);
-          if (from < 4) await m.createTable(customRoles);
-          if (from < 5) {
-            // Photos were not used before v5; reshape the table (room + optional component).
-            await m.deleteTable('photos');
-            await m.createTable(photos);
-          }
-          if (from < 6) {
-            await m.addColumn(templates, templates.subjectType);
-            await m.addColumn(photos, photos.assetId);
-          }
-        },
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(surveys, surveys.projectId);
+        for (final TableInfo t in [surveyProjects, projectLocations, projectComponents, projectPlans, projectMembers, rolePermissions]) {
+          await m.createTable(t);
+        }
+      }
+      if (from < 3) await m.addColumn(templateItems, templateItems.weight);
+      if (from < 4) await m.createTable(customRoles);
+      if (from < 5) {
+        // Photos were not used before v5; reshape the table (room + optional component).
+        await m.deleteTable('photos');
+        await m.createTable(photos);
+      }
+      if (from < 6) {
+        await m.addColumn(templates, templates.subjectType);
+        await m.addColumn(photos, photos.assetId);
+      }
+      if (from < 7) {
+        await m.createTable(notes);
+        await carryOverObservationNotes();
+      }
+    },
+  );
+
+  /// v7 migration: each old single note becomes one "Earlier note" log entry.
+  Future<void> carryOverObservationNotes() async {
+    // Keep each existing note as one "Earlier note" entry. The id comes from
+    // the observation, so devices that migrate the same note agree on it.
+    for (final o in await (select(observations)..where((o) => o.note.isNotNull() & o.note.equals('').not())).get()) {
+      await into(notes).insert(
+        NotesCompanion.insert(
+          id: const Uuid().v5(Namespace.url.value, 'earlier-note/${o.id}'),
+          orgId: o.orgId,
+          surveyId: o.surveyId,
+          roomId: o.locationId,
+          templateId: Value(o.templateId),
+          itemKey: Value(o.itemKey),
+          body: o.note!,
+          authorId: '',
+          authorName: 'Earlier note',
+          createdAt: o.updatedAt,
+          dirty: const Value(true),
+        ),
+        mode: InsertMode.insertOrIgnore,
       );
+    }
+    // Queue them so they reach the server like any new note.
+    for (final n in await (select(notes)..where((n) => n.authorId.equals(''))).get()) {
+      await into(outbox).insert(
+        OutboxCompanion.insert(
+          entity: 'notes',
+          entityId: n.id,
+          op: 'upsert',
+          payloadJson: jsonEncode(n.toJson(serializer: const IsoSerializer())),
+        ),
+      );
+    }
+  }
 
   static QueryExecutor _open() => driftDatabase(name: 'field_survey');
 
-  Future<String?> getValue(String key) async =>
-      (await (select(keyValues)..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
+  Future<String?> getValue(String key) async => (await (select(keyValues)..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
 
-  Future<void> setValue(String key, String value) =>
-      into(keyValues).insertOnConflictUpdate(KeyValuesCompanion.insert(key: key, value: value));
+  Future<void> setValue(String key, String value) => into(keyValues).insertOnConflictUpdate(KeyValuesCompanion.insert(key: key, value: value));
 }

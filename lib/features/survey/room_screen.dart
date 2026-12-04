@@ -9,9 +9,9 @@ import '../../data/db.dart';
 import '../../data/repository.dart';
 import '../../providers.dart';
 import '../../ui/colors.dart';
-import '../../ui/dictation_button.dart';
 import '../../ui/rating_control.dart';
 import '../../ui/sync_badge.dart';
+import 'notes_widgets.dart';
 import 'photo_strip.dart';
 
 /// One room's checklist: every template that applies to it, grouped by
@@ -29,7 +29,9 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   Room? _room;
   List<(Template, List<(TemplateCategory, List<TemplateItem>)>)> _sections = const [];
   Map<String, Observation> _obs = const {}; // templateId|itemKey -> obs
-  StreamSubscription? _sub;
+  List<NoteEntry> _roomNotes = const []; // whole-room notes
+  Map<String, List<NoteEntry>> _itemNotes = const {}; // templateId|itemKey -> log
+  StreamSubscription? _sub, _notesSub;
 
   @override
   void initState() {
@@ -64,6 +66,16 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
     _sub = repo.watchObservations(widget.surveyId).listen((all) => setState(() {
           _obs = {for (final o in all.where((o) => o.locationId == widget.roomId)) '${o.templateId}|${o.itemKey}': o};
         }));
+    _notesSub = ref.read(notesRepoProvider).watchRoom(widget.surveyId, widget.roomId).listen((all) {
+      final byItem = <String, List<NoteEntry>>{};
+      for (final n in all.where((n) => n.itemKey != null)) {
+        byItem.putIfAbsent('${n.templateId}|${n.itemKey}', () => []).add(n);
+      }
+      setState(() {
+        _roomNotes = [for (final n in all) if (n.itemKey == null) n];
+        _itemNotes = byItem;
+      });
+    });
     setState(() {
       _room = room;
       _sections = sections;
@@ -74,11 +86,16 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   void dispose() {
     activeScale.removeListener(_onScale);
     _sub?.cancel();
+    _notesSub?.cancel();
     super.dispose();
   }
 
   Future<void> _set(Template t, String itemKey, ObservationPatch p) => ref.read(repoProvider).bulkUpdate(
       surveyId: widget.surveyId, templateId: t.id, roomIds: [widget.roomId], patchesByItem: {itemKey: p});
+
+  Future<void> _addNote(String body, {Template? t, String? itemKey}) => ref
+      .read(notesRepoProvider)
+      .add(surveyId: widget.surveyId, roomIds: [widget.roomId], body: body, templateId: t?.id, itemKey: itemKey);
 
   Future<void> _rateAllGood(Template t, List<TemplateItem> items) => ref.read(repoProvider).bulkUpdate(
         surveyId: widget.surveyId,
@@ -116,6 +133,19 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                 ),
             ]),
           ),
+          CupertinoListSection.insetGrouped(
+            header: const Text('Room notes'),
+            footer: const Text('Each note is saved with your name and the time. Notes add up; nothing is replaced.'),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  NoteList(notes: _roomNotes),
+                  NoteComposer(placeholder: 'Add a note about the whole room', onAdd: (b) => _addNote(b)),
+                ]),
+              ),
+            ],
+          ),
           for (final (t, cats) in _sections) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 20, 12, 0),
@@ -127,7 +157,16 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
             for (final (cat, items) in cats)
               CupertinoListSection.insetGrouped(
                 header: Text(cat.name),
-                children: [for (final it in items) _ItemRow(item: it, obs: _obs['${t.id}|${it.itemKey}'], onPatch: (p) => _set(t, it.itemKey, p))],
+                children: [
+                  for (final it in items)
+                    _ItemRow(
+                      item: it,
+                      obs: _obs['${t.id}|${it.itemKey}'],
+                      notes: _itemNotes['${t.id}|${it.itemKey}'] ?? const [],
+                      onPatch: (p) => _set(t, it.itemKey, p),
+                      onAddNote: (b) => _addNote(b, t: t, itemKey: it.itemKey),
+                    ),
+                ],
               ),
           ],
         ]),
@@ -159,54 +198,30 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   }
 }
 
-class _ItemRow extends StatefulWidget {
-  const _ItemRow({required this.item, required this.obs, required this.onPatch});
+class _ItemRow extends StatelessWidget {
+  const _ItemRow({required this.item, required this.obs, required this.notes, required this.onPatch, required this.onAddNote});
   final TemplateItem item;
   final Observation? obs;
+  final List<NoteEntry> notes;
   final Future<void> Function(ObservationPatch) onPatch;
-  @override
-  State<_ItemRow> createState() => _ItemRowState();
-}
-
-class _ItemRowState extends State<_ItemRow> {
-  late final _note = TextEditingController(text: widget.obs?.note ?? '');
-  Timer? _debounce;
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _note.dispose();
-    super.dispose();
-  }
-
-  void _noteChanged(String s) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 600), () => widget.onPatch(ObservationPatch(note: s)));
-  }
+  final Future<void> Function(String) onAddNote;
 
   @override
   Widget build(BuildContext context) {
-    final r = widget.obs?.rating;
-    final needsNote = r != null && r > 0 && r <= widget.item.noteRequiredAtOrBelow && (widget.obs?.note ?? '').trim().isEmpty;
+    final r = obs?.rating;
+    final needsNote = r != null && r > 0 && r <= item.noteRequiredAtOrBelow && notes.isEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text(widget.item.name, style: const TextStyle(fontWeight: FontWeight.w600))),
-          if (widget.item.uniformat != null) Text(widget.item.uniformat!, style: TextStyle(fontSize: 11, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
+          Expanded(child: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600))),
+          if (item.uniformat != null) Text(item.uniformat!, style: TextStyle(fontSize: 11, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
         ]),
         const SizedBox(height: 8),
-        RatingControl(value: r, onChanged: (v) => widget.onPatch(ObservationPatch(rating: v))),
+        RatingControl(value: r, onChanged: (v) => onPatch(ObservationPatch(rating: v))),
         const SizedBox(height: 8),
-        CupertinoTextField(
-          controller: _note,
-          onTapOutside: (_) => hideKeyboard(), textInputAction: TextInputAction.done, onSubmitted: (_) => hideKeyboard(), 
-          placeholder: needsNote ? 'Note required for Poor or Critical' : 'Note',
-          placeholderStyle: TextStyle(color: needsNote ? CupertinoColors.systemOrange : CupertinoColors.placeholderText.resolveFrom(context)),
-          prefix: const Padding(padding: EdgeInsets.only(left: 8), child: Icon(CupertinoIcons.text_bubble, size: 18)),
-          suffix: DictationButton(controller: _note, onChanged: _noteChanged),
-          onChanged: _noteChanged,
-        ),
+        if (notes.isNotEmpty) NoteList(notes: notes),
+        NoteComposer(placeholder: needsNote ? 'Note required for Poor or Critical' : 'Add a note', highlight: needsNote, onAdd: onAddNote),
       ]),
     );
   }

@@ -5,6 +5,7 @@ import '../../data/repository.dart';
 import '../../domain/rating_scale.dart';
 import '../../ui/colors.dart';
 import '../../ui/dictation_button.dart';
+import 'notes_widgets.dart';
 import 'photo_strip.dart';
 import '../../ui/rating_control.dart';
 import 'floor_data.dart';
@@ -31,7 +32,8 @@ class BulkPanel extends StatefulWidget {
   final List<Room> rooms;
   final List<(TemplateCategory, List<TemplateItem>)> items;
   final ObservationIndex index;
-  final Future<void> Function(Map<String, ObservationPatch>) onApply;
+  /// Rating/priority patches, plus a note to add to each room's log ('' = none).
+  final Future<void> Function(Map<String, ObservationPatch> patches, String note) onApply;
   final ValueChanged<Room> onRemove;
   final ValueChanged<Room> onOpenRoom;
   final VoidCallback onDone;
@@ -149,6 +151,8 @@ class _BulkPanelState extends State<BulkPanel> {
               const SizedBox(height: 10),
               PhotoStrip(surveyId: widget.surveyId!, room: one, templateId: widget.index.templateId, items: _allItems, locked: widget.locked),
             ],
+            if (widget.surveyId != null)
+              RoomNotesPreview(surveyId: widget.surveyId!, roomId: one.id, labels: {for (final i in _allItems) i.itemKey: i.name}),
             CupertinoButton(padding: EdgeInsets.zero, onPressed: () => widget.onOpenRoom(one), child: const Text('Open room checklist')),
           ] else ...[
             Text('Bulk update', style: TextStyle(fontSize: 13, color: secondary)),
@@ -196,11 +200,11 @@ class _BulkPanelState extends State<BulkPanel> {
             }),
           ),
           const SizedBox(height: 14),
-          Text(rooms.length > 1 ? 'Note (added to every selected room)' : 'Note', style: TextStyle(fontSize: 13, color: secondary)),
+          Text(rooms.length > 1 ? 'Add a note to every selected room' : 'Add a note', style: TextStyle(fontSize: 13, color: secondary)),
           const SizedBox(height: 6),
-          CupertinoTextField(controller: _note, onTapOutside: (_) => hideKeyboard(), textInputAction: TextInputAction.done, onSubmitted: (_) => hideKeyboard(), minLines: 2, maxLines: 5, suffix: DictationButton(controller: _note, onChanged: (_) => setState(() {})), placeholder: rooms.length > 1 ? 'Leave blank to keep existing notes' : 'Add a note', onChanged: (_) => setState(() {})),
+          CupertinoTextField(controller: _note, onTapOutside: (_) => hideKeyboard(), textInputAction: TextInputAction.done, onSubmitted: (_) => hideKeyboard(), minLines: 2, maxLines: 5, suffix: DictationButton(controller: _note, onChanged: (_) => setState(() {})), placeholder: 'Saved with your name and time; earlier notes stay', onChanged: (_) => setState(() {})),
           const SizedBox(height: 10),
-          Text('Every bulk change is logged per room and can be undone.', style: TextStyle(fontSize: 12, color: secondary)),
+          Text('Rating and priority changes can be undone. Notes go into each room\'s notes log.', style: TextStyle(fontSize: 12, color: secondary)),
         ]),
       ),
       Container(height: 0.5, color: CupertinoColors.separator.resolveFrom(context)),
@@ -321,17 +325,15 @@ class _BulkPanelState extends State<BulkPanel> {
     final note = _note.text.trim();
     for (final k in keys) {
       final rating = _draft[k];
-      // Priority and note ride on the first item so they are stored once per room.
+      // Priority rides on the first item so it is stored once per room.
       final carry = k == keys.first;
       final p = ObservationPatch(
         rating: rating,
         priority: carry && _priorityTouched ? (_priority?.code ?? '') : null,
-        note: carry && note.isNotEmpty ? note : null,
-        appendNote: widget.rooms.length > 1,
       );
       if (!p.isEmpty) patches[k] = p;
     }
-    await widget.onApply(patches);
+    await widget.onApply(patches, note);
     if (mounted) setState(_reset);
   }
 }
