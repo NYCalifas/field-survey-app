@@ -296,12 +296,18 @@ create table photos (
   updated_at timestamptz not null default now(),
   device_id text,
   retired boolean not null default false,
-  observation_id text,
+  survey_id text,
+  room_id text,
+  template_id text,
+  item_key text,
+  caption text,
+  taken_by text,
+  taken_at timestamptz,
   local_path text,
   remote_path text,
-  caption text,
-  taken_at timestamptz,
-  uploaded boolean
+  uploaded boolean,
+  width bigint,
+  height bigint
 );
 create index on photos (org_id, updated_at);
 create trigger photos_touch before insert or update on photos for each row execute function touch_updated_at();
@@ -518,10 +524,10 @@ create policy photos_rw on storage.objects for all
 insert into role_permissions (id, org_id, role, permission, granted)
 select r || '/' || p, '00000000-0000-4000-8000-00000000a001', r, p, true from (values
   ('admin','project.setup'),('admin','project.componentVisibility'),('admin','import.base'),('admin','import.results'),
-  ('admin','templates.edit'),('admin','users.manage'),('admin','roles.manage'),('admin','survey.edit'),('admin','survey.approve'),
+  ('admin','templates.edit'),('admin','users.manage'),('admin','roles.manage'),('admin','survey.edit'),('admin','photo.take'),('admin','survey.approve'),
   ('admin','export'),('admin','changeRequest.create'),
-  ('facilities_manager','project.setup'),('facilities_manager','survey.edit'),('facilities_manager','survey.approve'),
+  ('facilities_manager','project.setup'),('facilities_manager','survey.edit'),('facilities_manager','photo.take'),('facilities_manager','survey.approve'),
   ('facilities_manager','export'),('facilities_manager','changeRequest.create'),
-  ('space_mgmt_specialist','survey.edit'),('space_mgmt_specialist','export'),('space_mgmt_specialist','changeRequest.create'),
-  ('consultant','survey.edit')
+  ('space_mgmt_specialist','survey.edit'),('space_mgmt_specialist','photo.take'),('space_mgmt_specialist','export'),('space_mgmt_specialist','changeRequest.create'),
+  ('consultant','survey.edit'),('consultant','photo.take')
 ) v(r, p);

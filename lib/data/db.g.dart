@@ -9171,37 +9171,49 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _observationIdMeta = const VerificationMeta(
-    'observationId',
+  static const VerificationMeta _surveyIdMeta = const VerificationMeta(
+    'surveyId',
   );
   @override
-  late final GeneratedColumn<String> observationId = GeneratedColumn<String>(
-    'observation_id',
+  late final GeneratedColumn<String> surveyId = GeneratedColumn<String>(
+    'survey_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES observations (id)',
+      'REFERENCES surveys (id)',
     ),
   );
-  static const VerificationMeta _localPathMeta = const VerificationMeta(
-    'localPath',
-  );
+  static const VerificationMeta _roomIdMeta = const VerificationMeta('roomId');
   @override
-  late final GeneratedColumn<String> localPath = GeneratedColumn<String>(
-    'local_path',
+  late final GeneratedColumn<String> roomId = GeneratedColumn<String>(
+    'room_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES rooms (id)',
+    ),
   );
-  static const VerificationMeta _remotePathMeta = const VerificationMeta(
-    'remotePath',
+  static const VerificationMeta _templateIdMeta = const VerificationMeta(
+    'templateId',
   );
   @override
-  late final GeneratedColumn<String> remotePath = GeneratedColumn<String>(
-    'remote_path',
+  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
+    'template_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _itemKeyMeta = const VerificationMeta(
+    'itemKey',
+  );
+  @override
+  late final GeneratedColumn<String> itemKey = GeneratedColumn<String>(
+    'item_key',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -9218,6 +9230,17 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _takenByMeta = const VerificationMeta(
+    'takenBy',
+  );
+  @override
+  late final GeneratedColumn<String> takenBy = GeneratedColumn<String>(
+    'taken_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _takenAtMeta = const VerificationMeta(
     'takenAt',
   );
@@ -9227,6 +9250,29 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localPathMeta = const VerificationMeta(
+    'localPath',
+  );
+  @override
+  late final GeneratedColumn<String> localPath = GeneratedColumn<String>(
+    'local_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _remotePathMeta = const VerificationMeta(
+    'remotePath',
+  );
+  @override
+  late final GeneratedColumn<String> remotePath = GeneratedColumn<String>(
+    'remote_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
   static const VerificationMeta _uploadedMeta = const VerificationMeta(
@@ -9244,6 +9290,24 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _widthMeta = const VerificationMeta('width');
+  @override
+  late final GeneratedColumn<int> width = GeneratedColumn<int>(
+    'width',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _heightMeta = const VerificationMeta('height');
+  @override
+  late final GeneratedColumn<int> height = GeneratedColumn<int>(
+    'height',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -9252,12 +9316,18 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     deviceId,
     dirty,
     retired,
-    observationId,
+    surveyId,
+    roomId,
+    templateId,
+    itemKey,
+    caption,
+    takenBy,
+    takenAt,
     localPath,
     remotePath,
-    caption,
-    takenAt,
     uploaded,
+    width,
+    height,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -9308,29 +9378,32 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
         retired.isAcceptableOrUnknown(data['retired']!, _retiredMeta),
       );
     }
-    if (data.containsKey('observation_id')) {
+    if (data.containsKey('survey_id')) {
       context.handle(
-        _observationIdMeta,
-        observationId.isAcceptableOrUnknown(
-          data['observation_id']!,
-          _observationIdMeta,
-        ),
+        _surveyIdMeta,
+        surveyId.isAcceptableOrUnknown(data['survey_id']!, _surveyIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_observationIdMeta);
+      context.missing(_surveyIdMeta);
     }
-    if (data.containsKey('local_path')) {
+    if (data.containsKey('room_id')) {
       context.handle(
-        _localPathMeta,
-        localPath.isAcceptableOrUnknown(data['local_path']!, _localPathMeta),
+        _roomIdMeta,
+        roomId.isAcceptableOrUnknown(data['room_id']!, _roomIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_localPathMeta);
+      context.missing(_roomIdMeta);
     }
-    if (data.containsKey('remote_path')) {
+    if (data.containsKey('template_id')) {
       context.handle(
-        _remotePathMeta,
-        remotePath.isAcceptableOrUnknown(data['remote_path']!, _remotePathMeta),
+        _templateIdMeta,
+        templateId.isAcceptableOrUnknown(data['template_id']!, _templateIdMeta),
+      );
+    }
+    if (data.containsKey('item_key')) {
+      context.handle(
+        _itemKeyMeta,
+        itemKey.isAcceptableOrUnknown(data['item_key']!, _itemKeyMeta),
       );
     }
     if (data.containsKey('caption')) {
@@ -9338,6 +9411,14 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
         _captionMeta,
         caption.isAcceptableOrUnknown(data['caption']!, _captionMeta),
       );
+    }
+    if (data.containsKey('taken_by')) {
+      context.handle(
+        _takenByMeta,
+        takenBy.isAcceptableOrUnknown(data['taken_by']!, _takenByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_takenByMeta);
     }
     if (data.containsKey('taken_at')) {
       context.handle(
@@ -9347,10 +9428,36 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     } else if (isInserting) {
       context.missing(_takenAtMeta);
     }
+    if (data.containsKey('local_path')) {
+      context.handle(
+        _localPathMeta,
+        localPath.isAcceptableOrUnknown(data['local_path']!, _localPathMeta),
+      );
+    }
+    if (data.containsKey('remote_path')) {
+      context.handle(
+        _remotePathMeta,
+        remotePath.isAcceptableOrUnknown(data['remote_path']!, _remotePathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_remotePathMeta);
+    }
     if (data.containsKey('uploaded')) {
       context.handle(
         _uploadedMeta,
         uploaded.isAcceptableOrUnknown(data['uploaded']!, _uploadedMeta),
+      );
+    }
+    if (data.containsKey('width')) {
+      context.handle(
+        _widthMeta,
+        width.isAcceptableOrUnknown(data['width']!, _widthMeta),
+      );
+    }
+    if (data.containsKey('height')) {
+      context.handle(
+        _heightMeta,
+        height.isAcceptableOrUnknown(data['height']!, _heightMeta),
       );
     }
     return context;
@@ -9386,9 +9493,33 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
         DriftSqlType.bool,
         data['${effectivePrefix}retired'],
       )!,
-      observationId: attachedDatabase.typeMapping.read(
+      surveyId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}observation_id'],
+        data['${effectivePrefix}survey_id'],
+      )!,
+      roomId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}room_id'],
+      )!,
+      templateId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}template_id'],
+      ),
+      itemKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_key'],
+      ),
+      caption: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}caption'],
+      ),
+      takenBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}taken_by'],
+      )!,
+      takenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}taken_at'],
       )!,
       localPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -9397,19 +9528,19 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
       remotePath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_path'],
-      ),
-      caption: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}caption'],
-      ),
-      takenAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}taken_at'],
       )!,
       uploaded: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}uploaded'],
       )!,
+      width: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}width'],
+      ),
+      height: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}height'],
+      ),
     );
   }
 
@@ -9426,12 +9557,22 @@ class Photo extends DataClass implements Insertable<Photo> {
   final String? deviceId;
   final bool dirty;
   final bool retired;
-  final String observationId;
-  final String localPath;
-  final String? remotePath;
+  final String surveyId;
+  final String roomId;
+  final String? templateId;
+  final String? itemKey;
   final String? caption;
+  final String takenBy;
   final DateTime takenAt;
+
+  /// Device file (app documents/photos/{id}.jpg); empty on devices that only have the server copy.
+  final String localPath;
+
+  /// Storage path: {orgId}/{surveyId}/{id}.jpg
+  final String remotePath;
   final bool uploaded;
+  final int? width;
+  final int? height;
   const Photo({
     required this.id,
     required this.orgId,
@@ -9439,12 +9580,18 @@ class Photo extends DataClass implements Insertable<Photo> {
     this.deviceId,
     required this.dirty,
     required this.retired,
-    required this.observationId,
-    required this.localPath,
-    this.remotePath,
+    required this.surveyId,
+    required this.roomId,
+    this.templateId,
+    this.itemKey,
     this.caption,
+    required this.takenBy,
     required this.takenAt,
+    required this.localPath,
+    required this.remotePath,
     required this.uploaded,
+    this.width,
+    this.height,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -9457,16 +9604,28 @@ class Photo extends DataClass implements Insertable<Photo> {
     }
     map['dirty'] = Variable<bool>(dirty);
     map['retired'] = Variable<bool>(retired);
-    map['observation_id'] = Variable<String>(observationId);
-    map['local_path'] = Variable<String>(localPath);
-    if (!nullToAbsent || remotePath != null) {
-      map['remote_path'] = Variable<String>(remotePath);
+    map['survey_id'] = Variable<String>(surveyId);
+    map['room_id'] = Variable<String>(roomId);
+    if (!nullToAbsent || templateId != null) {
+      map['template_id'] = Variable<String>(templateId);
+    }
+    if (!nullToAbsent || itemKey != null) {
+      map['item_key'] = Variable<String>(itemKey);
     }
     if (!nullToAbsent || caption != null) {
       map['caption'] = Variable<String>(caption);
     }
+    map['taken_by'] = Variable<String>(takenBy);
     map['taken_at'] = Variable<DateTime>(takenAt);
+    map['local_path'] = Variable<String>(localPath);
+    map['remote_path'] = Variable<String>(remotePath);
     map['uploaded'] = Variable<bool>(uploaded);
+    if (!nullToAbsent || width != null) {
+      map['width'] = Variable<int>(width);
+    }
+    if (!nullToAbsent || height != null) {
+      map['height'] = Variable<int>(height);
+    }
     return map;
   }
 
@@ -9480,16 +9639,28 @@ class Photo extends DataClass implements Insertable<Photo> {
           : Value(deviceId),
       dirty: Value(dirty),
       retired: Value(retired),
-      observationId: Value(observationId),
-      localPath: Value(localPath),
-      remotePath: remotePath == null && nullToAbsent
+      surveyId: Value(surveyId),
+      roomId: Value(roomId),
+      templateId: templateId == null && nullToAbsent
           ? const Value.absent()
-          : Value(remotePath),
+          : Value(templateId),
+      itemKey: itemKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(itemKey),
       caption: caption == null && nullToAbsent
           ? const Value.absent()
           : Value(caption),
+      takenBy: Value(takenBy),
       takenAt: Value(takenAt),
+      localPath: Value(localPath),
+      remotePath: Value(remotePath),
       uploaded: Value(uploaded),
+      width: width == null && nullToAbsent
+          ? const Value.absent()
+          : Value(width),
+      height: height == null && nullToAbsent
+          ? const Value.absent()
+          : Value(height),
     );
   }
 
@@ -9505,12 +9676,18 @@ class Photo extends DataClass implements Insertable<Photo> {
       deviceId: serializer.fromJson<String?>(json['deviceId']),
       dirty: serializer.fromJson<bool>(json['dirty']),
       retired: serializer.fromJson<bool>(json['retired']),
-      observationId: serializer.fromJson<String>(json['observationId']),
-      localPath: serializer.fromJson<String>(json['localPath']),
-      remotePath: serializer.fromJson<String?>(json['remotePath']),
+      surveyId: serializer.fromJson<String>(json['surveyId']),
+      roomId: serializer.fromJson<String>(json['roomId']),
+      templateId: serializer.fromJson<String?>(json['templateId']),
+      itemKey: serializer.fromJson<String?>(json['itemKey']),
       caption: serializer.fromJson<String?>(json['caption']),
+      takenBy: serializer.fromJson<String>(json['takenBy']),
       takenAt: serializer.fromJson<DateTime>(json['takenAt']),
+      localPath: serializer.fromJson<String>(json['localPath']),
+      remotePath: serializer.fromJson<String>(json['remotePath']),
       uploaded: serializer.fromJson<bool>(json['uploaded']),
+      width: serializer.fromJson<int?>(json['width']),
+      height: serializer.fromJson<int?>(json['height']),
     );
   }
   @override
@@ -9523,12 +9700,18 @@ class Photo extends DataClass implements Insertable<Photo> {
       'deviceId': serializer.toJson<String?>(deviceId),
       'dirty': serializer.toJson<bool>(dirty),
       'retired': serializer.toJson<bool>(retired),
-      'observationId': serializer.toJson<String>(observationId),
-      'localPath': serializer.toJson<String>(localPath),
-      'remotePath': serializer.toJson<String?>(remotePath),
+      'surveyId': serializer.toJson<String>(surveyId),
+      'roomId': serializer.toJson<String>(roomId),
+      'templateId': serializer.toJson<String?>(templateId),
+      'itemKey': serializer.toJson<String?>(itemKey),
       'caption': serializer.toJson<String?>(caption),
+      'takenBy': serializer.toJson<String>(takenBy),
       'takenAt': serializer.toJson<DateTime>(takenAt),
+      'localPath': serializer.toJson<String>(localPath),
+      'remotePath': serializer.toJson<String>(remotePath),
       'uploaded': serializer.toJson<bool>(uploaded),
+      'width': serializer.toJson<int?>(width),
+      'height': serializer.toJson<int?>(height),
     };
   }
 
@@ -9539,12 +9722,18 @@ class Photo extends DataClass implements Insertable<Photo> {
     Value<String?> deviceId = const Value.absent(),
     bool? dirty,
     bool? retired,
-    String? observationId,
-    String? localPath,
-    Value<String?> remotePath = const Value.absent(),
+    String? surveyId,
+    String? roomId,
+    Value<String?> templateId = const Value.absent(),
+    Value<String?> itemKey = const Value.absent(),
     Value<String?> caption = const Value.absent(),
+    String? takenBy,
     DateTime? takenAt,
+    String? localPath,
+    String? remotePath,
     bool? uploaded,
+    Value<int?> width = const Value.absent(),
+    Value<int?> height = const Value.absent(),
   }) => Photo(
     id: id ?? this.id,
     orgId: orgId ?? this.orgId,
@@ -9552,12 +9741,18 @@ class Photo extends DataClass implements Insertable<Photo> {
     deviceId: deviceId.present ? deviceId.value : this.deviceId,
     dirty: dirty ?? this.dirty,
     retired: retired ?? this.retired,
-    observationId: observationId ?? this.observationId,
-    localPath: localPath ?? this.localPath,
-    remotePath: remotePath.present ? remotePath.value : this.remotePath,
+    surveyId: surveyId ?? this.surveyId,
+    roomId: roomId ?? this.roomId,
+    templateId: templateId.present ? templateId.value : this.templateId,
+    itemKey: itemKey.present ? itemKey.value : this.itemKey,
     caption: caption.present ? caption.value : this.caption,
+    takenBy: takenBy ?? this.takenBy,
     takenAt: takenAt ?? this.takenAt,
+    localPath: localPath ?? this.localPath,
+    remotePath: remotePath ?? this.remotePath,
     uploaded: uploaded ?? this.uploaded,
+    width: width.present ? width.value : this.width,
+    height: height.present ? height.value : this.height,
   );
   Photo copyWithCompanion(PhotosCompanion data) {
     return Photo(
@@ -9567,16 +9762,22 @@ class Photo extends DataClass implements Insertable<Photo> {
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
       dirty: data.dirty.present ? data.dirty.value : this.dirty,
       retired: data.retired.present ? data.retired.value : this.retired,
-      observationId: data.observationId.present
-          ? data.observationId.value
-          : this.observationId,
+      surveyId: data.surveyId.present ? data.surveyId.value : this.surveyId,
+      roomId: data.roomId.present ? data.roomId.value : this.roomId,
+      templateId: data.templateId.present
+          ? data.templateId.value
+          : this.templateId,
+      itemKey: data.itemKey.present ? data.itemKey.value : this.itemKey,
+      caption: data.caption.present ? data.caption.value : this.caption,
+      takenBy: data.takenBy.present ? data.takenBy.value : this.takenBy,
+      takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
       localPath: data.localPath.present ? data.localPath.value : this.localPath,
       remotePath: data.remotePath.present
           ? data.remotePath.value
           : this.remotePath,
-      caption: data.caption.present ? data.caption.value : this.caption,
-      takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
       uploaded: data.uploaded.present ? data.uploaded.value : this.uploaded,
+      width: data.width.present ? data.width.value : this.width,
+      height: data.height.present ? data.height.value : this.height,
     );
   }
 
@@ -9589,12 +9790,18 @@ class Photo extends DataClass implements Insertable<Photo> {
           ..write('deviceId: $deviceId, ')
           ..write('dirty: $dirty, ')
           ..write('retired: $retired, ')
-          ..write('observationId: $observationId, ')
+          ..write('surveyId: $surveyId, ')
+          ..write('roomId: $roomId, ')
+          ..write('templateId: $templateId, ')
+          ..write('itemKey: $itemKey, ')
+          ..write('caption: $caption, ')
+          ..write('takenBy: $takenBy, ')
+          ..write('takenAt: $takenAt, ')
           ..write('localPath: $localPath, ')
           ..write('remotePath: $remotePath, ')
-          ..write('caption: $caption, ')
-          ..write('takenAt: $takenAt, ')
-          ..write('uploaded: $uploaded')
+          ..write('uploaded: $uploaded, ')
+          ..write('width: $width, ')
+          ..write('height: $height')
           ..write(')'))
         .toString();
   }
@@ -9607,12 +9814,18 @@ class Photo extends DataClass implements Insertable<Photo> {
     deviceId,
     dirty,
     retired,
-    observationId,
+    surveyId,
+    roomId,
+    templateId,
+    itemKey,
+    caption,
+    takenBy,
+    takenAt,
     localPath,
     remotePath,
-    caption,
-    takenAt,
     uploaded,
+    width,
+    height,
   );
   @override
   bool operator ==(Object other) =>
@@ -9624,12 +9837,18 @@ class Photo extends DataClass implements Insertable<Photo> {
           other.deviceId == this.deviceId &&
           other.dirty == this.dirty &&
           other.retired == this.retired &&
-          other.observationId == this.observationId &&
+          other.surveyId == this.surveyId &&
+          other.roomId == this.roomId &&
+          other.templateId == this.templateId &&
+          other.itemKey == this.itemKey &&
+          other.caption == this.caption &&
+          other.takenBy == this.takenBy &&
+          other.takenAt == this.takenAt &&
           other.localPath == this.localPath &&
           other.remotePath == this.remotePath &&
-          other.caption == this.caption &&
-          other.takenAt == this.takenAt &&
-          other.uploaded == this.uploaded);
+          other.uploaded == this.uploaded &&
+          other.width == this.width &&
+          other.height == this.height);
 }
 
 class PhotosCompanion extends UpdateCompanion<Photo> {
@@ -9639,12 +9858,18 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
   final Value<String?> deviceId;
   final Value<bool> dirty;
   final Value<bool> retired;
-  final Value<String> observationId;
-  final Value<String> localPath;
-  final Value<String?> remotePath;
+  final Value<String> surveyId;
+  final Value<String> roomId;
+  final Value<String?> templateId;
+  final Value<String?> itemKey;
   final Value<String?> caption;
+  final Value<String> takenBy;
   final Value<DateTime> takenAt;
+  final Value<String> localPath;
+  final Value<String> remotePath;
   final Value<bool> uploaded;
+  final Value<int?> width;
+  final Value<int?> height;
   final Value<int> rowid;
   const PhotosCompanion({
     this.id = const Value.absent(),
@@ -9653,12 +9878,18 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     this.deviceId = const Value.absent(),
     this.dirty = const Value.absent(),
     this.retired = const Value.absent(),
-    this.observationId = const Value.absent(),
+    this.surveyId = const Value.absent(),
+    this.roomId = const Value.absent(),
+    this.templateId = const Value.absent(),
+    this.itemKey = const Value.absent(),
+    this.caption = const Value.absent(),
+    this.takenBy = const Value.absent(),
+    this.takenAt = const Value.absent(),
     this.localPath = const Value.absent(),
     this.remotePath = const Value.absent(),
-    this.caption = const Value.absent(),
-    this.takenAt = const Value.absent(),
     this.uploaded = const Value.absent(),
+    this.width = const Value.absent(),
+    this.height = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PhotosCompanion.insert({
@@ -9668,18 +9899,26 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     this.deviceId = const Value.absent(),
     this.dirty = const Value.absent(),
     this.retired = const Value.absent(),
-    required String observationId,
-    required String localPath,
-    this.remotePath = const Value.absent(),
+    required String surveyId,
+    required String roomId,
+    this.templateId = const Value.absent(),
+    this.itemKey = const Value.absent(),
     this.caption = const Value.absent(),
+    required String takenBy,
     required DateTime takenAt,
+    this.localPath = const Value.absent(),
+    required String remotePath,
     this.uploaded = const Value.absent(),
+    this.width = const Value.absent(),
+    this.height = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        orgId = Value(orgId),
-       observationId = Value(observationId),
-       localPath = Value(localPath),
-       takenAt = Value(takenAt);
+       surveyId = Value(surveyId),
+       roomId = Value(roomId),
+       takenBy = Value(takenBy),
+       takenAt = Value(takenAt),
+       remotePath = Value(remotePath);
   static Insertable<Photo> custom({
     Expression<String>? id,
     Expression<String>? orgId,
@@ -9687,12 +9926,18 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     Expression<String>? deviceId,
     Expression<bool>? dirty,
     Expression<bool>? retired,
-    Expression<String>? observationId,
+    Expression<String>? surveyId,
+    Expression<String>? roomId,
+    Expression<String>? templateId,
+    Expression<String>? itemKey,
+    Expression<String>? caption,
+    Expression<String>? takenBy,
+    Expression<DateTime>? takenAt,
     Expression<String>? localPath,
     Expression<String>? remotePath,
-    Expression<String>? caption,
-    Expression<DateTime>? takenAt,
     Expression<bool>? uploaded,
+    Expression<int>? width,
+    Expression<int>? height,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -9702,12 +9947,18 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
       if (deviceId != null) 'device_id': deviceId,
       if (dirty != null) 'dirty': dirty,
       if (retired != null) 'retired': retired,
-      if (observationId != null) 'observation_id': observationId,
+      if (surveyId != null) 'survey_id': surveyId,
+      if (roomId != null) 'room_id': roomId,
+      if (templateId != null) 'template_id': templateId,
+      if (itemKey != null) 'item_key': itemKey,
+      if (caption != null) 'caption': caption,
+      if (takenBy != null) 'taken_by': takenBy,
+      if (takenAt != null) 'taken_at': takenAt,
       if (localPath != null) 'local_path': localPath,
       if (remotePath != null) 'remote_path': remotePath,
-      if (caption != null) 'caption': caption,
-      if (takenAt != null) 'taken_at': takenAt,
       if (uploaded != null) 'uploaded': uploaded,
+      if (width != null) 'width': width,
+      if (height != null) 'height': height,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -9719,12 +9970,18 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     Value<String?>? deviceId,
     Value<bool>? dirty,
     Value<bool>? retired,
-    Value<String>? observationId,
-    Value<String>? localPath,
-    Value<String?>? remotePath,
+    Value<String>? surveyId,
+    Value<String>? roomId,
+    Value<String?>? templateId,
+    Value<String?>? itemKey,
     Value<String?>? caption,
+    Value<String>? takenBy,
     Value<DateTime>? takenAt,
+    Value<String>? localPath,
+    Value<String>? remotePath,
     Value<bool>? uploaded,
+    Value<int?>? width,
+    Value<int?>? height,
     Value<int>? rowid,
   }) {
     return PhotosCompanion(
@@ -9734,12 +9991,18 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
       deviceId: deviceId ?? this.deviceId,
       dirty: dirty ?? this.dirty,
       retired: retired ?? this.retired,
-      observationId: observationId ?? this.observationId,
+      surveyId: surveyId ?? this.surveyId,
+      roomId: roomId ?? this.roomId,
+      templateId: templateId ?? this.templateId,
+      itemKey: itemKey ?? this.itemKey,
+      caption: caption ?? this.caption,
+      takenBy: takenBy ?? this.takenBy,
+      takenAt: takenAt ?? this.takenAt,
       localPath: localPath ?? this.localPath,
       remotePath: remotePath ?? this.remotePath,
-      caption: caption ?? this.caption,
-      takenAt: takenAt ?? this.takenAt,
       uploaded: uploaded ?? this.uploaded,
+      width: width ?? this.width,
+      height: height ?? this.height,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -9765,8 +10028,26 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     if (retired.present) {
       map['retired'] = Variable<bool>(retired.value);
     }
-    if (observationId.present) {
-      map['observation_id'] = Variable<String>(observationId.value);
+    if (surveyId.present) {
+      map['survey_id'] = Variable<String>(surveyId.value);
+    }
+    if (roomId.present) {
+      map['room_id'] = Variable<String>(roomId.value);
+    }
+    if (templateId.present) {
+      map['template_id'] = Variable<String>(templateId.value);
+    }
+    if (itemKey.present) {
+      map['item_key'] = Variable<String>(itemKey.value);
+    }
+    if (caption.present) {
+      map['caption'] = Variable<String>(caption.value);
+    }
+    if (takenBy.present) {
+      map['taken_by'] = Variable<String>(takenBy.value);
+    }
+    if (takenAt.present) {
+      map['taken_at'] = Variable<DateTime>(takenAt.value);
     }
     if (localPath.present) {
       map['local_path'] = Variable<String>(localPath.value);
@@ -9774,14 +10055,14 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     if (remotePath.present) {
       map['remote_path'] = Variable<String>(remotePath.value);
     }
-    if (caption.present) {
-      map['caption'] = Variable<String>(caption.value);
-    }
-    if (takenAt.present) {
-      map['taken_at'] = Variable<DateTime>(takenAt.value);
-    }
     if (uploaded.present) {
       map['uploaded'] = Variable<bool>(uploaded.value);
+    }
+    if (width.present) {
+      map['width'] = Variable<int>(width.value);
+    }
+    if (height.present) {
+      map['height'] = Variable<int>(height.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -9798,12 +10079,18 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
           ..write('deviceId: $deviceId, ')
           ..write('dirty: $dirty, ')
           ..write('retired: $retired, ')
-          ..write('observationId: $observationId, ')
+          ..write('surveyId: $surveyId, ')
+          ..write('roomId: $roomId, ')
+          ..write('templateId: $templateId, ')
+          ..write('itemKey: $itemKey, ')
+          ..write('caption: $caption, ')
+          ..write('takenBy: $takenBy, ')
+          ..write('takenAt: $takenAt, ')
           ..write('localPath: $localPath, ')
           ..write('remotePath: $remotePath, ')
-          ..write('caption: $caption, ')
-          ..write('takenAt: $takenAt, ')
           ..write('uploaded: $uploaded, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -18981,6 +19268,25 @@ final class $$RoomsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$PhotosTable, List<Photo>> _photosRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.photos,
+    aliasName: 'rooms__id__photos__room_id',
+  );
+
+  $$PhotosTableProcessedTableManager get photosRefs {
+    final manager = $$PhotosTableTableManager(
+      $_db,
+      $_db.photos,
+    ).filter((f) => f.roomId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_photosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$ChangeRequestsTable, List<ChangeRequest>>
   _changeRequestsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.changeRequests,
@@ -19127,6 +19433,31 @@ class $$RoomsTableFilterComposer extends Composer<_$AppDatabase, $RoomsTable> {
           ),
     );
     return composer;
+  }
+
+  Expression<bool> photosRefs(
+    Expression<bool> Function($$PhotosTableFilterComposer f) f,
+  ) {
+    final $$PhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.photos,
+      getReferencedColumn: (t) => t.roomId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.photos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<bool> changeRequestsRefs(
@@ -19390,6 +19721,31 @@ class $$RoomsTableAnnotationComposer
     return composer;
   }
 
+  Expression<T> photosRefs<T extends Object>(
+    Expression<T> Function($$PhotosTableAnnotationComposer a) f,
+  ) {
+    final $$PhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.photos,
+      getReferencedColumn: (t) => t.roomId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.photos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> changeRequestsRefs<T extends Object>(
     Expression<T> Function($$ChangeRequestsTableAnnotationComposer a) f,
   ) {
@@ -19432,6 +19788,7 @@ class $$RoomsTableTableManager
           PrefetchHooks Function({
             bool floorId,
             bool unitId,
+            bool photosRefs,
             bool changeRequestsRefs,
           })
         > {
@@ -19535,10 +19892,16 @@ class $$RoomsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({floorId = false, unitId = false, changeRequestsRefs = false}) {
+              ({
+                floorId = false,
+                unitId = false,
+                photosRefs = false,
+                changeRequestsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (photosRefs) db.photos,
                     if (changeRequestsRefs) db.changeRequests,
                   ],
                   addJoins:
@@ -19584,6 +19947,22 @@ class $$RoomsTableTableManager
                       },
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (photosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Room,
+                          $RoomsTable,
+                          Photo,
+                          $PhotosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RoomsTableReferences
+                              ._photosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RoomsTableReferences(db, table, p0).photosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'room_id',
+                          typedResults: items,
+                        ),
                       if (changeRequestsRefs)
                         await $_getPrefetchedDataByColumns<
                           Room,
@@ -19627,6 +20006,7 @@ typedef $$RoomsTableProcessedTableManager =
       PrefetchHooks Function({
         bool floorId,
         bool unitId,
+        bool photosRefs,
         bool changeRequestsRefs,
       })
     >;
@@ -22459,6 +22839,25 @@ final class $$SurveysTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PhotosTable, List<Photo>> _photosRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.photos,
+    aliasName: 'surveys__id__photos__survey_id',
+  );
+
+  $$PhotosTableProcessedTableManager get photosRefs {
+    final manager = $$PhotosTableTableManager(
+      $_db,
+      $_db.photos,
+    ).filter((f) => f.surveyId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_photosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$SurveysTableFilterComposer
@@ -22551,6 +22950,31 @@ class $$SurveysTableFilterComposer
           }) => $$ObservationsTableFilterComposer(
             $db: $db,
             $table: $db.observations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> photosRefs(
+    Expression<bool> Function($$PhotosTableFilterComposer f) f,
+  ) {
+    final $$PhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.photos,
+      getReferencedColumn: (t) => t.surveyId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.photos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -22714,6 +23138,31 @@ class $$SurveysTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> photosRefs<T extends Object>(
+    Expression<T> Function($$PhotosTableAnnotationComposer a) f,
+  ) {
+    final $$PhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.photos,
+      getReferencedColumn: (t) => t.surveyId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.photos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$SurveysTableTableManager
@@ -22729,7 +23178,7 @@ class $$SurveysTableTableManager
           $$SurveysTableUpdateCompanionBuilder,
           (Survey, $$SurveysTableReferences),
           Survey,
-          PrefetchHooks Function({bool observationsRefs})
+          PrefetchHooks Function({bool observationsRefs, bool photosRefs})
         > {
   $$SurveysTableTableManager(_$AppDatabase db, $SurveysTable table)
     : super(
@@ -22814,36 +23263,61 @@ class $$SurveysTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({observationsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (observationsRefs) db.observations],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (observationsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Survey,
-                      $SurveysTable,
-                      Observation,
-                      $ObservationsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$SurveysTableReferences
-                          ._observationsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$SurveysTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).observationsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'survey_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({observationsRefs = false, photosRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (observationsRefs) db.observations,
+                    if (photosRefs) db.photos,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (observationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Survey,
+                          $SurveysTable,
+                          Observation,
+                          $ObservationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SurveysTableReferences
+                              ._observationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SurveysTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).observationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'survey_id',
+                          typedResults: items,
+                        ),
+                      if (photosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Survey,
+                          $SurveysTable,
+                          Photo,
+                          $PhotosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SurveysTableReferences
+                              ._photosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SurveysTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).photosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'survey_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -22860,7 +23334,7 @@ typedef $$SurveysTableProcessedTableManager =
       $$SurveysTableUpdateCompanionBuilder,
       (Survey, $$SurveysTableReferences),
       Survey,
-      PrefetchHooks Function({bool observationsRefs})
+      PrefetchHooks Function({bool observationsRefs, bool photosRefs})
     >;
 typedef $$ObservationsTableCreateCompanionBuilder =
     ObservationsCompanion Function({
@@ -22940,25 +23414,6 @@ final class $$ObservationsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static MultiTypedResultKey<$PhotosTable, List<Photo>> _photosRefsTable(
-    _$AppDatabase db,
-  ) => MultiTypedResultKey.fromTable(
-    db.photos,
-    aliasName: 'observations__id__photos__observation_id',
-  );
-
-  $$PhotosTableProcessedTableManager get photosRefs {
-    final manager = $$PhotosTableTableManager(
-      $_db,
-      $_db.photos,
-    ).filter((f) => f.observationId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_photosRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -23091,31 +23546,6 @@ class $$ObservationsTableFilterComposer
           ),
     );
     return composer;
-  }
-
-  Expression<bool> photosRefs(
-    Expression<bool> Function($$PhotosTableFilterComposer f) f,
-  ) {
-    final $$PhotosTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.photos,
-      getReferencedColumn: (t) => t.observationId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$PhotosTableFilterComposer(
-            $db: $db,
-            $table: $db.photos,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
   }
 }
 
@@ -23353,31 +23783,6 @@ class $$ObservationsTableAnnotationComposer
     );
     return composer;
   }
-
-  Expression<T> photosRefs<T extends Object>(
-    Expression<T> Function($$PhotosTableAnnotationComposer a) f,
-  ) {
-    final $$PhotosTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.photos,
-      getReferencedColumn: (t) => t.observationId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$PhotosTableAnnotationComposer(
-            $db: $db,
-            $table: $db.photos,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$ObservationsTableTableManager
@@ -23393,11 +23798,7 @@ class $$ObservationsTableTableManager
           $$ObservationsTableUpdateCompanionBuilder,
           (Observation, $$ObservationsTableReferences),
           Observation,
-          PrefetchHooks Function({
-            bool surveyId,
-            bool templateId,
-            bool photosRefs,
-          })
+          PrefetchHooks Function({bool surveyId, bool templateId})
         > {
   $$ObservationsTableTableManager(_$AppDatabase db, $ObservationsTable table)
     : super(
@@ -23498,78 +23899,56 @@ class $$ObservationsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback:
-              ({surveyId = false, templateId = false, photosRefs = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [if (photosRefs) db.photos],
-                  addJoins:
-                      <
-                        T extends TableManagerState<
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic,
-                          dynamic
-                        >
-                      >(state) {
-                        if (surveyId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.surveyId,
-                            referencedTable: $$ObservationsTableReferences
-                                ._surveyIdTable(db),
-                            referencedColumn: $$ObservationsTableReferences
-                                ._surveyIdTable(db)
-                                .id,
-                          ) as T;
-                        }
-                        if (templateId) {
-                          state = state.withJoin(
-                            currentTable: table,
-                            currentColumn: table.templateId,
-                            referencedTable: $$ObservationsTableReferences
-                                ._templateIdTable(db),
-                            referencedColumn: $$ObservationsTableReferences
-                                ._templateIdTable(db)
-                                .id,
-                          ) as T;
-                        }
+          prefetchHooksCallback: ({surveyId = false, templateId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (surveyId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.surveyId,
+                        referencedTable: $$ObservationsTableReferences
+                            ._surveyIdTable(db),
+                        referencedColumn: $$ObservationsTableReferences
+                            ._surveyIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (templateId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.templateId,
+                        referencedTable: $$ObservationsTableReferences
+                            ._templateIdTable(db),
+                        referencedColumn: $$ObservationsTableReferences
+                            ._templateIdTable(db)
+                            .id,
+                      ) as T;
+                    }
 
-                        return state;
-                      },
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (photosRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Observation,
-                          $ObservationsTable,
-                          Photo,
-                          $PhotosTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$ObservationsTableReferences
-                              ._photosRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$ObservationsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).photosRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'observation_id',
-                          typedResults: items,
-                        ),
-                    ];
+                    return state;
                   },
-                );
+              getPrefetchedDataCallback: (items) async {
+                return [];
               },
+            );
+          },
         ),
       );
 }
@@ -23586,7 +23965,7 @@ typedef $$ObservationsTableProcessedTableManager =
       $$ObservationsTableUpdateCompanionBuilder,
       (Observation, $$ObservationsTableReferences),
       Observation,
-      PrefetchHooks Function({bool surveyId, bool templateId, bool photosRefs})
+      PrefetchHooks Function({bool surveyId, bool templateId})
     >;
 typedef $$PhotosTableCreateCompanionBuilder = PhotosCompanion Function({
   required String id,
@@ -23595,12 +23974,18 @@ typedef $$PhotosTableCreateCompanionBuilder = PhotosCompanion Function({
   Value<String?> deviceId,
   Value<bool> dirty,
   Value<bool> retired,
-  required String observationId,
-  required String localPath,
-  Value<String?> remotePath,
+  required String surveyId,
+  required String roomId,
+  Value<String?> templateId,
+  Value<String?> itemKey,
   Value<String?> caption,
+  required String takenBy,
   required DateTime takenAt,
+  Value<String> localPath,
+  required String remotePath,
   Value<bool> uploaded,
+  Value<int?> width,
+  Value<int?> height,
   Value<int> rowid,
 });
 typedef $$PhotosTableUpdateCompanionBuilder = PhotosCompanion Function({
@@ -23610,12 +23995,18 @@ typedef $$PhotosTableUpdateCompanionBuilder = PhotosCompanion Function({
   Value<String?> deviceId,
   Value<bool> dirty,
   Value<bool> retired,
-  Value<String> observationId,
-  Value<String> localPath,
-  Value<String?> remotePath,
+  Value<String> surveyId,
+  Value<String> roomId,
+  Value<String?> templateId,
+  Value<String?> itemKey,
   Value<String?> caption,
+  Value<String> takenBy,
   Value<DateTime> takenAt,
+  Value<String> localPath,
+  Value<String> remotePath,
   Value<bool> uploaded,
+  Value<int?> width,
+  Value<int?> height,
   Value<int> rowid,
 });
 
@@ -23623,17 +24014,34 @@ final class $$PhotosTableReferences
     extends BaseReferences<_$AppDatabase, $PhotosTable, Photo> {
   $$PhotosTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $ObservationsTable _observationIdTable(_$AppDatabase db) =>
-      db.observations.createAlias('photos__observation_id__observations__id');
+  static $SurveysTable _surveyIdTable(_$AppDatabase db) =>
+      db.surveys.createAlias('photos__survey_id__surveys__id');
 
-  $$ObservationsTableProcessedTableManager get observationId {
-    final $_column = $_itemColumn<String>('observation_id')!;
+  $$SurveysTableProcessedTableManager get surveyId {
+    final $_column = $_itemColumn<String>('survey_id')!;
 
-    final manager = $$ObservationsTableTableManager(
+    final manager = $$SurveysTableTableManager(
       $_db,
-      $_db.observations,
+      $_db.surveys,
     ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_observationIdTable($_db));
+    final item = $_typedResult.readTableOrNull(_surveyIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $RoomsTable _roomIdTable(_$AppDatabase db) =>
+      db.rooms.createAlias('photos__room_id__rooms__id');
+
+  $$RoomsTableProcessedTableManager get roomId {
+    final $_column = $_itemColumn<String>('room_id')!;
+
+    final manager = $$RoomsTableTableManager(
+      $_db,
+      $_db.rooms,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_roomIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -23680,6 +24088,31 @@ class $$PhotosTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemKey => $composableBuilder(
+    column: $table.itemKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get caption => $composableBuilder(
+    column: $table.caption,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get takenBy => $composableBuilder(
+    column: $table.takenBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get localPath => $composableBuilder(
     column: $table.localPath,
     builder: (column) => ColumnFilters(column),
@@ -23690,35 +24123,58 @@ class $$PhotosTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get caption => $composableBuilder(
-    column: $table.caption,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get takenAt => $composableBuilder(
-    column: $table.takenAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<bool> get uploaded => $composableBuilder(
     column: $table.uploaded,
     builder: (column) => ColumnFilters(column),
   );
 
-  $$ObservationsTableFilterComposer get observationId {
-    final $$ObservationsTableFilterComposer composer = $composerBuilder(
+  ColumnFilters<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SurveysTableFilterComposer get surveyId {
+    final $$SurveysTableFilterComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.observationId,
-      referencedTable: $db.observations,
+      getCurrentColumn: (t) => t.surveyId,
+      referencedTable: $db.surveys,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$ObservationsTableFilterComposer(
+          }) => $$SurveysTableFilterComposer(
             $db: $db,
-            $table: $db.observations,
+            $table: $db.surveys,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RoomsTableFilterComposer get roomId {
+    final $$RoomsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roomId,
+      referencedTable: $db.rooms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RoomsTableFilterComposer(
+            $db: $db,
+            $table: $db.rooms,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -23768,6 +24224,31 @@ class $$PhotosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemKey => $composableBuilder(
+    column: $table.itemKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get caption => $composableBuilder(
+    column: $table.caption,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get takenBy => $composableBuilder(
+    column: $table.takenBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get localPath => $composableBuilder(
     column: $table.localPath,
     builder: (column) => ColumnOrderings(column),
@@ -23778,35 +24259,58 @@ class $$PhotosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get caption => $composableBuilder(
-    column: $table.caption,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get takenAt => $composableBuilder(
-    column: $table.takenAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<bool> get uploaded => $composableBuilder(
     column: $table.uploaded,
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$ObservationsTableOrderingComposer get observationId {
-    final $$ObservationsTableOrderingComposer composer = $composerBuilder(
+  ColumnOrderings<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SurveysTableOrderingComposer get surveyId {
+    final $$SurveysTableOrderingComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.observationId,
-      referencedTable: $db.observations,
+      getCurrentColumn: (t) => t.surveyId,
+      referencedTable: $db.surveys,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$ObservationsTableOrderingComposer(
+          }) => $$SurveysTableOrderingComposer(
             $db: $db,
-            $table: $db.observations,
+            $table: $db.surveys,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RoomsTableOrderingComposer get roomId {
+    final $$RoomsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roomId,
+      referencedTable: $db.rooms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RoomsTableOrderingComposer(
+            $db: $db,
+            $table: $db.rooms,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -23844,6 +24348,23 @@ class $$PhotosTableAnnotationComposer
   GeneratedColumn<bool> get retired =>
       $composableBuilder(column: $table.retired, builder: (column) => column);
 
+  GeneratedColumn<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get itemKey =>
+      $composableBuilder(column: $table.itemKey, builder: (column) => column);
+
+  GeneratedColumn<String> get caption =>
+      $composableBuilder(column: $table.caption, builder: (column) => column);
+
+  GeneratedColumn<String> get takenBy =>
+      $composableBuilder(column: $table.takenBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get takenAt =>
+      $composableBuilder(column: $table.takenAt, builder: (column) => column);
+
   GeneratedColumn<String> get localPath =>
       $composableBuilder(column: $table.localPath, builder: (column) => column);
 
@@ -23852,29 +24373,52 @@ class $$PhotosTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get caption =>
-      $composableBuilder(column: $table.caption, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get takenAt =>
-      $composableBuilder(column: $table.takenAt, builder: (column) => column);
-
   GeneratedColumn<bool> get uploaded =>
       $composableBuilder(column: $table.uploaded, builder: (column) => column);
 
-  $$ObservationsTableAnnotationComposer get observationId {
-    final $$ObservationsTableAnnotationComposer composer = $composerBuilder(
+  GeneratedColumn<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => column);
+
+  GeneratedColumn<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => column);
+
+  $$SurveysTableAnnotationComposer get surveyId {
+    final $$SurveysTableAnnotationComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.observationId,
-      referencedTable: $db.observations,
+      getCurrentColumn: (t) => t.surveyId,
+      referencedTable: $db.surveys,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$ObservationsTableAnnotationComposer(
+          }) => $$SurveysTableAnnotationComposer(
             $db: $db,
-            $table: $db.observations,
+            $table: $db.surveys,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RoomsTableAnnotationComposer get roomId {
+    final $$RoomsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.roomId,
+      referencedTable: $db.rooms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RoomsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rooms,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -23898,7 +24442,7 @@ class $$PhotosTableTableManager
           $$PhotosTableUpdateCompanionBuilder,
           (Photo, $$PhotosTableReferences),
           Photo,
-          PrefetchHooks Function({bool observationId})
+          PrefetchHooks Function({bool surveyId, bool roomId})
         > {
   $$PhotosTableTableManager(_$AppDatabase db, $PhotosTable table)
     : super(
@@ -23919,12 +24463,18 @@ class $$PhotosTableTableManager
                 Value<String?> deviceId = const Value.absent(),
                 Value<bool> dirty = const Value.absent(),
                 Value<bool> retired = const Value.absent(),
-                Value<String> observationId = const Value.absent(),
-                Value<String> localPath = const Value.absent(),
-                Value<String?> remotePath = const Value.absent(),
+                Value<String> surveyId = const Value.absent(),
+                Value<String> roomId = const Value.absent(),
+                Value<String?> templateId = const Value.absent(),
+                Value<String?> itemKey = const Value.absent(),
                 Value<String?> caption = const Value.absent(),
+                Value<String> takenBy = const Value.absent(),
                 Value<DateTime> takenAt = const Value.absent(),
+                Value<String> localPath = const Value.absent(),
+                Value<String> remotePath = const Value.absent(),
                 Value<bool> uploaded = const Value.absent(),
+                Value<int?> width = const Value.absent(),
+                Value<int?> height = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PhotosCompanion(
                 id: id,
@@ -23933,12 +24483,18 @@ class $$PhotosTableTableManager
                 deviceId: deviceId,
                 dirty: dirty,
                 retired: retired,
-                observationId: observationId,
+                surveyId: surveyId,
+                roomId: roomId,
+                templateId: templateId,
+                itemKey: itemKey,
+                caption: caption,
+                takenBy: takenBy,
+                takenAt: takenAt,
                 localPath: localPath,
                 remotePath: remotePath,
-                caption: caption,
-                takenAt: takenAt,
                 uploaded: uploaded,
+                width: width,
+                height: height,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -23949,12 +24505,18 @@ class $$PhotosTableTableManager
                 Value<String?> deviceId = const Value.absent(),
                 Value<bool> dirty = const Value.absent(),
                 Value<bool> retired = const Value.absent(),
-                required String observationId,
-                required String localPath,
-                Value<String?> remotePath = const Value.absent(),
+                required String surveyId,
+                required String roomId,
+                Value<String?> templateId = const Value.absent(),
+                Value<String?> itemKey = const Value.absent(),
                 Value<String?> caption = const Value.absent(),
+                required String takenBy,
                 required DateTime takenAt,
+                Value<String> localPath = const Value.absent(),
+                required String remotePath,
                 Value<bool> uploaded = const Value.absent(),
+                Value<int?> width = const Value.absent(),
+                Value<int?> height = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PhotosCompanion.insert(
                 id: id,
@@ -23963,12 +24525,18 @@ class $$PhotosTableTableManager
                 deviceId: deviceId,
                 dirty: dirty,
                 retired: retired,
-                observationId: observationId,
+                surveyId: surveyId,
+                roomId: roomId,
+                templateId: templateId,
+                itemKey: itemKey,
+                caption: caption,
+                takenBy: takenBy,
+                takenAt: takenAt,
                 localPath: localPath,
                 remotePath: remotePath,
-                caption: caption,
-                takenAt: takenAt,
                 uploaded: uploaded,
+                width: width,
+                height: height,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -23979,7 +24547,7 @@ class $$PhotosTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({observationId = false}) {
+          prefetchHooksCallback: ({surveyId = false, roomId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -23999,14 +24567,27 @@ class $$PhotosTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (observationId) {
+                    if (surveyId) {
                       state = state.withJoin(
                         currentTable: table,
-                        currentColumn: table.observationId,
-                        referencedTable: $$PhotosTableReferences
-                            ._observationIdTable(db),
+                        currentColumn: table.surveyId,
+                        referencedTable: $$PhotosTableReferences._surveyIdTable(
+                          db,
+                        ),
                         referencedColumn: $$PhotosTableReferences
-                            ._observationIdTable(db)
+                            ._surveyIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (roomId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.roomId,
+                        referencedTable: $$PhotosTableReferences._roomIdTable(
+                          db,
+                        ),
+                        referencedColumn: $$PhotosTableReferences
+                            ._roomIdTable(db)
                             .id,
                       ) as T;
                     }
@@ -24034,7 +24615,7 @@ typedef $$PhotosTableProcessedTableManager =
       $$PhotosTableUpdateCompanionBuilder,
       (Photo, $$PhotosTableReferences),
       Photo,
-      PrefetchHooks Function({bool observationId})
+      PrefetchHooks Function({bool surveyId, bool roomId})
     >;
 typedef $$ChangeRequestsTableCreateCompanionBuilder =
     ChangeRequestsCompanion Function({

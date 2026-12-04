@@ -1,10 +1,14 @@
+import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'app.dart';
 import 'data/db.dart';
+import 'data/photos.dart';
 import 'domain/session.dart';
 import 'features/auth/sign_in_screen.dart';
 import 'features/sync/backend.dart';
@@ -19,6 +23,7 @@ const _supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  photoDirectory = Directory('${(await getApplicationDocumentsDirectory()).path}/photos');
   final db = AppDatabase();
   var deviceId = await db.getValue('deviceId');
   if (deviceId == null) {

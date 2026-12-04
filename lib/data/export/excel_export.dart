@@ -4,11 +4,16 @@ import 'package:excel/excel.dart';
 
 import '../../domain/rating_scale.dart';
 import '../db.dart';
+import '../photos.dart';
 
 const observationColumns = [
   'Site', 'Building Code', 'Building', 'Floor', 'Unit', 'Room ID', 'Room Number', 'Room Name', 'Room Type',
   'Survey', 'Survey Status', 'Template', 'Template Version', 'Category', 'Item Key', 'Item', 'UNIFORMAT',
   'Rating', 'Rating Label', 'Priority', 'Estimated Cost', 'Note', 'Updated (UTC)', 'Updated By Device',
+];
+
+const photoColumns = [
+  'Standard Name', 'Site', 'Building Code', 'Floor', 'Room Number', 'Room ID', 'Survey', 'Component', 'Caption', 'Taken By', 'Taken (UTC)',
 ];
 
 class ExcelExporter {
@@ -70,6 +75,33 @@ class ExcelExporter {
     rows.sort((a, b) => [0, 2, 3, 6, 11, 14].map((i) => (a[i]?.toString() ?? '').compareTo(b[i]?.toString() ?? '')).firstWhere((c) => c != 0, orElse: () => 0));
     for (final r in rows) {
       sh.appendRow(r);
+    }
+
+    // Photos sheet: one row per photo with its standard file name.
+    final names = await photoStandardNames(db, surveyIds: surveyIds);
+    if (names.isNotEmpty) {
+      final ph = book['Photos'];
+      ph.appendRow([for (final c in photoColumns) TextCellValue(c)]);
+      for (var i = 0; i < photoColumns.length; i++) {
+        ph.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0)).cellStyle = CellStyle(bold: true);
+      }
+      final users = {for (final m in await db.select(db.projectMembers).get()) if (m.userId != null) m.userId!: m.email};
+      final photos = await (db.select(db.photos)..where((p) => p.id.isIn(names.keys))).get();
+      photos.sort((a, b) => names[a.id]!.compareTo(names[b.id]!));
+      for (final p in photos) {
+        final room = rooms[p.roomId];
+        final floor = room == null ? null : floors[room.floorId];
+        final b = floor == null ? null : buildings[floor.buildingId];
+        final site = b == null ? null : sites[b.siteId];
+        final item = p.itemKey == null ? null : items['${p.templateId}|${p.itemKey}'];
+        TextCellValue? tx(String? v) => v == null ? null : TextCellValue(v);
+        ph.appendRow([
+          TextCellValue(names[p.id]!), tx(site?.code), tx(b?.code), tx(floor?.code), tx(room?.number),
+          room == null ? null : IntCellValue(room.sourceRoomId), tx(surveys[p.surveyId]?.name),
+          TextCellValue(item?.name ?? p.itemKey ?? 'Whole room'), tx(p.caption), tx(users[p.takenBy] ?? p.takenBy),
+          TextCellValue(p.takenAt.toUtc().toIso8601String()),
+        ]);
+      }
     }
     return book.save()!;
   }

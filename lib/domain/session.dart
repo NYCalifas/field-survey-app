@@ -52,6 +52,7 @@ const permissionLabels = <String, String>{
   'project.setup': 'Set up survey projects',
   'project.componentVisibility': 'Choose which roles see each component',
   'survey.edit': 'Survey and rate rooms',
+  'photo.take': 'Take room photos',
   'survey.approve': 'Approve and lock surveys',
   'changeRequest.create': 'Report wrong room data',
   'export': 'Export to Excel',
@@ -68,11 +69,11 @@ class Permissions {
   static final defaults = <Role, Set<String>>{
     Role.admin: {
       'project.setup', 'project.componentVisibility', 'import.base', 'import.results', 'templates.edit',
-      'users.manage', 'roles.manage', 'survey.edit', 'survey.approve', 'export', 'changeRequest.create',
+      'users.manage', 'roles.manage', 'survey.edit', 'photo.take', 'survey.approve', 'export', 'changeRequest.create',
     },
-    Role.facilitiesManager: {'project.setup', 'survey.edit', 'survey.approve', 'export', 'changeRequest.create'},
-    Role.spaceManagementSpecialist: {'survey.edit', 'export', 'changeRequest.create'},
-    Role.consultant: {'survey.edit'},
+    Role.facilitiesManager: {'project.setup', 'survey.edit', 'photo.take', 'survey.approve', 'export', 'changeRequest.create'},
+    Role.spaceManagementSpecialist: {'survey.edit', 'photo.take', 'export', 'changeRequest.create'},
+    Role.consultant: {'survey.edit', 'photo.take'},
   };
 
   /// Current switches (defaults plus admin changes), kept up to date from the database.

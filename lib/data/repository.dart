@@ -263,7 +263,7 @@ class Repository {
   // ---------- plumbing ----------
 
   Future<void> _queue(String entity, String id, DataClass row) => db.into(db.outbox).insert(
-      OutboxCompanion.insert(entity: entity, entityId: id, op: 'upsert', payloadJson: jsonEncode(row.toJson(serializer: const _SnakeSerializer()))));
+      OutboxCompanion.insert(entity: entity, entityId: id, op: 'upsert', payloadJson: jsonEncode(row.toJson(serializer: const IsoSerializer()))));
 
   /// Appends to the change history and queues it for the server, so the
   /// history of a shared survey includes every surveyor's edits.
@@ -282,8 +282,8 @@ class Repository {
 }
 
 /// Serialises DateTimes as ISO-8601 for the backend.
-class _SnakeSerializer extends ValueSerializer {
-  const _SnakeSerializer();
+class IsoSerializer extends ValueSerializer {
+  const IsoSerializer();
   @override
   T fromJson<T>(dynamic json) => const ValueSerializer.defaults().fromJson<T>(json);
   @override

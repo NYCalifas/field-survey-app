@@ -8,6 +8,7 @@ import '../../data/projects.dart';
 import '../../data/repository.dart';
 import '../../providers.dart';
 import '../../ui/colors.dart';
+import '../../ui/location_breadcrumb.dart';
 import '../../ui/sidebar_toggle.dart';
 import '../../ui/sync_badge.dart';
 import '../floor_plan/floor_plan_view.dart';
@@ -160,6 +161,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
       items: _items,
       index: index,
       weights: weights,
+      surveyId: _survey?.id,
       colorBy: colorBy,
       onColorBy: (k) => setState(() => _colorBy = k),
       locked: _locked,
@@ -220,7 +222,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
           if (Navigator.of(context).canPop()) const CupertinoNavigationBarBackButton(),
           const SidebarToggle(),
         ]),
-        middle: Text('${data.floor.name} · ${data.building.name}', overflow: TextOverflow.ellipsis),
+        middle: LocationBreadcrumb(site: data.site.name, building: data.building.name, floor: data.floor.name, project: _scope?.project.name),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           Text('$rated of ${data.rooms.length} rated  ', style: TextStyle(fontSize: 13, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
           const ConnectionBadge(),

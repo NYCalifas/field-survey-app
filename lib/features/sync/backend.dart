@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 // Backend abstraction so the pilot's Supabase project can later move to a
 // YNHH-owned account (or another provider) without touching the app.
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -8,6 +10,9 @@ abstract class Backend {
   Future<void> upsert(String table, List<Map<String, dynamic>> rows);
   Future<void> delete(String table, List<String> ids);
   Future<List<Map<String, dynamic>>> changedSince(String table, DateTime? since);
+  /// Private photo storage (bucket "photos", path {orgId}/{surveyId}/{id}.jpg).
+  Future<void> uploadPhoto(String path, List<int> jpeg);
+  Future<List<int>> downloadPhoto(String path);
 }
 
 /// Local-only mode (no backend configured): everything stays on the device.
@@ -22,6 +27,10 @@ class NoBackend implements Backend {
   Future<void> delete(String table, List<String> ids) async {}
   @override
   Future<List<Map<String, dynamic>>> changedSince(String table, DateTime? since) async => const [];
+  @override
+  Future<void> uploadPhoto(String path, List<int> jpeg) async {}
+  @override
+  Future<List<int>> downloadPhoto(String path) async => throw StateError('No backend configured');
 }
 
 class SupabaseBackend implements Backend {
@@ -39,6 +48,14 @@ class SupabaseBackend implements Backend {
 
   @override
   Future<void> delete(String table, List<String> ids) => client.from(table).delete().inFilter('id', ids);
+
+  @override
+  Future<void> uploadPhoto(String path, List<int> jpeg) => client.storage
+      .from('photos')
+      .uploadBinary(path, Uint8List.fromList(jpeg), fileOptions: const FileOptions(upsert: true, contentType: 'image/jpeg'));
+
+  @override
+  Future<List<int>> downloadPhoto(String path) => client.storage.from('photos').download(path);
 
   @override
   Future<List<Map<String, dynamic>>> changedSince(String table, DateTime? since) async {

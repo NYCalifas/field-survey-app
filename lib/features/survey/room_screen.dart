@@ -12,6 +12,7 @@ import '../../ui/colors.dart';
 import '../../ui/dictation_button.dart';
 import '../../ui/rating_control.dart';
 import '../../ui/sync_badge.dart';
+import 'photo_strip.dart';
 
 /// One room's checklist: every template that applies to it, grouped by
 /// category, each item a rating row. Every tap saves locally at once.
@@ -106,6 +107,13 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
               Text(room.name, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -.5)),
               Text('$rated of $total rated · ${room.roomType ?? ''} · ${room.areaNsf?.round() ?? '–'} NSF · Room ID ${room.sourceRoomId}', style: TextStyle(color: secondary)),
               CupertinoButton(padding: EdgeInsets.zero, onPressed: () => _flagData(room), child: const Text('Report wrong room data')),
+              if (_sections.isNotEmpty)
+                PhotoStrip(
+                  surveyId: widget.surveyId,
+                  room: room,
+                  templateId: _sections.first.$1.id,
+                  items: [for (final (_, cats) in _sections) for (final (_, its) in cats) ...its],
+                ),
             ]),
           ),
           for (final (t, cats) in _sections) ...[

@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Field Survey uses the camera to take room photos. Please don't photograph patients or patient information.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Field Survey can attach existing photos to a room.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Field Survey uses the microphone so you can dictate notes instead of typing.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

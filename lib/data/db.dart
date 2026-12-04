@@ -222,13 +222,25 @@ class Observations extends Table with SyncColumns {
       ];
 }
 
+/// A photo of one room, optionally tagged to one component (template item).
+/// The standard file name (site_building_floor_room_roomId.NN.jpg) is
+/// worked out when exporting, numbered by takenAt per room, so devices
+/// taking photos offline never clash.
 class Photos extends Table with SyncColumns {
-  TextColumn get observationId => text().references(Observations, #id)();
-  TextColumn get localPath => text()();
-  TextColumn get remotePath => text().nullable()();
+  TextColumn get surveyId => text().references(Surveys, #id)();
+  TextColumn get roomId => text().references(Rooms, #id)();
+  TextColumn get templateId => text().nullable()();
+  TextColumn get itemKey => text().nullable()(); // optional component tag
   TextColumn get caption => text().nullable()();
+  TextColumn get takenBy => text()();
   DateTimeColumn get takenAt => dateTime()();
+  /// Device file (app documents/photos/{id}.jpg); empty on devices that only have the server copy.
+  TextColumn get localPath => text().withDefault(const Constant(''))();
+  /// Storage path: {orgId}/{surveyId}/{id}.jpg
+  TextColumn get remotePath => text()();
   BoolColumn get uploaded => boolean().withDefault(const Constant(false))();
+  IntColumn get width => integer().nullable()();
+  IntColumn get height => integer().nullable()();
 }
 
 class ChangeRequests extends Table with SyncColumns {
@@ -306,7 +318,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -320,6 +332,11 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 3) await m.addColumn(templateItems, templateItems.weight);
           if (from < 4) await m.createTable(customRoles);
+          if (from < 5) {
+            // Photos were not used before v5; reshape the table (room + optional component).
+            await m.deleteTable('photos');
+            await m.createTable(photos);
+          }
         },
       );
 

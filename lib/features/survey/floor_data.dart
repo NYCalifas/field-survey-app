@@ -8,7 +8,8 @@ import '../floor_plan/plan_model.dart';
 
 /// Everything the floor screen needs, loaded once and refreshed from streams.
 class FloorData {
-  FloorData({required this.floor, required this.building, required this.rooms, required this.units, required this.plan});
+  FloorData({required this.site, required this.floor, required this.building, required this.rooms, required this.units, required this.plan});
+  final Site site;
   final Floor floor;
   final Building building;
   final List<Room> rooms;
@@ -21,6 +22,7 @@ class FloorData {
   static Future<FloorData> load(AppDatabase db, String floorId, {Set<String>? onlyRooms}) async {
     final floor = await (db.select(db.floors)..where((f) => f.id.equals(floorId))).getSingle();
     final building = await (db.select(db.buildings)..where((b) => b.id.equals(floor.buildingId))).getSingle();
+    final site = await (db.select(db.sites)..where((s) => s.id.equals(building.siteId))).getSingle();
     final rooms = await (db.select(db.rooms)
           ..where((r) => r.floorId.equals(floorId) & r.retired.equals(false))
           ..orderBy([(r) => OrderingTerm(expression: r.number)]))
@@ -36,7 +38,7 @@ class FloorData {
         break;
       }
     }
-    return FloorData(floor: floor, building: building, rooms: rooms, units: units, plan: plan);
+    return FloorData(site: site, floor: floor, building: building, rooms: rooms, units: units, plan: plan);
   }
 }
 

@@ -5,6 +5,7 @@ import '../../data/repository.dart';
 import '../../domain/rating_scale.dart';
 import '../../ui/colors.dart';
 import '../../ui/dictation_button.dart';
+import 'photo_strip.dart';
 import '../../ui/rating_control.dart';
 import 'floor_data.dart';
 
@@ -23,6 +24,7 @@ class BulkPanel extends StatefulWidget {
     required this.onDone,
     required this.locked,
     this.weights = const {},
+    this.surveyId,
     this.colorBy,
     this.onColorBy,
   });
@@ -34,6 +36,8 @@ class BulkPanel extends StatefulWidget {
   final ValueChanged<Room> onOpenRoom;
   final VoidCallback onDone;
   final bool locked;
+  /// Survey the photos belong to (photos only for a single selected room).
+  final String? surveyId;
   /// Item weights for the overall (weighted average) room color.
   final Map<String, double> weights;
   /// Item the plan is colored by; null = weighted overall.
@@ -141,6 +145,10 @@ class _BulkPanelState extends State<BulkPanel> {
             Text('${one.number} · Room ID ${one.sourceRoomId}', style: TextStyle(fontSize: 13, color: secondary)),
             Text(one.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
             _overall(context, one),
+            if (widget.surveyId != null) ...[
+              const SizedBox(height: 10),
+              PhotoStrip(surveyId: widget.surveyId!, room: one, templateId: widget.index.templateId, items: _allItems, locked: widget.locked),
+            ],
             CupertinoButton(padding: EdgeInsets.zero, onPressed: () => widget.onOpenRoom(one), child: const Text('Open room checklist')),
           ] else ...[
             Text('Bulk update', style: TextStyle(fontSize: 13, color: secondary)),

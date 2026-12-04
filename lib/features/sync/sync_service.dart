@@ -8,6 +8,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:drift/drift.dart';
 
 import '../../data/db.dart';
+import '../../data/photos.dart' show photoFile;
+import '../../data/repository.dart' show IsoSerializer;
 import 'backend.dart';
 
 class SyncState {
@@ -40,7 +42,7 @@ class SyncService {
 
   static const pullTables = ['sites', 'buildings', 'floors', 'units', 'rooms', 'rating_scales', 'templates',
       'template_categories', 'template_items', 'parameter_assignments', 'surveys', 'observations', 'floor_plans',
-      'survey_projects', 'project_locations', 'project_components', 'project_plans', 'project_members', 'custom_roles', 'role_permissions'];
+      'survey_projects', 'project_locations', 'project_components', 'project_plans', 'project_members', 'custom_roles', 'role_permissions', 'photos'];
 
   Future<void> start() async {
     final last = await db.getValue('lastSynced');
@@ -90,7 +92,23 @@ class SyncService {
     }
   }
 
+  /// Uploads photo files still waiting on this device, then queues their
+  /// rows so other devices learn the file is on the server.
+  Future<void> _uploadPhotos() async {
+    final pending = await (db.select(db.photos)..where((p) => p.uploaded.equals(false) & p.localPath.isNotValue(''))).get();
+    for (final p in pending) {
+      final f = photoFile(p);
+      if (f == null || !await f.exists()) continue;
+      await backend.uploadPhoto(p.remotePath, await f.readAsBytes());
+      await (db.update(db.photos)..where((x) => x.id.equals(p.id))).write(const PhotosCompanion(uploaded: Value(true)));
+      final row = await (db.select(db.photos)..where((x) => x.id.equals(p.id))).getSingle();
+      await db.into(db.outbox).insert(OutboxCompanion.insert(
+          entity: 'photos', entityId: p.id, op: 'upsert', payloadJson: jsonEncode(row.toJson(serializer: const IsoSerializer()))));
+    }
+  }
+
   Future<void> _push() async {
+    await _uploadPhotos();
     while (true) {
       final batch = await (db.select(db.outbox)..orderBy([(o) => OrderingTerm(expression: o.seq)])..limit(50)).get();
       if (batch.isEmpty) return;
@@ -108,6 +126,7 @@ class SyncService {
         final deletes = [for (final o in e.value.where((o) => o.op == 'delete')) o.entityId];
         for (final u in upserts) {
           u.remove('dirty');
+          if (e.key == 'photos') u.remove('local_path'); // device-only
         }
         if (upserts.isNotEmpty) await backend.upsert(e.key, upserts);
         if (deletes.isNotEmpty) await backend.delete(e.key, deletes);
@@ -125,6 +144,8 @@ class SyncService {
       String? maxTs;
       // Rows edited here but still waiting in the outbox keep the local version;
       // the next push sends it (rule: last synced edit wins, history in audit_events).
+      // Photos keep this device's local file path; the server never has it.
+      final localPaths = table == 'photos' ? {for (final p in await db.select(db.photos).get()) p.id: p.localPath} : const <String, String>{};
       final dirtyIds = {
         for (final o in await (db.select(db.outbox)..where((o) => o.entity.equals(table))).get()) o.entityId,
       };
@@ -133,6 +154,7 @@ class SyncService {
           final ts0 = r['updated_at'] as String?;
           if (ts0 != null && (maxTs == null || ts0.compareTo(maxTs!) > 0)) maxTs = ts0;
           if (dirtyIds.contains(r['id'])) continue;
+          if (table == 'photos') r['local_path'] = localPaths[r['id']] ?? '';
           final dc = (info as TableInfo<Table, dynamic>).map(_toSqlRow(info, r));
           b.insert(info, dc as Insertable, mode: InsertMode.insertOrReplace);
         }
