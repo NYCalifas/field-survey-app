@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -10,6 +11,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../data/db.dart';
 import '../../data/export/excel_export.dart';
+import '../../data/import/dxf_plan.dart';
 import '../../data/import/starfish_import.dart';
 import '../../data/import/xlsx_reader.dart';
 import '../../domain/session.dart';
@@ -42,7 +44,7 @@ class AdminScreen extends ConsumerWidget {
               CupertinoListTile(
                 leading: const Icon(CupertinoIcons.map),
                 title: const Text('Import floor plan'),
-                subtitle: const Text('Plan file made from the Revit DXF (IFC later)'),
+                subtitle: const Text('Revit sheet exported as DXF (IFC later)'),
                 trailing: const CupertinoListTileChevron(),
                 onTap: can('import.base') ? () => _importPlan(context, ref) : null,
               ),
@@ -101,10 +103,45 @@ class AdminScreen extends ConsumerWidget {
   }
 
   Future<void> _importPlan(BuildContext context, WidgetRef ref) async {
-    final f = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['json']);
+    final f = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['dxf', 'json']);
     if (f == null) return;
     final db = ref.read(dbProvider), s = ref.read(sessionProvider);
-    final text = utf8.decode(await f.readAsBytes());
+    final bytes = await f.readAsBytes();
+    String text;
+    var note = '';
+    if (f.name.toLowerCase().endsWith('.dxf')) {
+      // Convert on the device, matching room tags to the imported Starfish rooms.
+      final allRooms = await (db.select(db.rooms)..where((r) => r.retired.equals(false))).get();
+      if (allRooms.isEmpty) {
+        if (context.mounted) await _alert(context, 'Import Starfish data first', 'The plan places rooms by matching room tags to Starfish room numbers.');
+        return;
+      }
+      final refs = [for (final r in allRooms) (sourceRoomId: r.sourceRoomId, number: r.number, name: r.name, floorId: r.floorId)];
+      if (context.mounted) showCupertinoDialog(context: context, builder: (_) => const CupertinoAlertDialog(title: Text('Reading floor plan…'), content: Padding(padding: EdgeInsets.only(top: 12), child: CupertinoActivityIndicator())));
+      final dxfText = utf8.decode(bytes, allowMalformed: true);
+      DxfPlanResult res;
+      try {
+        res = await Isolate.run(() => convertDxfToPlan(dxfText, refs));
+      } catch (e) {
+        if (context.mounted) Navigator.of(context).pop();
+        if (context.mounted) await _alert(context, 'Could not read this DXF', 'Save it from AutoCAD or Revit as an ASCII DXF and try again. ($e)');
+        return;
+      }
+      if (context.mounted) Navigator.of(context).pop();
+      if (res.json == null) {
+        if (context.mounted) {
+          await _alert(context, 'No rooms found on this plan',
+              'Found ${res.tagsFound} room tags on layer A-AREA-IDEN, but none match imported Starfish room numbers.');
+        }
+        return;
+      }
+      text = res.json!;
+      if (res.unplaced.isNotEmpty) {
+        note = ' Not found on the sheet: ${res.unplaced.take(8).map((r) => r.number).join(', ')}${res.unplaced.length > 8 ? ' and ${res.unplaced.length - 8} more' : ''}.';
+      }
+    } else {
+      text = utf8.decode(bytes);
+    }
     final plan = FloorPlanData.decode(text);
     // The plan covers every floor that has a room on it.
     final ids = plan.rooms.map((r) => r.sourceRoomId).toSet();
@@ -115,7 +152,7 @@ class AdminScreen extends ConsumerWidget {
         source: plan.source, planJson: text, dirty: const Value(true)));
     if (!context.mounted) return;
     await _alert(context, 'Floor plan imported',
-        '${rooms.length} of ${plan.rooms.length} rooms on the plan matched Starfish records, across ${floorIds.length} floor${floorIds.length == 1 ? '' : 's'}.');
+        '${rooms.length} of ${plan.rooms.length} rooms on the plan matched Starfish records, across ${floorIds.length} floor${floorIds.length == 1 ? '' : 's'}.$note');
   }
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {
