@@ -232,16 +232,32 @@ class _ImportPreviewScreenState extends State<ImportPreviewScreen> {
             padding: const EdgeInsets.all(16),
             child: SizedBox(
               width: double.infinity,
-              child: CupertinoButton.filled(
-                onPressed: !p.canCommit || _busy
-                    ? null
-                    : () async {
-                        setState(() => _busy = true);
-                        await widget.importer.commit(p, fileName: widget.fileName);
-                        if (context.mounted) Navigator.pop(context);
-                      },
-                child: _busy ? const CupertinoActivityIndicator(color: CupertinoColors.white) : const Text('Confirm import'),
-              ),
+              child: p.missingColumns.isEmpty && !p.canCommit
+                  // Nothing differs from what is already in the app: say so and let them leave.
+                  ? Column(mainAxisSize: MainAxisSize.min, children: [
+                      Text('Already up to date: nothing to import.',
+                          style: TextStyle(fontSize: 15, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: CupertinoButton.filled(onPressed: () => Navigator.pop(context), child: const Text('Done')),
+                      ),
+                    ])
+                  : CupertinoButton.filled(
+                      // Readable when disabled (missing columns): grey fill with dark text.
+                      disabledColor: CupertinoColors.systemGrey5.resolveFrom(context),
+                      onPressed: !p.canCommit || _busy
+                          ? null
+                          : () async {
+                              setState(() => _busy = true);
+                              await widget.importer.commit(p, fileName: widget.fileName);
+                              if (context.mounted) Navigator.pop(context);
+                            },
+                      child: _busy
+                          ? const CupertinoActivityIndicator(color: CupertinoColors.white)
+                          : Text(p.canCommit ? 'Confirm import' : "Can't import: missing columns",
+                              style: p.canCommit ? null : TextStyle(color: CupertinoColors.secondaryLabel.resolveFrom(context))),
+                    ),
             ),
           ),
         ]),
