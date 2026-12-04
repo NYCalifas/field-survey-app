@@ -512,7 +512,7 @@ $('wModal').onclick=e=>{if(e.target.id==='wModal')$('wModal').hidden=true};
 $('wReset').onclick=()=>{WT[tpl]=eqW(tpl);saveW();renderW();renderSide();refresh()};
 
 /* ---------- survey project setup (prototype) ---------- */
-const ROLES=[['facilities_manager','Facilities manager'],['space_planner','Space planner'],['consultant','Consultant']];
+let ROLES=[['facilities_manager','Facilities manager'],['space_planner','Space planner'],['consultant','Consultant']];
 let projects=[{name:'YSC 1st Floor FCA 2027',status:'Active',due:'2027-03-31',rooms:353,comps:2,team:3}];
 let P=null;const openB=new Set(),openU=new Set();
 function newDraft(){return{name:'',status:'Draft',start:new Date().toLocaleDateString('en-CA'),due:'',loc:{},plan:true,
@@ -580,7 +580,9 @@ load();
 /* ---------- admin area (prototype) ---------- */
 const ASEC=[['base','Base data (Starfish)'],['plans','Floor plans'],['tpl','Templates'],['roles','Roles and permissions'],['users','Users'],['look','Rating colours and weights'],['xls','Excel import and export'],['hist','Import history']];
 const PERMS=[['project.setup','Set up survey projects'],['project.componentVisibility','Choose which roles see each component'],['survey.edit','Survey and rate rooms'],['survey.approve','Approve and lock surveys'],['changeRequest.create','Report wrong room data'],['export','Export to Excel'],['import.base','Import Starfish data and floor plans'],['import.results','Import condition results from Excel'],['templates.edit','Edit templates, colours and weights'],['users.manage','Manage users'],['roles.manage','Change role permissions']];
-const AROLES=[['admin','Admin'],['facilities_manager','Facilities manager'],['space_planner','Space planner'],['consultant','Consultant']];
+const AROLES=[['admin','Admin',{b:1,d:'Runs the system: imports, templates, users and permissions.'}],['facilities_manager','Facilities manager',{b:1,d:'Sets up projects, surveys and approves.'}],['space_planner','Space planner',{b:1,d:'Surveys rooms and exports results.'}],['consultant','Consultant',{b:1,ext:1,d:'External surveyor delegated by YNHH.'}]];
+const actR=()=>AROLES.filter(r=>!r[2].arch);
+const syncROLES=()=>{ROLES=actR().filter(r=>r[0]!=='admin').map(r=>[r[0],r[1]])};
 const GR={admin:new Set(PERMS.map(p=>p[0])),facilities_manager:new Set(['project.setup','survey.edit','survey.approve','export','changeRequest.create']),space_planner:new Set(['survey.edit','export','changeRequest.create']),consultant:new Set(['survey.edit'])};
 let users=[['harvey@ynhh.org','Admin','YNHH'],['fm.lead@ynhh.org','Facilities manager','YNHH'],['planner@ynhh.org','Space planner','YNHH'],['surveyor@consultant-firm.com','Consultant','External vendor']];
 let aSec='base',aTpl=null,baseStep=0;
@@ -623,12 +625,20 @@ function aRender(){aNav();const M=$('amain');let h='';
  }
  if(aSec==='roles'){
   h=`<div class="sub">Admin</div><h3>Roles and permissions</h3><p class="sub">Switch a permission on or off for a role. Changes sync to every device. The admin always keeps "Change role permissions", so nobody can lock themselves out.</p>
-  <div class="card" style="overflow-x:auto"><table class="atbl"><thead><tr><th>Permission</th>${AROLES.map(([,n])=>`<th class="c">${n}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([p,n])=>`<tr><td>${n}</td>${AROLES.map(([r])=>`<td class="c"><input type="checkbox" class="chk" data-r="${r}" data-perm="${p}" ${GR[r].has(p)?'checked':''} ${r==='admin'&&p==='roles.manage'?'disabled':''} aria-label="${n} for ${r}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  <div class="card" style="overflow-x:auto"><table class="atbl"><thead><tr><th>Permission</th>${actR().map(([,n,m])=>`<th class="c">${esc(n)}${m.b?'':' <span class="badge b">Custom</span>'}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([p,n])=>`<tr><td>${n}</td>${actR().map(([r])=>`<td class="c"><input type="checkbox" class="chk" data-r="${r}" data-perm="${p}" ${GR[r].has(p)?'checked':''} ${r==='admin'&&p==='roles.manage'?'disabled':''} aria-label="${n} for ${r}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="card"><b>Roles</b><table class="atbl" style="margin-top:6px"><tbody>${AROLES.map(([c,n,m])=>`<tr><td><b>${esc(n)}</b>${m.ext?' <span class="badge o">External vendor</span>':''}${m.arch?' <span class="badge">Archived</span>':''}<div class="sub">${esc(m.d||'')}${m.base?` · started from ${esc(AROLES.find(r=>r[0]===m.base)[1])}`:''}</div></td><td style="text-align:right;white-space:nowrap">${m.b?'<span class="sub">Built-in</span>':m.arch?`<button class="btn" data-a="roleRestore" data-c="${c}">Restore</button>`:`<button class="btn" data-a="roleArchive" data-c="${c}" style="color:var(--r1)">Archive</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><b>New role</b><p class="sub">Starts with the permissions of an existing role; adjust the switches above afterwards.</p>
+   <div class="frow"><input class="inp" id="nrName" placeholder="Role name, e.g. Infection preventionist"></div>
+   <div class="frow"><label>Based on</label><select class="sel" id="nrBase">${actR().map(([c,n])=>`<option value="${c}" ${c==='space_planner'?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+   <div class="frow"><input class="inp" id="nrDesc" placeholder="Description (optional)"></div>
+   <label class="sub" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="chk" id="nrExt"> External vendor (own email, assigned buildings only)</label>
+   <div class="arow"><button class="abtn" data-a="roleCreate">Create role</button></div></div>
+  <p class="note">If someone still has an archived role, it stays active for them until they are moved to another role.</p>`;
  }
  if(aSec==='users'){
   h=`<div class="sub">Admin</div><h3>Users</h3><p class="sub">The admin creates accounts. People set their own password and can reset it themselves. Consultants sign in with their own work or personal email.</p>
   <div class="card"><table class="atbl"><thead><tr><th>Email</th><th>Role</th><th>Type</th><th></th></tr></thead><tbody>${users.map(([e,r,t])=>`<tr><td>${esc(e)}</td><td>${esc(r)}</td><td><span class="badge ${t==='YNHH'?'b':'o'}">${t}</span></td><td style="color:var(--blue)">Edit</td></tr>`).join('')}</tbody></table>
-  <div class="frow" style="margin-top:12px"><input class="inp" id="nuEmail" placeholder="email@example.com" type="email"><select class="sel" id="nuRole">${AROLES.map(([,n])=>`<option>${n}</option>`).join('')}</select><button class="abtn" data-a="addUser">Invite</button></div></div>`;
+  <div class="frow" style="margin-top:12px"><input class="inp" id="nuEmail" placeholder="email@example.com" type="email"><select class="sel" id="nuRole">${actR().map(([,n])=>`<option>${esc(n)}</option>`).join('')}</select><button class="abtn" data-a="addUser">Invite</button></div></div>`;
  }
  if(aSec==='look'){
   h=`<div class="sub">Admin</div><h3>Rating colours and weights</h3><div class="card"><b>Rating colours</b><div class="arow">${[5,4,3,2,1].map(v=>`<span class="cdot" style="background:${RC[v]};color:${textOn(RC[v])}">${v}</span>`).join('')}<button class="abtn sec" data-a="colors">Edit colours</button></div></div>
@@ -667,7 +677,12 @@ $('amain').addEventListener('click',e=>{
  else if(a==='publish'){const v=t.status.startsWith('Pub')?+t.status.slice(-1)+1:1;t.status='Published v'+v;t.isNew=false;
    if(TPL[aTpl]){for(const c of t.cats)for(const it of c.items)if(WT[aTpl][it.k]!=null)WT[aTpl][it.k]=+it.w||0;saveW();renderSide();refresh()}
    flash(`Published ${t.name} v${v}`);aTpl=null}
- else if(a==='addUser'){const em=$('nuEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){flash('Enter an email address');return}users.push([em,$('nuRole').value,/@ynhh\.org$/i.test(em)?'YNHH':'External vendor']);flash('Invite sent to '+em)}
+ else if(a==='roleCreate'){const n=$('nrName').value.trim();if(!n){flash('Enter a role name');return}if(AROLES.some(r=>r[1].toLowerCase()===n.toLowerCase())){flash('That role already exists');return}
+   let c=n.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'role';while(AROLES.some(r=>r[0]===c))c+='_2';const base=$('nrBase').value;
+   AROLES.push([c,n,{d:$('nrDesc').value.trim(),ext:$('nrExt').checked?1:0,base}]);GR[c]=new Set(GR[base]);syncROLES();flash(`Created ${n}: adjust its permissions in the grid`);aRender();$('amain').scrollTop=0;return}
+ else if(a==='roleArchive'){const r=AROLES.find(x=>x[0]===b.dataset.c);if(users.some(u=>u[1]===r[1])){flash(`Move people with ${r[1]} to another role first`);return}r[2].arch=1;syncROLES();flash(`Archived ${r[1]}`)}
+ else if(a==='roleRestore'){const r=AROLES.find(x=>x[0]===b.dataset.c);r[2].arch=0;syncROLES();flash(`Restored ${r[1]}`)}
+ else if(a==='addUser'){const em=$('nuEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){flash('Enter an email address');return}const rr=AROLES.find(r=>r[1]===$('nuRole').value);users.push([em,$('nuRole').value,rr&&rr[2].ext?'External vendor':'YNHH']);flash('Invite sent to '+em)}
  else if(a==='colors'){$('adminModal').hidden=true;renderColors();$('colorsModal').hidden=false;return}
  else if(a==='weights'){$('adminModal').hidden=true;renderW();$('wModal').hidden=false;return}
  else if(a==='exp'){flash('Exported YSC 1st Floor FCA 2027.xlsx (sample)');return}

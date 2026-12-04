@@ -435,6 +435,24 @@ alter table project_members enable row level security;
 create policy project_members_read on project_members for select using (org_id = app_org());
 create policy project_members_write on project_members for all using (org_id = app_org() and (app_can('project.setup'))) with check (org_id = app_org() and (app_can('project.setup')));
 
+create table custom_roles (
+  id text primary key,
+  org_id text not null,
+  updated_at timestamptz not null default now(),
+  device_id text,
+  retired boolean not null default false,
+  code text,
+  label text,
+  description text,
+  external_vendor boolean,
+  based_on text
+);
+create index on custom_roles (org_id, updated_at);
+create trigger custom_roles_touch before insert or update on custom_roles for each row execute function touch_updated_at();
+alter table custom_roles enable row level security;
+create policy custom_roles_read on custom_roles for select using (org_id = app_org());
+create policy custom_roles_write on custom_roles for all using (org_id = app_org() and (app_can('roles.manage') or app_role() = 'admin')) with check (org_id = app_org() and (app_can('roles.manage') or app_role() = 'admin'));
+
 create table audit_events (
   id text primary key,
   org_id text not null,
@@ -467,12 +485,26 @@ create trigger observations_locked before insert or update on observations
 
 -- Consultant scope: rooms only in assigned buildings.
 create or replace function consultant_can_see_floor(fid text) returns boolean language sql stable as $$
-  select app_role() <> 'consultant' or exists (
+  -- Consultant and any custom "external vendor" role are limited to assigned buildings.
+  select (app_role() <> 'consultant' and not exists (
+      select 1 from custom_roles r where r.org_id = app_org() and r.code = app_role() and r.external_vendor and not r.retired)) or exists (
     select 1 from floors f join user_assignments a on a.building_id = f.building_id
     where f.id = fid and a.user_id = auth.uid() and (a.ends_on is null or a.ends_on >= current_date))
 $$;
 drop policy rooms_read on rooms;
 create policy rooms_read on rooms for select using (org_id = app_org() and consultant_can_see_floor(floor_id));
+
+-- A custom role can't be archived while users still hold it.
+create or replace function block_archive_role_in_use() returns trigger language plpgsql security definer as $$
+begin
+  if new.retired and not old.retired and exists (
+      select 1 from auth.users u where u.raw_app_meta_data ->> 'role' = new.code and u.raw_app_meta_data ->> 'org_id' = new.org_id) then
+    raise exception 'Role % is still assigned to users. Move them to another role first.', new.label;
+  end if;
+  return new;
+end $$;
+create trigger custom_roles_archive before update on custom_roles
+  for each row execute function block_archive_role_in_use();
 
 -- Photos bucket (private). Paths: {org_id}/{survey_id}/{photo_id}.jpg
 insert into storage.buckets (id, name, public) values ('photos', 'photos', false) on conflict do nothing;

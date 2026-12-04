@@ -7,23 +7,44 @@ class AppSession {
   final Role role;
 }
 
-enum Role { admin, facilitiesManager, spacePlanner, consultant }
+/// A role: the four built-in roles plus any custom roles the admin creates.
+/// Custom roles are data (custom_roles table) and are kept in [custom].
+class Role {
+  const Role(this.code, this.label, {this.description = '', this.externalVendor = false, this.builtIn = false, this.archived = false});
+  /// Code used in the database, JWT app_metadata and Excel.
+  final String code;
+  final String label;
+  final String description;
+  /// Consultant-type roles: people sign in with their own work or personal email.
+  final bool externalVendor;
+  final bool builtIn;
+  final bool archived;
+
+  static const admin = Role('admin', 'Admin', description: 'Runs the system: imports, templates, users and permissions.', builtIn: true);
+  static const facilitiesManager = Role('facilities_manager', 'Facilities manager', description: 'Sets up projects, surveys and approves.', builtIn: true);
+  static const spacePlanner = Role('space_planner', 'Space planner', description: 'Surveys rooms and exports results.', builtIn: true);
+  static const consultant = Role('consultant', 'Consultant', description: 'External surveyor delegated by YNHH.', externalVendor: true, builtIn: true);
+  static const builtIns = [admin, facilitiesManager, spacePlanner, consultant];
+
+  /// Custom roles, kept up to date from the database (including archived ones).
+  static List<Role> custom = const [];
+
+  /// Roles that can be assigned now: built-in plus active custom roles.
+  static List<Role> get values => [...builtIns, ...custom.where((r) => !r.archived)];
+
+  /// Any known role by code, archived ones included (old records still resolve).
+  static Role? fromCode(String? c) => [...builtIns, ...custom].where((r) => r.code == c).firstOrNull;
+
+  @override
+  bool operator ==(Object other) => other is Role && other.code == code;
+  @override
+  int get hashCode => code.hashCode;
+  @override
+  String toString() => 'Role($code)';
+}
 
 extension RoleInfo on Role {
-  /// Code used in the database, JWT app_metadata and Excel.
-  String get code => switch (this) {
-        Role.admin => 'admin',
-        Role.facilitiesManager => 'facilities_manager',
-        Role.spacePlanner => 'space_planner',
-        Role.consultant => 'consultant',
-      };
-  String get label => switch (this) {
-        Role.admin => 'Admin',
-        Role.facilitiesManager => 'Facilities manager',
-        Role.spacePlanner => 'Space planner',
-        Role.consultant => 'Consultant',
-      };
-  static Role? fromCode(String? c) => Role.values.where((r) => r.code == c).firstOrNull;
+  static Role? fromCode(String? c) => Role.fromCode(c);
 }
 
 /// Every switchable permission, with the wording the admin sees.
@@ -44,7 +65,7 @@ const permissionLabels = <String, String>{
 /// Per-role permission switches. The admin changes them in
 /// Admin > Roles and permissions; these are the defaults.
 class Permissions {
-  static const defaults = <Role, Set<String>>{
+  static final defaults = <Role, Set<String>>{
     Role.admin: {
       'project.setup', 'project.componentVisibility', 'import.base', 'import.results', 'templates.edit',
       'users.manage', 'roles.manage', 'survey.edit', 'survey.approve', 'export', 'changeRequest.create',
@@ -66,10 +87,14 @@ class Permissions {
   /// Applies stored rows (role, permission, granted) on top of the defaults.
   static Map<Role, Set<String>> merge(Iterable<(String role, String permission, bool granted)> rows) {
     final m = {for (final e in defaults.entries) e.key: {...e.value}};
+    for (final r in Role.custom) {
+      m[r] ??= {}; // custom roles start empty; their rows are copied from the role they were based on
+    }
     for (final (code, perm, granted) in rows) {
       final r = RoleInfo.fromCode(code);
       if (r == null) continue;
-      granted ? m[r]!.add(perm) : m[r]!.remove(perm);
+      final set = m[r] ??= {};
+      granted ? set.add(perm) : set.remove(perm);
     }
     return m;
   }

@@ -59,12 +59,13 @@ class _RootState extends State<_Root> {
     if (client != null && user == null) {
       return FieldSurveyApp(home: SignInScreen(client: client, onSignedIn: () => setState(() {})));
     }
-    final role = switch (user?.appMetadata['role']) {
-      'facilities_manager' => Role.facilitiesManager,
-      'space_planner' => Role.spacePlanner,
-      'consultant' => Role.consultant,
-      _ => Role.admin, // local-only mode and the pilot admin
-    };
+    // Local-only mode (no backend) runs as admin. A signed-in user gets the role
+    // in their account; a custom role resolves by code once roles have synced,
+    // and an account with no role gets no permissions.
+    final code = user?.appMetadata['role'] as String?;
+    final role = user == null
+        ? Role.admin
+        : (Role.fromCode(code) ?? (code == null || code.isEmpty ? const Role('none', 'No role') : Role(code, code)));
     final session = AppSession(
       orgId: (user?.appMetadata['org_id'] as String?) ?? ynhhOrgId,
       userId: user?.id ?? 'local-admin',

@@ -168,6 +168,16 @@ class RolePermissions extends Table with SyncColumns {
   BoolColumn get granted => boolean()();
 }
 
+/// Roles the admin adds on top of the four built-in ones. code is stable;
+/// retired = archived (kept so old records still show the role's name).
+class CustomRoles extends Table with SyncColumns {
+  TextColumn get code => text().unique()();
+  TextColumn get label => text()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  BoolColumn get externalVendor => boolean().withDefault(const Constant(false))();
+  TextColumn get basedOn => text().nullable()(); // role code it was copied from
+}
+
 class ProjectPlans extends Table with SyncColumns {
   TextColumn get projectId => text().references(SurveyProjects, #id)();
   TextColumn get floorPlanId => text().references(FloorPlans, #id)();
@@ -289,14 +299,14 @@ class KeyValues extends Table {
   Sites, Buildings, Floors, Units, Rooms, ImportBatches,
   RatingScales, Templates, TemplateCategories, TemplateItems, ParameterAssignments,
   Surveys, Observations, Photos, ChangeRequests, FloorPlans,
-  SurveyProjects, ProjectLocations, ProjectComponents, ProjectPlans, ProjectMembers, RolePermissions,
+  SurveyProjects, ProjectLocations, ProjectComponents, ProjectPlans, ProjectMembers, RolePermissions, CustomRoles,
   AuditEvents, Outbox, KeyValues,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -309,6 +319,7 @@ class AppDatabase extends _$AppDatabase {
             }
           }
           if (from < 3) await m.addColumn(templateItems, templateItems.weight);
+          if (from < 4) await m.createTable(customRoles);
         },
       );
 

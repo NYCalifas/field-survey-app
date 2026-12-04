@@ -36,6 +36,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   var _detailNav = GlobalKey<NavigatorState>(); // replaced on each selection to reset the detail stack
   StreamSubscription<ConditionScale>? _scaleSub;
   StreamSubscription? _permSub;
+  StreamSubscription? _roleSub;
 
   @override
   void initState() {
@@ -45,13 +46,16 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       if (!mounted) return;
       _scaleSub = repo.watchScale().listen((s) => activeScale.value = s);
     });
-    _permSub = ref.read(permissionsRepoProvider).watch().listen((_) => mounted ? setState(() {}) : null);
+    final perms = ref.read(permissionsRepoProvider);
+    _roleSub = perms.watchRoles().listen((_) => mounted ? setState(() {}) : null);
+    _permSub = perms.watch().listen((_) => mounted ? setState(() {}) : null);
   }
 
   @override
   void dispose() {
     _scaleSub?.cancel();
     _permSub?.cancel();
+    _roleSub?.cancel();
     super.dispose();
   }
 

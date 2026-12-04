@@ -14904,6 +14904,666 @@ class RolePermissionsCompanion extends UpdateCompanion<RolePermission> {
   }
 }
 
+class $CustomRolesTable extends CustomRoles
+    with TableInfo<$CustomRolesTable, CustomRole> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CustomRolesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orgIdMeta = const VerificationMeta('orgId');
+  @override
+  late final GeneratedColumn<String> orgId = GeneratedColumn<String>(
+    'org_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _retiredMeta = const VerificationMeta(
+    'retired',
+  );
+  @override
+  late final GeneratedColumn<bool> retired = GeneratedColumn<bool>(
+    'retired',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("retired" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _externalVendorMeta = const VerificationMeta(
+    'externalVendor',
+  );
+  @override
+  late final GeneratedColumn<bool> externalVendor = GeneratedColumn<bool>(
+    'external_vendor',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("external_vendor" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _basedOnMeta = const VerificationMeta(
+    'basedOn',
+  );
+  @override
+  late final GeneratedColumn<String> basedOn = GeneratedColumn<String>(
+    'based_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    code,
+    label,
+    description,
+    externalVendor,
+    basedOn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'custom_roles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CustomRole> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('org_id')) {
+      context.handle(
+        _orgIdMeta,
+        orgId.isAcceptableOrUnknown(data['org_id']!, _orgIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orgIdMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('retired')) {
+      context.handle(
+        _retiredMeta,
+        retired.isAcceptableOrUnknown(data['retired']!, _retiredMeta),
+      );
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('external_vendor')) {
+      context.handle(
+        _externalVendorMeta,
+        externalVendor.isAcceptableOrUnknown(
+          data['external_vendor']!,
+          _externalVendorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('based_on')) {
+      context.handle(
+        _basedOnMeta,
+        basedOn.isAcceptableOrUnknown(data['based_on']!, _basedOnMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CustomRole map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CustomRole(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      orgId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}org_id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      retired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}retired'],
+      )!,
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      externalVendor: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}external_vendor'],
+      )!,
+      basedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}based_on'],
+      ),
+    );
+  }
+
+  @override
+  $CustomRolesTable createAlias(String alias) {
+    return $CustomRolesTable(attachedDatabase, alias);
+  }
+}
+
+class CustomRole extends DataClass implements Insertable<CustomRole> {
+  final String id;
+  final String orgId;
+  final DateTime updatedAt;
+  final String? deviceId;
+  final bool dirty;
+  final bool retired;
+  final String code;
+  final String label;
+  final String description;
+  final bool externalVendor;
+  final String? basedOn;
+  const CustomRole({
+    required this.id,
+    required this.orgId,
+    required this.updatedAt,
+    this.deviceId,
+    required this.dirty,
+    required this.retired,
+    required this.code,
+    required this.label,
+    required this.description,
+    required this.externalVendor,
+    this.basedOn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['org_id'] = Variable<String>(orgId);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    map['retired'] = Variable<bool>(retired);
+    map['code'] = Variable<String>(code);
+    map['label'] = Variable<String>(label);
+    map['description'] = Variable<String>(description);
+    map['external_vendor'] = Variable<bool>(externalVendor);
+    if (!nullToAbsent || basedOn != null) {
+      map['based_on'] = Variable<String>(basedOn);
+    }
+    return map;
+  }
+
+  CustomRolesCompanion toCompanion(bool nullToAbsent) {
+    return CustomRolesCompanion(
+      id: Value(id),
+      orgId: Value(orgId),
+      updatedAt: Value(updatedAt),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      dirty: Value(dirty),
+      retired: Value(retired),
+      code: Value(code),
+      label: Value(label),
+      description: Value(description),
+      externalVendor: Value(externalVendor),
+      basedOn: basedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(basedOn),
+    );
+  }
+
+  factory CustomRole.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CustomRole(
+      id: serializer.fromJson<String>(json['id']),
+      orgId: serializer.fromJson<String>(json['orgId']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      retired: serializer.fromJson<bool>(json['retired']),
+      code: serializer.fromJson<String>(json['code']),
+      label: serializer.fromJson<String>(json['label']),
+      description: serializer.fromJson<String>(json['description']),
+      externalVendor: serializer.fromJson<bool>(json['externalVendor']),
+      basedOn: serializer.fromJson<String?>(json['basedOn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'orgId': serializer.toJson<String>(orgId),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'dirty': serializer.toJson<bool>(dirty),
+      'retired': serializer.toJson<bool>(retired),
+      'code': serializer.toJson<String>(code),
+      'label': serializer.toJson<String>(label),
+      'description': serializer.toJson<String>(description),
+      'externalVendor': serializer.toJson<bool>(externalVendor),
+      'basedOn': serializer.toJson<String?>(basedOn),
+    };
+  }
+
+  CustomRole copyWith({
+    String? id,
+    String? orgId,
+    DateTime? updatedAt,
+    Value<String?> deviceId = const Value.absent(),
+    bool? dirty,
+    bool? retired,
+    String? code,
+    String? label,
+    String? description,
+    bool? externalVendor,
+    Value<String?> basedOn = const Value.absent(),
+  }) => CustomRole(
+    id: id ?? this.id,
+    orgId: orgId ?? this.orgId,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    dirty: dirty ?? this.dirty,
+    retired: retired ?? this.retired,
+    code: code ?? this.code,
+    label: label ?? this.label,
+    description: description ?? this.description,
+    externalVendor: externalVendor ?? this.externalVendor,
+    basedOn: basedOn.present ? basedOn.value : this.basedOn,
+  );
+  CustomRole copyWithCompanion(CustomRolesCompanion data) {
+    return CustomRole(
+      id: data.id.present ? data.id.value : this.id,
+      orgId: data.orgId.present ? data.orgId.value : this.orgId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      retired: data.retired.present ? data.retired.value : this.retired,
+      code: data.code.present ? data.code.value : this.code,
+      label: data.label.present ? data.label.value : this.label,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      externalVendor: data.externalVendor.present
+          ? data.externalVendor.value
+          : this.externalVendor,
+      basedOn: data.basedOn.present ? data.basedOn.value : this.basedOn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomRole(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('code: $code, ')
+          ..write('label: $label, ')
+          ..write('description: $description, ')
+          ..write('externalVendor: $externalVendor, ')
+          ..write('basedOn: $basedOn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    code,
+    label,
+    description,
+    externalVendor,
+    basedOn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CustomRole &&
+          other.id == this.id &&
+          other.orgId == this.orgId &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceId == this.deviceId &&
+          other.dirty == this.dirty &&
+          other.retired == this.retired &&
+          other.code == this.code &&
+          other.label == this.label &&
+          other.description == this.description &&
+          other.externalVendor == this.externalVendor &&
+          other.basedOn == this.basedOn);
+}
+
+class CustomRolesCompanion extends UpdateCompanion<CustomRole> {
+  final Value<String> id;
+  final Value<String> orgId;
+  final Value<DateTime> updatedAt;
+  final Value<String?> deviceId;
+  final Value<bool> dirty;
+  final Value<bool> retired;
+  final Value<String> code;
+  final Value<String> label;
+  final Value<String> description;
+  final Value<bool> externalVendor;
+  final Value<String?> basedOn;
+  final Value<int> rowid;
+  const CustomRolesCompanion({
+    this.id = const Value.absent(),
+    this.orgId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    this.code = const Value.absent(),
+    this.label = const Value.absent(),
+    this.description = const Value.absent(),
+    this.externalVendor = const Value.absent(),
+    this.basedOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CustomRolesCompanion.insert({
+    required String id,
+    required String orgId,
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    required String code,
+    required String label,
+    this.description = const Value.absent(),
+    this.externalVendor = const Value.absent(),
+    this.basedOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       orgId = Value(orgId),
+       code = Value(code),
+       label = Value(label);
+  static Insertable<CustomRole> custom({
+    Expression<String>? id,
+    Expression<String>? orgId,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceId,
+    Expression<bool>? dirty,
+    Expression<bool>? retired,
+    Expression<String>? code,
+    Expression<String>? label,
+    Expression<String>? description,
+    Expression<bool>? externalVendor,
+    Expression<String>? basedOn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (orgId != null) 'org_id': orgId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (dirty != null) 'dirty': dirty,
+      if (retired != null) 'retired': retired,
+      if (code != null) 'code': code,
+      if (label != null) 'label': label,
+      if (description != null) 'description': description,
+      if (externalVendor != null) 'external_vendor': externalVendor,
+      if (basedOn != null) 'based_on': basedOn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CustomRolesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? orgId,
+    Value<DateTime>? updatedAt,
+    Value<String?>? deviceId,
+    Value<bool>? dirty,
+    Value<bool>? retired,
+    Value<String>? code,
+    Value<String>? label,
+    Value<String>? description,
+    Value<bool>? externalVendor,
+    Value<String?>? basedOn,
+    Value<int>? rowid,
+  }) {
+    return CustomRolesCompanion(
+      id: id ?? this.id,
+      orgId: orgId ?? this.orgId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceId: deviceId ?? this.deviceId,
+      dirty: dirty ?? this.dirty,
+      retired: retired ?? this.retired,
+      code: code ?? this.code,
+      label: label ?? this.label,
+      description: description ?? this.description,
+      externalVendor: externalVendor ?? this.externalVendor,
+      basedOn: basedOn ?? this.basedOn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (orgId.present) {
+      map['org_id'] = Variable<String>(orgId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (retired.present) {
+      map['retired'] = Variable<bool>(retired.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (externalVendor.present) {
+      map['external_vendor'] = Variable<bool>(externalVendor.value);
+    }
+    if (basedOn.present) {
+      map['based_on'] = Variable<String>(basedOn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomRolesCompanion(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('code: $code, ')
+          ..write('label: $label, ')
+          ..write('description: $description, ')
+          ..write('externalVendor: $externalVendor, ')
+          ..write('basedOn: $basedOn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AuditEventsTable extends AuditEvents
     with TableInfo<$AuditEventsTable, AuditEvent> {
   @override
@@ -16287,6 +16947,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RolePermissionsTable rolePermissions = $RolePermissionsTable(
     this,
   );
+  late final $CustomRolesTable customRoles = $CustomRolesTable(this);
   late final $AuditEventsTable auditEvents = $AuditEventsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $KeyValuesTable keyValues = $KeyValuesTable(this);
@@ -16317,6 +16978,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     projectPlans,
     projectMembers,
     rolePermissions,
+    customRoles,
     auditEvents,
     outbox,
     keyValues,
@@ -27042,6 +27704,333 @@ typedef $$RolePermissionsTableProcessedTableManager =
       RolePermission,
       PrefetchHooks Function()
     >;
+typedef $$CustomRolesTableCreateCompanionBuilder =
+    CustomRolesCompanion Function({
+      required String id,
+      required String orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      required String code,
+      required String label,
+      Value<String> description,
+      Value<bool> externalVendor,
+      Value<String?> basedOn,
+      Value<int> rowid,
+    });
+typedef $$CustomRolesTableUpdateCompanionBuilder =
+    CustomRolesCompanion Function({
+      Value<String> id,
+      Value<String> orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      Value<String> code,
+      Value<String> label,
+      Value<String> description,
+      Value<bool> externalVendor,
+      Value<String?> basedOn,
+      Value<int> rowid,
+    });
+
+class $$CustomRolesTableFilterComposer
+    extends Composer<_$AppDatabase, $CustomRolesTable> {
+  $$CustomRolesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get externalVendor => $composableBuilder(
+    column: $table.externalVendor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get basedOn => $composableBuilder(
+    column: $table.basedOn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CustomRolesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CustomRolesTable> {
+  $$CustomRolesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get externalVendor => $composableBuilder(
+    column: $table.externalVendor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get basedOn => $composableBuilder(
+    column: $table.basedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CustomRolesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CustomRolesTable> {
+  $$CustomRolesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get orgId =>
+      $composableBuilder(column: $table.orgId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<bool> get retired =>
+      $composableBuilder(column: $table.retired, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get externalVendor => $composableBuilder(
+    column: $table.externalVendor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get basedOn =>
+      $composableBuilder(column: $table.basedOn, builder: (column) => column);
+}
+
+class $$CustomRolesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CustomRolesTable,
+          CustomRole,
+          $$CustomRolesTableFilterComposer,
+          $$CustomRolesTableOrderingComposer,
+          $$CustomRolesTableAnnotationComposer,
+          $$CustomRolesTableCreateCompanionBuilder,
+          $$CustomRolesTableUpdateCompanionBuilder,
+          (
+            CustomRole,
+            BaseReferences<_$AppDatabase, $CustomRolesTable, CustomRole>,
+          ),
+          CustomRole,
+          PrefetchHooks Function()
+        > {
+  $$CustomRolesTableTableManager(_$AppDatabase db, $CustomRolesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CustomRolesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CustomRolesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CustomRolesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> orgId = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                Value<String> code = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<bool> externalVendor = const Value.absent(),
+                Value<String?> basedOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CustomRolesCompanion(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                code: code,
+                label: label,
+                description: description,
+                externalVendor: externalVendor,
+                basedOn: basedOn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String orgId,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                required String code,
+                required String label,
+                Value<String> description = const Value.absent(),
+                Value<bool> externalVendor = const Value.absent(),
+                Value<String?> basedOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CustomRolesCompanion.insert(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                code: code,
+                label: label,
+                description: description,
+                externalVendor: externalVendor,
+                basedOn: basedOn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CustomRolesTable, CustomRole>(table),
+                  BaseReferences<_$AppDatabase, $CustomRolesTable, CustomRole>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CustomRolesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CustomRolesTable,
+      CustomRole,
+      $$CustomRolesTableFilterComposer,
+      $$CustomRolesTableOrderingComposer,
+      $$CustomRolesTableAnnotationComposer,
+      $$CustomRolesTableCreateCompanionBuilder,
+      $$CustomRolesTableUpdateCompanionBuilder,
+      (
+        CustomRole,
+        BaseReferences<_$AppDatabase, $CustomRolesTable, CustomRole>,
+      ),
+      CustomRole,
+      PrefetchHooks Function()
+    >;
 typedef $$AuditEventsTableCreateCompanionBuilder =
     AuditEventsCompanion Function({
       required String id,
@@ -27806,6 +28795,8 @@ class $AppDatabaseManager {
       $$ProjectMembersTableTableManager(_db, _db.projectMembers);
   $$RolePermissionsTableTableManager get rolePermissions =>
       $$RolePermissionsTableTableManager(_db, _db.rolePermissions);
+  $$CustomRolesTableTableManager get customRoles =>
+      $$CustomRolesTableTableManager(_db, _db.customRoles);
   $$AuditEventsTableTableManager get auditEvents =>
       $$AuditEventsTableTableManager(_db, _db.auditEvents);
   $$OutboxTableTableManager get outbox =>

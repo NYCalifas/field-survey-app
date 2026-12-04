@@ -92,4 +92,32 @@ void main() {
     await repo.setArchived('used', false);
     expect((await r.publishedTemplates()).map((t) => t.templateKey), contains('used'));
   });
+
+  test('admin can add a custom role based on an existing one', () async {
+    final perms = PermissionsRepo(db, admin);
+    final roles = <List<Role>>[];
+    final sub1 = perms.watchRoles().listen(roles.add);
+    final sub2 = perms.watch().listen((_) {});
+    await perms.createRole(label: 'Infection preventionist', basedOn: Role.spacePlanner, description: 'ICRA rounds');
+    await pumpEventQueue();
+    final ip = Role.fromCode('infection_preventionist')!;
+    expect(ip.label, 'Infection preventionist');
+    expect(Role.values, contains(ip));
+    expect(Permissions.can(ip, 'export'), isTrue, reason: 'copied from Space planner');
+    expect(Permissions.can(ip, 'project.setup'), isFalse);
+    await perms.set(ip, 'project.setup', true);
+    await pumpEventQueue();
+    expect(Permissions.can(ip, 'project.setup'), isTrue);
+    expect(() => perms.createRole(label: 'infection preventionist', basedOn: Role.consultant), throwsArgumentError);
+    expect(() => perms.setArchived(Role.consultant, true), throwsStateError, reason: 'built-in roles stay');
+
+    await perms.setArchived(ip, true);
+    await pumpEventQueue();
+    expect(Role.values, isNot(contains(ip)));
+    expect(Role.fromCode('infection_preventionist')?.archived, isTrue, reason: 'old records still resolve the name');
+    expect(await (db.select(db.outbox)..where((o) => o.entity.equals('custom_roles'))).get(), isNotEmpty);
+    await sub1.cancel();
+    await sub2.cancel();
+    Role.custom = const [];
+  });
 }
