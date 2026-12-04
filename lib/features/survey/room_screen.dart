@@ -15,9 +15,10 @@ import '../../ui/sync_badge.dart';
 /// One room's checklist: every template that applies to it, grouped by
 /// category, each item a rating row. Every tap saves locally at once.
 class RoomScreen extends ConsumerStatefulWidget {
-  const RoomScreen({super.key, required this.roomId, required this.surveyId});
+  const RoomScreen({super.key, required this.roomId, required this.surveyId, this.projectId});
   final String roomId;
   final String surveyId;
+  final String? projectId;
   @override
   ConsumerState<RoomScreen> createState() => _RoomScreenState();
 }
@@ -40,9 +41,24 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   Future<void> _load() async {
     final db = ref.read(dbProvider), repo = ref.read(repoProvider);
     final room = await (db.select(db.rooms)..where((r) => r.id.equals(widget.roomId))).getSingle();
-    final keys = await repo.templateKeysForRoom(room);
-    final templates = (await repo.publishedTemplates()).where((t) => keys.isEmpty || keys.contains(t.templateKey)).toList();
-    final sections = [for (final t in templates) (t, await repo.templateItems(t.id))];
+    final scope = widget.projectId == null ? null : await ref.read(projectServiceProvider).resolve(widget.projectId!);
+    final role = ref.read(sessionProvider).role;
+    final List<Template> templates;
+    if (scope != null) {
+      templates = (await repo.publishedTemplates(includeOptional: true)).where((t) => scope.visibleTo(t.templateKey, role)).toList();
+    } else {
+      final keys = await repo.templateKeysForRoom(room);
+      templates = (await repo.publishedTemplates()).where((t) => keys.isEmpty || keys.contains(t.templateKey)).toList();
+    }
+    final sections = <(Template, List<(TemplateCategory, List<TemplateItem>)>)>[];
+    for (final t in templates) {
+      final cats = await repo.templateItems(t.id);
+      sections.add((t, [
+        for (final (c, its) in cats)
+          if (scope == null || its.any((i) => scope.includesItem(t.templateKey, i.itemKey)))
+            (c, scope == null ? its : its.where((i) => scope.includesItem(t.templateKey, i.itemKey)).toList()),
+      ]));
+    }
     _sub = repo.watchObservations(widget.surveyId).listen((all) => setState(() {
           _obs = {for (final o in all.where((o) => o.locationId == widget.roomId)) '${o.templateId}|${o.itemKey}': o};
         }));

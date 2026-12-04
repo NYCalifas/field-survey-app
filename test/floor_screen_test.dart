@@ -54,7 +54,9 @@ void main() {
 
     await settle();
 
-    // Open the building, then the floor.
+    // Switch the sidebar to Locations, open the building, then the floor.
+    await tester.tap(find.text('Locations'));
+    await settle(3);
     await tester.tap(find.text('Building B1'));
     await settle();
     await tester.tap(find.text('1ST FLOOR'));

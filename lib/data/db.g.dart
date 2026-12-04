@@ -7421,6 +7421,17 @@ class $SurveysTable extends Surveys with TableInfo<$SurveysTable, Survey> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  @override
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _scopeLevelMeta = const VerificationMeta(
     'scopeLevel',
   );
@@ -7492,6 +7503,7 @@ class $SurveysTable extends Surveys with TableInfo<$SurveysTable, Survey> {
     deviceId,
     dirty,
     retired,
+    projectId,
     scopeLevel,
     scopeId,
     name,
@@ -7546,6 +7558,12 @@ class $SurveysTable extends Surveys with TableInfo<$SurveysTable, Survey> {
       context.handle(
         _retiredMeta,
         retired.isAcceptableOrUnknown(data['retired']!, _retiredMeta),
+      );
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
       );
     }
     if (data.containsKey('scope_level')) {
@@ -7627,6 +7645,10 @@ class $SurveysTable extends Surveys with TableInfo<$SurveysTable, Survey> {
         DriftSqlType.bool,
         data['${effectivePrefix}retired'],
       )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      ),
       scopeLevel: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}scope_level'],
@@ -7667,6 +7689,7 @@ class Survey extends DataClass implements Insertable<Survey> {
   final String? deviceId;
   final bool dirty;
   final bool retired;
+  final String? projectId;
   final String scopeLevel;
   final String scopeId;
   final String name;
@@ -7680,6 +7703,7 @@ class Survey extends DataClass implements Insertable<Survey> {
     this.deviceId,
     required this.dirty,
     required this.retired,
+    this.projectId,
     required this.scopeLevel,
     required this.scopeId,
     required this.name,
@@ -7698,6 +7722,9 @@ class Survey extends DataClass implements Insertable<Survey> {
     }
     map['dirty'] = Variable<bool>(dirty);
     map['retired'] = Variable<bool>(retired);
+    if (!nullToAbsent || projectId != null) {
+      map['project_id'] = Variable<String>(projectId);
+    }
     map['scope_level'] = Variable<String>(scopeLevel);
     map['scope_id'] = Variable<String>(scopeId);
     map['name'] = Variable<String>(name);
@@ -7717,6 +7744,9 @@ class Survey extends DataClass implements Insertable<Survey> {
           : Value(deviceId),
       dirty: Value(dirty),
       retired: Value(retired),
+      projectId: projectId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(projectId),
       scopeLevel: Value(scopeLevel),
       scopeId: Value(scopeId),
       name: Value(name),
@@ -7738,6 +7768,7 @@ class Survey extends DataClass implements Insertable<Survey> {
       deviceId: serializer.fromJson<String?>(json['deviceId']),
       dirty: serializer.fromJson<bool>(json['dirty']),
       retired: serializer.fromJson<bool>(json['retired']),
+      projectId: serializer.fromJson<String?>(json['projectId']),
       scopeLevel: serializer.fromJson<String>(json['scopeLevel']),
       scopeId: serializer.fromJson<String>(json['scopeId']),
       name: serializer.fromJson<String>(json['name']),
@@ -7756,6 +7787,7 @@ class Survey extends DataClass implements Insertable<Survey> {
       'deviceId': serializer.toJson<String?>(deviceId),
       'dirty': serializer.toJson<bool>(dirty),
       'retired': serializer.toJson<bool>(retired),
+      'projectId': serializer.toJson<String?>(projectId),
       'scopeLevel': serializer.toJson<String>(scopeLevel),
       'scopeId': serializer.toJson<String>(scopeId),
       'name': serializer.toJson<String>(name),
@@ -7772,6 +7804,7 @@ class Survey extends DataClass implements Insertable<Survey> {
     Value<String?> deviceId = const Value.absent(),
     bool? dirty,
     bool? retired,
+    Value<String?> projectId = const Value.absent(),
     String? scopeLevel,
     String? scopeId,
     String? name,
@@ -7785,6 +7818,7 @@ class Survey extends DataClass implements Insertable<Survey> {
     deviceId: deviceId.present ? deviceId.value : this.deviceId,
     dirty: dirty ?? this.dirty,
     retired: retired ?? this.retired,
+    projectId: projectId.present ? projectId.value : this.projectId,
     scopeLevel: scopeLevel ?? this.scopeLevel,
     scopeId: scopeId ?? this.scopeId,
     name: name ?? this.name,
@@ -7800,6 +7834,7 @@ class Survey extends DataClass implements Insertable<Survey> {
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
       dirty: data.dirty.present ? data.dirty.value : this.dirty,
       retired: data.retired.present ? data.retired.value : this.retired,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
       scopeLevel: data.scopeLevel.present
           ? data.scopeLevel.value
           : this.scopeLevel,
@@ -7824,6 +7859,7 @@ class Survey extends DataClass implements Insertable<Survey> {
           ..write('deviceId: $deviceId, ')
           ..write('dirty: $dirty, ')
           ..write('retired: $retired, ')
+          ..write('projectId: $projectId, ')
           ..write('scopeLevel: $scopeLevel, ')
           ..write('scopeId: $scopeId, ')
           ..write('name: $name, ')
@@ -7842,6 +7878,7 @@ class Survey extends DataClass implements Insertable<Survey> {
     deviceId,
     dirty,
     retired,
+    projectId,
     scopeLevel,
     scopeId,
     name,
@@ -7859,6 +7896,7 @@ class Survey extends DataClass implements Insertable<Survey> {
           other.deviceId == this.deviceId &&
           other.dirty == this.dirty &&
           other.retired == this.retired &&
+          other.projectId == this.projectId &&
           other.scopeLevel == this.scopeLevel &&
           other.scopeId == this.scopeId &&
           other.name == this.name &&
@@ -7874,6 +7912,7 @@ class SurveysCompanion extends UpdateCompanion<Survey> {
   final Value<String?> deviceId;
   final Value<bool> dirty;
   final Value<bool> retired;
+  final Value<String?> projectId;
   final Value<String> scopeLevel;
   final Value<String> scopeId;
   final Value<String> name;
@@ -7888,6 +7927,7 @@ class SurveysCompanion extends UpdateCompanion<Survey> {
     this.deviceId = const Value.absent(),
     this.dirty = const Value.absent(),
     this.retired = const Value.absent(),
+    this.projectId = const Value.absent(),
     this.scopeLevel = const Value.absent(),
     this.scopeId = const Value.absent(),
     this.name = const Value.absent(),
@@ -7903,6 +7943,7 @@ class SurveysCompanion extends UpdateCompanion<Survey> {
     this.deviceId = const Value.absent(),
     this.dirty = const Value.absent(),
     this.retired = const Value.absent(),
+    this.projectId = const Value.absent(),
     required String scopeLevel,
     required String scopeId,
     required String name,
@@ -7924,6 +7965,7 @@ class SurveysCompanion extends UpdateCompanion<Survey> {
     Expression<String>? deviceId,
     Expression<bool>? dirty,
     Expression<bool>? retired,
+    Expression<String>? projectId,
     Expression<String>? scopeLevel,
     Expression<String>? scopeId,
     Expression<String>? name,
@@ -7939,6 +7981,7 @@ class SurveysCompanion extends UpdateCompanion<Survey> {
       if (deviceId != null) 'device_id': deviceId,
       if (dirty != null) 'dirty': dirty,
       if (retired != null) 'retired': retired,
+      if (projectId != null) 'project_id': projectId,
       if (scopeLevel != null) 'scope_level': scopeLevel,
       if (scopeId != null) 'scope_id': scopeId,
       if (name != null) 'name': name,
@@ -7956,6 +7999,7 @@ class SurveysCompanion extends UpdateCompanion<Survey> {
     Value<String?>? deviceId,
     Value<bool>? dirty,
     Value<bool>? retired,
+    Value<String?>? projectId,
     Value<String>? scopeLevel,
     Value<String>? scopeId,
     Value<String>? name,
@@ -7971,6 +8015,7 @@ class SurveysCompanion extends UpdateCompanion<Survey> {
       deviceId: deviceId ?? this.deviceId,
       dirty: dirty ?? this.dirty,
       retired: retired ?? this.retired,
+      projectId: projectId ?? this.projectId,
       scopeLevel: scopeLevel ?? this.scopeLevel,
       scopeId: scopeId ?? this.scopeId,
       name: name ?? this.name,
@@ -8001,6 +8046,9 @@ class SurveysCompanion extends UpdateCompanion<Survey> {
     }
     if (retired.present) {
       map['retired'] = Variable<bool>(retired.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
     }
     if (scopeLevel.present) {
       map['scope_level'] = Variable<String>(scopeLevel.value);
@@ -8035,6 +8083,7 @@ class SurveysCompanion extends UpdateCompanion<Survey> {
           ..write('deviceId: $deviceId, ')
           ..write('dirty: $dirty, ')
           ..write('retired: $retired, ')
+          ..write('projectId: $projectId, ')
           ..write('scopeLevel: $scopeLevel, ')
           ..write('scopeId: $scopeId, ')
           ..write('name: $name, ')
@@ -11080,6 +11129,3734 @@ class FloorPlansCompanion extends UpdateCompanion<FloorPlan> {
   }
 }
 
+class $SurveyProjectsTable extends SurveyProjects
+    with TableInfo<$SurveyProjectsTable, SurveyProject> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SurveyProjectsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orgIdMeta = const VerificationMeta('orgId');
+  @override
+  late final GeneratedColumn<String> orgId = GeneratedColumn<String>(
+    'org_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _retiredMeta = const VerificationMeta(
+    'retired',
+  );
+  @override
+  late final GeneratedColumn<bool> retired = GeneratedColumn<bool>(
+    'retired',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("retired" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('draft'),
+  );
+  static const VerificationMeta _startDateMeta = const VerificationMeta(
+    'startDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startDate = GeneratedColumn<DateTime>(
+    'start_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dueDateMeta = const VerificationMeta(
+    'dueDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dueDate = GeneratedColumn<DateTime>(
+    'due_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _copiedFromMeta = const VerificationMeta(
+    'copiedFrom',
+  );
+  @override
+  late final GeneratedColumn<String> copiedFrom = GeneratedColumn<String>(
+    'copied_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    name,
+    description,
+    status,
+    startDate,
+    dueDate,
+    createdBy,
+    copiedFrom,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'survey_projects';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SurveyProject> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('org_id')) {
+      context.handle(
+        _orgIdMeta,
+        orgId.isAcceptableOrUnknown(data['org_id']!, _orgIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orgIdMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('retired')) {
+      context.handle(
+        _retiredMeta,
+        retired.isAcceptableOrUnknown(data['retired']!, _retiredMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('start_date')) {
+      context.handle(
+        _startDateMeta,
+        startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta),
+      );
+    }
+    if (data.containsKey('due_date')) {
+      context.handle(
+        _dueDateMeta,
+        dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
+      );
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('copied_from')) {
+      context.handle(
+        _copiedFromMeta,
+        copiedFrom.isAcceptableOrUnknown(data['copied_from']!, _copiedFromMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SurveyProject map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SurveyProject(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      orgId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}org_id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      retired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}retired'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      startDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}start_date'],
+      ),
+      dueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}due_date'],
+      ),
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      copiedFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}copied_from'],
+      ),
+    );
+  }
+
+  @override
+  $SurveyProjectsTable createAlias(String alias) {
+    return $SurveyProjectsTable(attachedDatabase, alias);
+  }
+}
+
+class SurveyProject extends DataClass implements Insertable<SurveyProject> {
+  final String id;
+  final String orgId;
+  final DateTime updatedAt;
+  final String? deviceId;
+  final bool dirty;
+  final bool retired;
+  final String name;
+  final String? description;
+  final String status;
+  final DateTime? startDate;
+  final DateTime? dueDate;
+  final String createdBy;
+  final String? copiedFrom;
+  const SurveyProject({
+    required this.id,
+    required this.orgId,
+    required this.updatedAt,
+    this.deviceId,
+    required this.dirty,
+    required this.retired,
+    required this.name,
+    this.description,
+    required this.status,
+    this.startDate,
+    this.dueDate,
+    required this.createdBy,
+    this.copiedFrom,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['org_id'] = Variable<String>(orgId);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    map['retired'] = Variable<bool>(retired);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || startDate != null) {
+      map['start_date'] = Variable<DateTime>(startDate);
+    }
+    if (!nullToAbsent || dueDate != null) {
+      map['due_date'] = Variable<DateTime>(dueDate);
+    }
+    map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || copiedFrom != null) {
+      map['copied_from'] = Variable<String>(copiedFrom);
+    }
+    return map;
+  }
+
+  SurveyProjectsCompanion toCompanion(bool nullToAbsent) {
+    return SurveyProjectsCompanion(
+      id: Value(id),
+      orgId: Value(orgId),
+      updatedAt: Value(updatedAt),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      dirty: Value(dirty),
+      retired: Value(retired),
+      name: Value(name),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      status: Value(status),
+      startDate: startDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startDate),
+      dueDate: dueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDate),
+      createdBy: Value(createdBy),
+      copiedFrom: copiedFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(copiedFrom),
+    );
+  }
+
+  factory SurveyProject.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SurveyProject(
+      id: serializer.fromJson<String>(json['id']),
+      orgId: serializer.fromJson<String>(json['orgId']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      retired: serializer.fromJson<bool>(json['retired']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String?>(json['description']),
+      status: serializer.fromJson<String>(json['status']),
+      startDate: serializer.fromJson<DateTime?>(json['startDate']),
+      dueDate: serializer.fromJson<DateTime?>(json['dueDate']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      copiedFrom: serializer.fromJson<String?>(json['copiedFrom']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'orgId': serializer.toJson<String>(orgId),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'dirty': serializer.toJson<bool>(dirty),
+      'retired': serializer.toJson<bool>(retired),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String?>(description),
+      'status': serializer.toJson<String>(status),
+      'startDate': serializer.toJson<DateTime?>(startDate),
+      'dueDate': serializer.toJson<DateTime?>(dueDate),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'copiedFrom': serializer.toJson<String?>(copiedFrom),
+    };
+  }
+
+  SurveyProject copyWith({
+    String? id,
+    String? orgId,
+    DateTime? updatedAt,
+    Value<String?> deviceId = const Value.absent(),
+    bool? dirty,
+    bool? retired,
+    String? name,
+    Value<String?> description = const Value.absent(),
+    String? status,
+    Value<DateTime?> startDate = const Value.absent(),
+    Value<DateTime?> dueDate = const Value.absent(),
+    String? createdBy,
+    Value<String?> copiedFrom = const Value.absent(),
+  }) => SurveyProject(
+    id: id ?? this.id,
+    orgId: orgId ?? this.orgId,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    dirty: dirty ?? this.dirty,
+    retired: retired ?? this.retired,
+    name: name ?? this.name,
+    description: description.present ? description.value : this.description,
+    status: status ?? this.status,
+    startDate: startDate.present ? startDate.value : this.startDate,
+    dueDate: dueDate.present ? dueDate.value : this.dueDate,
+    createdBy: createdBy ?? this.createdBy,
+    copiedFrom: copiedFrom.present ? copiedFrom.value : this.copiedFrom,
+  );
+  SurveyProject copyWithCompanion(SurveyProjectsCompanion data) {
+    return SurveyProject(
+      id: data.id.present ? data.id.value : this.id,
+      orgId: data.orgId.present ? data.orgId.value : this.orgId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      retired: data.retired.present ? data.retired.value : this.retired,
+      name: data.name.present ? data.name.value : this.name,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      status: data.status.present ? data.status.value : this.status,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      copiedFrom: data.copiedFrom.present
+          ? data.copiedFrom.value
+          : this.copiedFrom,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SurveyProject(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('status: $status, ')
+          ..write('startDate: $startDate, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('copiedFrom: $copiedFrom')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    name,
+    description,
+    status,
+    startDate,
+    dueDate,
+    createdBy,
+    copiedFrom,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SurveyProject &&
+          other.id == this.id &&
+          other.orgId == this.orgId &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceId == this.deviceId &&
+          other.dirty == this.dirty &&
+          other.retired == this.retired &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.status == this.status &&
+          other.startDate == this.startDate &&
+          other.dueDate == this.dueDate &&
+          other.createdBy == this.createdBy &&
+          other.copiedFrom == this.copiedFrom);
+}
+
+class SurveyProjectsCompanion extends UpdateCompanion<SurveyProject> {
+  final Value<String> id;
+  final Value<String> orgId;
+  final Value<DateTime> updatedAt;
+  final Value<String?> deviceId;
+  final Value<bool> dirty;
+  final Value<bool> retired;
+  final Value<String> name;
+  final Value<String?> description;
+  final Value<String> status;
+  final Value<DateTime?> startDate;
+  final Value<DateTime?> dueDate;
+  final Value<String> createdBy;
+  final Value<String?> copiedFrom;
+  final Value<int> rowid;
+  const SurveyProjectsCompanion({
+    this.id = const Value.absent(),
+    this.orgId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.status = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.copiedFrom = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SurveyProjectsCompanion.insert({
+    required String id,
+    required String orgId,
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    required String name,
+    this.description = const Value.absent(),
+    this.status = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    required String createdBy,
+    this.copiedFrom = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       orgId = Value(orgId),
+       name = Value(name),
+       createdBy = Value(createdBy);
+  static Insertable<SurveyProject> custom({
+    Expression<String>? id,
+    Expression<String>? orgId,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceId,
+    Expression<bool>? dirty,
+    Expression<bool>? retired,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<String>? status,
+    Expression<DateTime>? startDate,
+    Expression<DateTime>? dueDate,
+    Expression<String>? createdBy,
+    Expression<String>? copiedFrom,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (orgId != null) 'org_id': orgId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (dirty != null) 'dirty': dirty,
+      if (retired != null) 'retired': retired,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (status != null) 'status': status,
+      if (startDate != null) 'start_date': startDate,
+      if (dueDate != null) 'due_date': dueDate,
+      if (createdBy != null) 'created_by': createdBy,
+      if (copiedFrom != null) 'copied_from': copiedFrom,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SurveyProjectsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? orgId,
+    Value<DateTime>? updatedAt,
+    Value<String?>? deviceId,
+    Value<bool>? dirty,
+    Value<bool>? retired,
+    Value<String>? name,
+    Value<String?>? description,
+    Value<String>? status,
+    Value<DateTime?>? startDate,
+    Value<DateTime?>? dueDate,
+    Value<String>? createdBy,
+    Value<String?>? copiedFrom,
+    Value<int>? rowid,
+  }) {
+    return SurveyProjectsCompanion(
+      id: id ?? this.id,
+      orgId: orgId ?? this.orgId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceId: deviceId ?? this.deviceId,
+      dirty: dirty ?? this.dirty,
+      retired: retired ?? this.retired,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      status: status ?? this.status,
+      startDate: startDate ?? this.startDate,
+      dueDate: dueDate ?? this.dueDate,
+      createdBy: createdBy ?? this.createdBy,
+      copiedFrom: copiedFrom ?? this.copiedFrom,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (orgId.present) {
+      map['org_id'] = Variable<String>(orgId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (retired.present) {
+      map['retired'] = Variable<bool>(retired.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (startDate.present) {
+      map['start_date'] = Variable<DateTime>(startDate.value);
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<DateTime>(dueDate.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (copiedFrom.present) {
+      map['copied_from'] = Variable<String>(copiedFrom.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SurveyProjectsCompanion(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('status: $status, ')
+          ..write('startDate: $startDate, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('copiedFrom: $copiedFrom, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProjectLocationsTable extends ProjectLocations
+    with TableInfo<$ProjectLocationsTable, ProjectLocation> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProjectLocationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orgIdMeta = const VerificationMeta('orgId');
+  @override
+  late final GeneratedColumn<String> orgId = GeneratedColumn<String>(
+    'org_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _retiredMeta = const VerificationMeta(
+    'retired',
+  );
+  @override
+  late final GeneratedColumn<bool> retired = GeneratedColumn<bool>(
+    'retired',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("retired" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  @override
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES survey_projects (id)',
+    ),
+  );
+  static const VerificationMeta _levelMeta = const VerificationMeta('level');
+  @override
+  late final GeneratedColumn<String> level = GeneratedColumn<String>(
+    'level',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _includeMeta = const VerificationMeta(
+    'include',
+  );
+  @override
+  late final GeneratedColumn<bool> include = GeneratedColumn<bool>(
+    'include',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("include" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    projectId,
+    level,
+    targetId,
+    include,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'project_locations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProjectLocation> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('org_id')) {
+      context.handle(
+        _orgIdMeta,
+        orgId.isAcceptableOrUnknown(data['org_id']!, _orgIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orgIdMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('retired')) {
+      context.handle(
+        _retiredMeta,
+        retired.isAcceptableOrUnknown(data['retired']!, _retiredMeta),
+      );
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_projectIdMeta);
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+        _levelMeta,
+        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_levelMeta);
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetIdMeta);
+    }
+    if (data.containsKey('include')) {
+      context.handle(
+        _includeMeta,
+        include.isAcceptableOrUnknown(data['include']!, _includeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProjectLocation map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProjectLocation(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      orgId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}org_id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      retired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}retired'],
+      )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      )!,
+      level: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}level'],
+      )!,
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
+      )!,
+      include: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}include'],
+      )!,
+    );
+  }
+
+  @override
+  $ProjectLocationsTable createAlias(String alias) {
+    return $ProjectLocationsTable(attachedDatabase, alias);
+  }
+}
+
+class ProjectLocation extends DataClass implements Insertable<ProjectLocation> {
+  final String id;
+  final String orgId;
+  final DateTime updatedAt;
+  final String? deviceId;
+  final bool dirty;
+  final bool retired;
+  final String projectId;
+  final String level;
+  final String targetId;
+  final bool include;
+  const ProjectLocation({
+    required this.id,
+    required this.orgId,
+    required this.updatedAt,
+    this.deviceId,
+    required this.dirty,
+    required this.retired,
+    required this.projectId,
+    required this.level,
+    required this.targetId,
+    required this.include,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['org_id'] = Variable<String>(orgId);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    map['retired'] = Variable<bool>(retired);
+    map['project_id'] = Variable<String>(projectId);
+    map['level'] = Variable<String>(level);
+    map['target_id'] = Variable<String>(targetId);
+    map['include'] = Variable<bool>(include);
+    return map;
+  }
+
+  ProjectLocationsCompanion toCompanion(bool nullToAbsent) {
+    return ProjectLocationsCompanion(
+      id: Value(id),
+      orgId: Value(orgId),
+      updatedAt: Value(updatedAt),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      dirty: Value(dirty),
+      retired: Value(retired),
+      projectId: Value(projectId),
+      level: Value(level),
+      targetId: Value(targetId),
+      include: Value(include),
+    );
+  }
+
+  factory ProjectLocation.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProjectLocation(
+      id: serializer.fromJson<String>(json['id']),
+      orgId: serializer.fromJson<String>(json['orgId']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      retired: serializer.fromJson<bool>(json['retired']),
+      projectId: serializer.fromJson<String>(json['projectId']),
+      level: serializer.fromJson<String>(json['level']),
+      targetId: serializer.fromJson<String>(json['targetId']),
+      include: serializer.fromJson<bool>(json['include']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'orgId': serializer.toJson<String>(orgId),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'dirty': serializer.toJson<bool>(dirty),
+      'retired': serializer.toJson<bool>(retired),
+      'projectId': serializer.toJson<String>(projectId),
+      'level': serializer.toJson<String>(level),
+      'targetId': serializer.toJson<String>(targetId),
+      'include': serializer.toJson<bool>(include),
+    };
+  }
+
+  ProjectLocation copyWith({
+    String? id,
+    String? orgId,
+    DateTime? updatedAt,
+    Value<String?> deviceId = const Value.absent(),
+    bool? dirty,
+    bool? retired,
+    String? projectId,
+    String? level,
+    String? targetId,
+    bool? include,
+  }) => ProjectLocation(
+    id: id ?? this.id,
+    orgId: orgId ?? this.orgId,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    dirty: dirty ?? this.dirty,
+    retired: retired ?? this.retired,
+    projectId: projectId ?? this.projectId,
+    level: level ?? this.level,
+    targetId: targetId ?? this.targetId,
+    include: include ?? this.include,
+  );
+  ProjectLocation copyWithCompanion(ProjectLocationsCompanion data) {
+    return ProjectLocation(
+      id: data.id.present ? data.id.value : this.id,
+      orgId: data.orgId.present ? data.orgId.value : this.orgId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      retired: data.retired.present ? data.retired.value : this.retired,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      level: data.level.present ? data.level.value : this.level,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
+      include: data.include.present ? data.include.value : this.include,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectLocation(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('projectId: $projectId, ')
+          ..write('level: $level, ')
+          ..write('targetId: $targetId, ')
+          ..write('include: $include')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    projectId,
+    level,
+    targetId,
+    include,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProjectLocation &&
+          other.id == this.id &&
+          other.orgId == this.orgId &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceId == this.deviceId &&
+          other.dirty == this.dirty &&
+          other.retired == this.retired &&
+          other.projectId == this.projectId &&
+          other.level == this.level &&
+          other.targetId == this.targetId &&
+          other.include == this.include);
+}
+
+class ProjectLocationsCompanion extends UpdateCompanion<ProjectLocation> {
+  final Value<String> id;
+  final Value<String> orgId;
+  final Value<DateTime> updatedAt;
+  final Value<String?> deviceId;
+  final Value<bool> dirty;
+  final Value<bool> retired;
+  final Value<String> projectId;
+  final Value<String> level;
+  final Value<String> targetId;
+  final Value<bool> include;
+  final Value<int> rowid;
+  const ProjectLocationsCompanion({
+    this.id = const Value.absent(),
+    this.orgId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.level = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.include = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProjectLocationsCompanion.insert({
+    required String id,
+    required String orgId,
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    required String projectId,
+    required String level,
+    required String targetId,
+    this.include = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       orgId = Value(orgId),
+       projectId = Value(projectId),
+       level = Value(level),
+       targetId = Value(targetId);
+  static Insertable<ProjectLocation> custom({
+    Expression<String>? id,
+    Expression<String>? orgId,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceId,
+    Expression<bool>? dirty,
+    Expression<bool>? retired,
+    Expression<String>? projectId,
+    Expression<String>? level,
+    Expression<String>? targetId,
+    Expression<bool>? include,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (orgId != null) 'org_id': orgId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (dirty != null) 'dirty': dirty,
+      if (retired != null) 'retired': retired,
+      if (projectId != null) 'project_id': projectId,
+      if (level != null) 'level': level,
+      if (targetId != null) 'target_id': targetId,
+      if (include != null) 'include': include,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProjectLocationsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? orgId,
+    Value<DateTime>? updatedAt,
+    Value<String?>? deviceId,
+    Value<bool>? dirty,
+    Value<bool>? retired,
+    Value<String>? projectId,
+    Value<String>? level,
+    Value<String>? targetId,
+    Value<bool>? include,
+    Value<int>? rowid,
+  }) {
+    return ProjectLocationsCompanion(
+      id: id ?? this.id,
+      orgId: orgId ?? this.orgId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceId: deviceId ?? this.deviceId,
+      dirty: dirty ?? this.dirty,
+      retired: retired ?? this.retired,
+      projectId: projectId ?? this.projectId,
+      level: level ?? this.level,
+      targetId: targetId ?? this.targetId,
+      include: include ?? this.include,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (orgId.present) {
+      map['org_id'] = Variable<String>(orgId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (retired.present) {
+      map['retired'] = Variable<bool>(retired.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<String>(level.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
+    }
+    if (include.present) {
+      map['include'] = Variable<bool>(include.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectLocationsCompanion(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('projectId: $projectId, ')
+          ..write('level: $level, ')
+          ..write('targetId: $targetId, ')
+          ..write('include: $include, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProjectComponentsTable extends ProjectComponents
+    with TableInfo<$ProjectComponentsTable, ProjectComponent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProjectComponentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orgIdMeta = const VerificationMeta('orgId');
+  @override
+  late final GeneratedColumn<String> orgId = GeneratedColumn<String>(
+    'org_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _retiredMeta = const VerificationMeta(
+    'retired',
+  );
+  @override
+  late final GeneratedColumn<bool> retired = GeneratedColumn<bool>(
+    'retired',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("retired" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  @override
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES survey_projects (id)',
+    ),
+  );
+  static const VerificationMeta _templateKeyMeta = const VerificationMeta(
+    'templateKey',
+  );
+  @override
+  late final GeneratedColumn<String> templateKey = GeneratedColumn<String>(
+    'template_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemKeyMeta = const VerificationMeta(
+    'itemKey',
+  );
+  @override
+  late final GeneratedColumn<String> itemKey = GeneratedColumn<String>(
+    'item_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _requiredFlagMeta = const VerificationMeta(
+    'requiredFlag',
+  );
+  @override
+  late final GeneratedColumn<bool> requiredFlag = GeneratedColumn<bool>(
+    'required_flag',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("required_flag" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _visibleRolesMeta = const VerificationMeta(
+    'visibleRoles',
+  );
+  @override
+  late final GeneratedColumn<String> visibleRoles = GeneratedColumn<String>(
+    'visible_roles',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    projectId,
+    templateKey,
+    itemKey,
+    requiredFlag,
+    visibleRoles,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'project_components';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProjectComponent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('org_id')) {
+      context.handle(
+        _orgIdMeta,
+        orgId.isAcceptableOrUnknown(data['org_id']!, _orgIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orgIdMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('retired')) {
+      context.handle(
+        _retiredMeta,
+        retired.isAcceptableOrUnknown(data['retired']!, _retiredMeta),
+      );
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_projectIdMeta);
+    }
+    if (data.containsKey('template_key')) {
+      context.handle(
+        _templateKeyMeta,
+        templateKey.isAcceptableOrUnknown(
+          data['template_key']!,
+          _templateKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_templateKeyMeta);
+    }
+    if (data.containsKey('item_key')) {
+      context.handle(
+        _itemKeyMeta,
+        itemKey.isAcceptableOrUnknown(data['item_key']!, _itemKeyMeta),
+      );
+    }
+    if (data.containsKey('required_flag')) {
+      context.handle(
+        _requiredFlagMeta,
+        requiredFlag.isAcceptableOrUnknown(
+          data['required_flag']!,
+          _requiredFlagMeta,
+        ),
+      );
+    }
+    if (data.containsKey('visible_roles')) {
+      context.handle(
+        _visibleRolesMeta,
+        visibleRoles.isAcceptableOrUnknown(
+          data['visible_roles']!,
+          _visibleRolesMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProjectComponent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProjectComponent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      orgId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}org_id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      retired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}retired'],
+      )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      )!,
+      templateKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}template_key'],
+      )!,
+      itemKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_key'],
+      ),
+      requiredFlag: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}required_flag'],
+      )!,
+      visibleRoles: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}visible_roles'],
+      ),
+    );
+  }
+
+  @override
+  $ProjectComponentsTable createAlias(String alias) {
+    return $ProjectComponentsTable(attachedDatabase, alias);
+  }
+}
+
+class ProjectComponent extends DataClass
+    implements Insertable<ProjectComponent> {
+  final String id;
+  final String orgId;
+  final DateTime updatedAt;
+  final String? deviceId;
+  final bool dirty;
+  final bool retired;
+  final String projectId;
+  final String templateKey;
+  final String? itemKey;
+  final bool requiredFlag;
+
+  /// Comma-separated role codes that see this component; null = everyone.
+  final String? visibleRoles;
+  const ProjectComponent({
+    required this.id,
+    required this.orgId,
+    required this.updatedAt,
+    this.deviceId,
+    required this.dirty,
+    required this.retired,
+    required this.projectId,
+    required this.templateKey,
+    this.itemKey,
+    required this.requiredFlag,
+    this.visibleRoles,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['org_id'] = Variable<String>(orgId);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    map['retired'] = Variable<bool>(retired);
+    map['project_id'] = Variable<String>(projectId);
+    map['template_key'] = Variable<String>(templateKey);
+    if (!nullToAbsent || itemKey != null) {
+      map['item_key'] = Variable<String>(itemKey);
+    }
+    map['required_flag'] = Variable<bool>(requiredFlag);
+    if (!nullToAbsent || visibleRoles != null) {
+      map['visible_roles'] = Variable<String>(visibleRoles);
+    }
+    return map;
+  }
+
+  ProjectComponentsCompanion toCompanion(bool nullToAbsent) {
+    return ProjectComponentsCompanion(
+      id: Value(id),
+      orgId: Value(orgId),
+      updatedAt: Value(updatedAt),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      dirty: Value(dirty),
+      retired: Value(retired),
+      projectId: Value(projectId),
+      templateKey: Value(templateKey),
+      itemKey: itemKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(itemKey),
+      requiredFlag: Value(requiredFlag),
+      visibleRoles: visibleRoles == null && nullToAbsent
+          ? const Value.absent()
+          : Value(visibleRoles),
+    );
+  }
+
+  factory ProjectComponent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProjectComponent(
+      id: serializer.fromJson<String>(json['id']),
+      orgId: serializer.fromJson<String>(json['orgId']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      retired: serializer.fromJson<bool>(json['retired']),
+      projectId: serializer.fromJson<String>(json['projectId']),
+      templateKey: serializer.fromJson<String>(json['templateKey']),
+      itemKey: serializer.fromJson<String?>(json['itemKey']),
+      requiredFlag: serializer.fromJson<bool>(json['requiredFlag']),
+      visibleRoles: serializer.fromJson<String?>(json['visibleRoles']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'orgId': serializer.toJson<String>(orgId),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'dirty': serializer.toJson<bool>(dirty),
+      'retired': serializer.toJson<bool>(retired),
+      'projectId': serializer.toJson<String>(projectId),
+      'templateKey': serializer.toJson<String>(templateKey),
+      'itemKey': serializer.toJson<String?>(itemKey),
+      'requiredFlag': serializer.toJson<bool>(requiredFlag),
+      'visibleRoles': serializer.toJson<String?>(visibleRoles),
+    };
+  }
+
+  ProjectComponent copyWith({
+    String? id,
+    String? orgId,
+    DateTime? updatedAt,
+    Value<String?> deviceId = const Value.absent(),
+    bool? dirty,
+    bool? retired,
+    String? projectId,
+    String? templateKey,
+    Value<String?> itemKey = const Value.absent(),
+    bool? requiredFlag,
+    Value<String?> visibleRoles = const Value.absent(),
+  }) => ProjectComponent(
+    id: id ?? this.id,
+    orgId: orgId ?? this.orgId,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    dirty: dirty ?? this.dirty,
+    retired: retired ?? this.retired,
+    projectId: projectId ?? this.projectId,
+    templateKey: templateKey ?? this.templateKey,
+    itemKey: itemKey.present ? itemKey.value : this.itemKey,
+    requiredFlag: requiredFlag ?? this.requiredFlag,
+    visibleRoles: visibleRoles.present ? visibleRoles.value : this.visibleRoles,
+  );
+  ProjectComponent copyWithCompanion(ProjectComponentsCompanion data) {
+    return ProjectComponent(
+      id: data.id.present ? data.id.value : this.id,
+      orgId: data.orgId.present ? data.orgId.value : this.orgId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      retired: data.retired.present ? data.retired.value : this.retired,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      templateKey: data.templateKey.present
+          ? data.templateKey.value
+          : this.templateKey,
+      itemKey: data.itemKey.present ? data.itemKey.value : this.itemKey,
+      requiredFlag: data.requiredFlag.present
+          ? data.requiredFlag.value
+          : this.requiredFlag,
+      visibleRoles: data.visibleRoles.present
+          ? data.visibleRoles.value
+          : this.visibleRoles,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectComponent(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('projectId: $projectId, ')
+          ..write('templateKey: $templateKey, ')
+          ..write('itemKey: $itemKey, ')
+          ..write('requiredFlag: $requiredFlag, ')
+          ..write('visibleRoles: $visibleRoles')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    projectId,
+    templateKey,
+    itemKey,
+    requiredFlag,
+    visibleRoles,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProjectComponent &&
+          other.id == this.id &&
+          other.orgId == this.orgId &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceId == this.deviceId &&
+          other.dirty == this.dirty &&
+          other.retired == this.retired &&
+          other.projectId == this.projectId &&
+          other.templateKey == this.templateKey &&
+          other.itemKey == this.itemKey &&
+          other.requiredFlag == this.requiredFlag &&
+          other.visibleRoles == this.visibleRoles);
+}
+
+class ProjectComponentsCompanion extends UpdateCompanion<ProjectComponent> {
+  final Value<String> id;
+  final Value<String> orgId;
+  final Value<DateTime> updatedAt;
+  final Value<String?> deviceId;
+  final Value<bool> dirty;
+  final Value<bool> retired;
+  final Value<String> projectId;
+  final Value<String> templateKey;
+  final Value<String?> itemKey;
+  final Value<bool> requiredFlag;
+  final Value<String?> visibleRoles;
+  final Value<int> rowid;
+  const ProjectComponentsCompanion({
+    this.id = const Value.absent(),
+    this.orgId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.templateKey = const Value.absent(),
+    this.itemKey = const Value.absent(),
+    this.requiredFlag = const Value.absent(),
+    this.visibleRoles = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProjectComponentsCompanion.insert({
+    required String id,
+    required String orgId,
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    required String projectId,
+    required String templateKey,
+    this.itemKey = const Value.absent(),
+    this.requiredFlag = const Value.absent(),
+    this.visibleRoles = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       orgId = Value(orgId),
+       projectId = Value(projectId),
+       templateKey = Value(templateKey);
+  static Insertable<ProjectComponent> custom({
+    Expression<String>? id,
+    Expression<String>? orgId,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceId,
+    Expression<bool>? dirty,
+    Expression<bool>? retired,
+    Expression<String>? projectId,
+    Expression<String>? templateKey,
+    Expression<String>? itemKey,
+    Expression<bool>? requiredFlag,
+    Expression<String>? visibleRoles,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (orgId != null) 'org_id': orgId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (dirty != null) 'dirty': dirty,
+      if (retired != null) 'retired': retired,
+      if (projectId != null) 'project_id': projectId,
+      if (templateKey != null) 'template_key': templateKey,
+      if (itemKey != null) 'item_key': itemKey,
+      if (requiredFlag != null) 'required_flag': requiredFlag,
+      if (visibleRoles != null) 'visible_roles': visibleRoles,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProjectComponentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? orgId,
+    Value<DateTime>? updatedAt,
+    Value<String?>? deviceId,
+    Value<bool>? dirty,
+    Value<bool>? retired,
+    Value<String>? projectId,
+    Value<String>? templateKey,
+    Value<String?>? itemKey,
+    Value<bool>? requiredFlag,
+    Value<String?>? visibleRoles,
+    Value<int>? rowid,
+  }) {
+    return ProjectComponentsCompanion(
+      id: id ?? this.id,
+      orgId: orgId ?? this.orgId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceId: deviceId ?? this.deviceId,
+      dirty: dirty ?? this.dirty,
+      retired: retired ?? this.retired,
+      projectId: projectId ?? this.projectId,
+      templateKey: templateKey ?? this.templateKey,
+      itemKey: itemKey ?? this.itemKey,
+      requiredFlag: requiredFlag ?? this.requiredFlag,
+      visibleRoles: visibleRoles ?? this.visibleRoles,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (orgId.present) {
+      map['org_id'] = Variable<String>(orgId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (retired.present) {
+      map['retired'] = Variable<bool>(retired.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
+    }
+    if (templateKey.present) {
+      map['template_key'] = Variable<String>(templateKey.value);
+    }
+    if (itemKey.present) {
+      map['item_key'] = Variable<String>(itemKey.value);
+    }
+    if (requiredFlag.present) {
+      map['required_flag'] = Variable<bool>(requiredFlag.value);
+    }
+    if (visibleRoles.present) {
+      map['visible_roles'] = Variable<String>(visibleRoles.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectComponentsCompanion(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('projectId: $projectId, ')
+          ..write('templateKey: $templateKey, ')
+          ..write('itemKey: $itemKey, ')
+          ..write('requiredFlag: $requiredFlag, ')
+          ..write('visibleRoles: $visibleRoles, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProjectPlansTable extends ProjectPlans
+    with TableInfo<$ProjectPlansTable, ProjectPlan> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProjectPlansTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orgIdMeta = const VerificationMeta('orgId');
+  @override
+  late final GeneratedColumn<String> orgId = GeneratedColumn<String>(
+    'org_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _retiredMeta = const VerificationMeta(
+    'retired',
+  );
+  @override
+  late final GeneratedColumn<bool> retired = GeneratedColumn<bool>(
+    'retired',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("retired" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  @override
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES survey_projects (id)',
+    ),
+  );
+  static const VerificationMeta _floorPlanIdMeta = const VerificationMeta(
+    'floorPlanId',
+  );
+  @override
+  late final GeneratedColumn<String> floorPlanId = GeneratedColumn<String>(
+    'floor_plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES floor_plans (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    projectId,
+    floorPlanId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'project_plans';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProjectPlan> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('org_id')) {
+      context.handle(
+        _orgIdMeta,
+        orgId.isAcceptableOrUnknown(data['org_id']!, _orgIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orgIdMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('retired')) {
+      context.handle(
+        _retiredMeta,
+        retired.isAcceptableOrUnknown(data['retired']!, _retiredMeta),
+      );
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_projectIdMeta);
+    }
+    if (data.containsKey('floor_plan_id')) {
+      context.handle(
+        _floorPlanIdMeta,
+        floorPlanId.isAcceptableOrUnknown(
+          data['floor_plan_id']!,
+          _floorPlanIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_floorPlanIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProjectPlan map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProjectPlan(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      orgId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}org_id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      retired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}retired'],
+      )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      )!,
+      floorPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}floor_plan_id'],
+      )!,
+    );
+  }
+
+  @override
+  $ProjectPlansTable createAlias(String alias) {
+    return $ProjectPlansTable(attachedDatabase, alias);
+  }
+}
+
+class ProjectPlan extends DataClass implements Insertable<ProjectPlan> {
+  final String id;
+  final String orgId;
+  final DateTime updatedAt;
+  final String? deviceId;
+  final bool dirty;
+  final bool retired;
+  final String projectId;
+  final String floorPlanId;
+  const ProjectPlan({
+    required this.id,
+    required this.orgId,
+    required this.updatedAt,
+    this.deviceId,
+    required this.dirty,
+    required this.retired,
+    required this.projectId,
+    required this.floorPlanId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['org_id'] = Variable<String>(orgId);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    map['retired'] = Variable<bool>(retired);
+    map['project_id'] = Variable<String>(projectId);
+    map['floor_plan_id'] = Variable<String>(floorPlanId);
+    return map;
+  }
+
+  ProjectPlansCompanion toCompanion(bool nullToAbsent) {
+    return ProjectPlansCompanion(
+      id: Value(id),
+      orgId: Value(orgId),
+      updatedAt: Value(updatedAt),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      dirty: Value(dirty),
+      retired: Value(retired),
+      projectId: Value(projectId),
+      floorPlanId: Value(floorPlanId),
+    );
+  }
+
+  factory ProjectPlan.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProjectPlan(
+      id: serializer.fromJson<String>(json['id']),
+      orgId: serializer.fromJson<String>(json['orgId']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      retired: serializer.fromJson<bool>(json['retired']),
+      projectId: serializer.fromJson<String>(json['projectId']),
+      floorPlanId: serializer.fromJson<String>(json['floorPlanId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'orgId': serializer.toJson<String>(orgId),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'dirty': serializer.toJson<bool>(dirty),
+      'retired': serializer.toJson<bool>(retired),
+      'projectId': serializer.toJson<String>(projectId),
+      'floorPlanId': serializer.toJson<String>(floorPlanId),
+    };
+  }
+
+  ProjectPlan copyWith({
+    String? id,
+    String? orgId,
+    DateTime? updatedAt,
+    Value<String?> deviceId = const Value.absent(),
+    bool? dirty,
+    bool? retired,
+    String? projectId,
+    String? floorPlanId,
+  }) => ProjectPlan(
+    id: id ?? this.id,
+    orgId: orgId ?? this.orgId,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    dirty: dirty ?? this.dirty,
+    retired: retired ?? this.retired,
+    projectId: projectId ?? this.projectId,
+    floorPlanId: floorPlanId ?? this.floorPlanId,
+  );
+  ProjectPlan copyWithCompanion(ProjectPlansCompanion data) {
+    return ProjectPlan(
+      id: data.id.present ? data.id.value : this.id,
+      orgId: data.orgId.present ? data.orgId.value : this.orgId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      retired: data.retired.present ? data.retired.value : this.retired,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      floorPlanId: data.floorPlanId.present
+          ? data.floorPlanId.value
+          : this.floorPlanId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectPlan(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('projectId: $projectId, ')
+          ..write('floorPlanId: $floorPlanId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    projectId,
+    floorPlanId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProjectPlan &&
+          other.id == this.id &&
+          other.orgId == this.orgId &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceId == this.deviceId &&
+          other.dirty == this.dirty &&
+          other.retired == this.retired &&
+          other.projectId == this.projectId &&
+          other.floorPlanId == this.floorPlanId);
+}
+
+class ProjectPlansCompanion extends UpdateCompanion<ProjectPlan> {
+  final Value<String> id;
+  final Value<String> orgId;
+  final Value<DateTime> updatedAt;
+  final Value<String?> deviceId;
+  final Value<bool> dirty;
+  final Value<bool> retired;
+  final Value<String> projectId;
+  final Value<String> floorPlanId;
+  final Value<int> rowid;
+  const ProjectPlansCompanion({
+    this.id = const Value.absent(),
+    this.orgId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.floorPlanId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProjectPlansCompanion.insert({
+    required String id,
+    required String orgId,
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    required String projectId,
+    required String floorPlanId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       orgId = Value(orgId),
+       projectId = Value(projectId),
+       floorPlanId = Value(floorPlanId);
+  static Insertable<ProjectPlan> custom({
+    Expression<String>? id,
+    Expression<String>? orgId,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceId,
+    Expression<bool>? dirty,
+    Expression<bool>? retired,
+    Expression<String>? projectId,
+    Expression<String>? floorPlanId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (orgId != null) 'org_id': orgId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (dirty != null) 'dirty': dirty,
+      if (retired != null) 'retired': retired,
+      if (projectId != null) 'project_id': projectId,
+      if (floorPlanId != null) 'floor_plan_id': floorPlanId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProjectPlansCompanion copyWith({
+    Value<String>? id,
+    Value<String>? orgId,
+    Value<DateTime>? updatedAt,
+    Value<String?>? deviceId,
+    Value<bool>? dirty,
+    Value<bool>? retired,
+    Value<String>? projectId,
+    Value<String>? floorPlanId,
+    Value<int>? rowid,
+  }) {
+    return ProjectPlansCompanion(
+      id: id ?? this.id,
+      orgId: orgId ?? this.orgId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceId: deviceId ?? this.deviceId,
+      dirty: dirty ?? this.dirty,
+      retired: retired ?? this.retired,
+      projectId: projectId ?? this.projectId,
+      floorPlanId: floorPlanId ?? this.floorPlanId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (orgId.present) {
+      map['org_id'] = Variable<String>(orgId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (retired.present) {
+      map['retired'] = Variable<bool>(retired.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
+    }
+    if (floorPlanId.present) {
+      map['floor_plan_id'] = Variable<String>(floorPlanId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectPlansCompanion(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('projectId: $projectId, ')
+          ..write('floorPlanId: $floorPlanId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProjectMembersTable extends ProjectMembers
+    with TableInfo<$ProjectMembersTable, ProjectMember> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProjectMembersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orgIdMeta = const VerificationMeta('orgId');
+  @override
+  late final GeneratedColumn<String> orgId = GeneratedColumn<String>(
+    'org_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _retiredMeta = const VerificationMeta(
+    'retired',
+  );
+  @override
+  late final GeneratedColumn<bool> retired = GeneratedColumn<bool>(
+    'retired',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("retired" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  @override
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES survey_projects (id)',
+    ),
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _projectRoleMeta = const VerificationMeta(
+    'projectRole',
+  );
+  @override
+  late final GeneratedColumn<String> projectRole = GeneratedColumn<String>(
+    'project_role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    projectId,
+    email,
+    userId,
+    projectRole,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'project_members';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProjectMember> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('org_id')) {
+      context.handle(
+        _orgIdMeta,
+        orgId.isAcceptableOrUnknown(data['org_id']!, _orgIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orgIdMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('retired')) {
+      context.handle(
+        _retiredMeta,
+        retired.isAcceptableOrUnknown(data['retired']!, _retiredMeta),
+      );
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_projectIdMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_emailMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('project_role')) {
+      context.handle(
+        _projectRoleMeta,
+        projectRole.isAcceptableOrUnknown(
+          data['project_role']!,
+          _projectRoleMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_projectRoleMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProjectMember map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProjectMember(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      orgId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}org_id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      retired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}retired'],
+      )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      )!,
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      projectRole: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_role'],
+      )!,
+    );
+  }
+
+  @override
+  $ProjectMembersTable createAlias(String alias) {
+    return $ProjectMembersTable(attachedDatabase, alias);
+  }
+}
+
+class ProjectMember extends DataClass implements Insertable<ProjectMember> {
+  final String id;
+  final String orgId;
+  final DateTime updatedAt;
+  final String? deviceId;
+  final bool dirty;
+  final bool retired;
+  final String projectId;
+  final String email;
+  final String? userId;
+  final String projectRole;
+  const ProjectMember({
+    required this.id,
+    required this.orgId,
+    required this.updatedAt,
+    this.deviceId,
+    required this.dirty,
+    required this.retired,
+    required this.projectId,
+    required this.email,
+    this.userId,
+    required this.projectRole,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['org_id'] = Variable<String>(orgId);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    map['retired'] = Variable<bool>(retired);
+    map['project_id'] = Variable<String>(projectId);
+    map['email'] = Variable<String>(email);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['project_role'] = Variable<String>(projectRole);
+    return map;
+  }
+
+  ProjectMembersCompanion toCompanion(bool nullToAbsent) {
+    return ProjectMembersCompanion(
+      id: Value(id),
+      orgId: Value(orgId),
+      updatedAt: Value(updatedAt),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      dirty: Value(dirty),
+      retired: Value(retired),
+      projectId: Value(projectId),
+      email: Value(email),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      projectRole: Value(projectRole),
+    );
+  }
+
+  factory ProjectMember.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProjectMember(
+      id: serializer.fromJson<String>(json['id']),
+      orgId: serializer.fromJson<String>(json['orgId']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      retired: serializer.fromJson<bool>(json['retired']),
+      projectId: serializer.fromJson<String>(json['projectId']),
+      email: serializer.fromJson<String>(json['email']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      projectRole: serializer.fromJson<String>(json['projectRole']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'orgId': serializer.toJson<String>(orgId),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'dirty': serializer.toJson<bool>(dirty),
+      'retired': serializer.toJson<bool>(retired),
+      'projectId': serializer.toJson<String>(projectId),
+      'email': serializer.toJson<String>(email),
+      'userId': serializer.toJson<String?>(userId),
+      'projectRole': serializer.toJson<String>(projectRole),
+    };
+  }
+
+  ProjectMember copyWith({
+    String? id,
+    String? orgId,
+    DateTime? updatedAt,
+    Value<String?> deviceId = const Value.absent(),
+    bool? dirty,
+    bool? retired,
+    String? projectId,
+    String? email,
+    Value<String?> userId = const Value.absent(),
+    String? projectRole,
+  }) => ProjectMember(
+    id: id ?? this.id,
+    orgId: orgId ?? this.orgId,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    dirty: dirty ?? this.dirty,
+    retired: retired ?? this.retired,
+    projectId: projectId ?? this.projectId,
+    email: email ?? this.email,
+    userId: userId.present ? userId.value : this.userId,
+    projectRole: projectRole ?? this.projectRole,
+  );
+  ProjectMember copyWithCompanion(ProjectMembersCompanion data) {
+    return ProjectMember(
+      id: data.id.present ? data.id.value : this.id,
+      orgId: data.orgId.present ? data.orgId.value : this.orgId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      retired: data.retired.present ? data.retired.value : this.retired,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      email: data.email.present ? data.email.value : this.email,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      projectRole: data.projectRole.present
+          ? data.projectRole.value
+          : this.projectRole,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectMember(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('projectId: $projectId, ')
+          ..write('email: $email, ')
+          ..write('userId: $userId, ')
+          ..write('projectRole: $projectRole')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    projectId,
+    email,
+    userId,
+    projectRole,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProjectMember &&
+          other.id == this.id &&
+          other.orgId == this.orgId &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceId == this.deviceId &&
+          other.dirty == this.dirty &&
+          other.retired == this.retired &&
+          other.projectId == this.projectId &&
+          other.email == this.email &&
+          other.userId == this.userId &&
+          other.projectRole == this.projectRole);
+}
+
+class ProjectMembersCompanion extends UpdateCompanion<ProjectMember> {
+  final Value<String> id;
+  final Value<String> orgId;
+  final Value<DateTime> updatedAt;
+  final Value<String?> deviceId;
+  final Value<bool> dirty;
+  final Value<bool> retired;
+  final Value<String> projectId;
+  final Value<String> email;
+  final Value<String?> userId;
+  final Value<String> projectRole;
+  final Value<int> rowid;
+  const ProjectMembersCompanion({
+    this.id = const Value.absent(),
+    this.orgId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.email = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.projectRole = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProjectMembersCompanion.insert({
+    required String id,
+    required String orgId,
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    required String projectId,
+    required String email,
+    this.userId = const Value.absent(),
+    required String projectRole,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       orgId = Value(orgId),
+       projectId = Value(projectId),
+       email = Value(email),
+       projectRole = Value(projectRole);
+  static Insertable<ProjectMember> custom({
+    Expression<String>? id,
+    Expression<String>? orgId,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceId,
+    Expression<bool>? dirty,
+    Expression<bool>? retired,
+    Expression<String>? projectId,
+    Expression<String>? email,
+    Expression<String>? userId,
+    Expression<String>? projectRole,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (orgId != null) 'org_id': orgId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (dirty != null) 'dirty': dirty,
+      if (retired != null) 'retired': retired,
+      if (projectId != null) 'project_id': projectId,
+      if (email != null) 'email': email,
+      if (userId != null) 'user_id': userId,
+      if (projectRole != null) 'project_role': projectRole,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProjectMembersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? orgId,
+    Value<DateTime>? updatedAt,
+    Value<String?>? deviceId,
+    Value<bool>? dirty,
+    Value<bool>? retired,
+    Value<String>? projectId,
+    Value<String>? email,
+    Value<String?>? userId,
+    Value<String>? projectRole,
+    Value<int>? rowid,
+  }) {
+    return ProjectMembersCompanion(
+      id: id ?? this.id,
+      orgId: orgId ?? this.orgId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceId: deviceId ?? this.deviceId,
+      dirty: dirty ?? this.dirty,
+      retired: retired ?? this.retired,
+      projectId: projectId ?? this.projectId,
+      email: email ?? this.email,
+      userId: userId ?? this.userId,
+      projectRole: projectRole ?? this.projectRole,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (orgId.present) {
+      map['org_id'] = Variable<String>(orgId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (retired.present) {
+      map['retired'] = Variable<bool>(retired.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (projectRole.present) {
+      map['project_role'] = Variable<String>(projectRole.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectMembersCompanion(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('projectId: $projectId, ')
+          ..write('email: $email, ')
+          ..write('userId: $userId, ')
+          ..write('projectRole: $projectRole, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RolePermissionsTable extends RolePermissions
+    with TableInfo<$RolePermissionsTable, RolePermission> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RolePermissionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orgIdMeta = const VerificationMeta('orgId');
+  @override
+  late final GeneratedColumn<String> orgId = GeneratedColumn<String>(
+    'org_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _retiredMeta = const VerificationMeta(
+    'retired',
+  );
+  @override
+  late final GeneratedColumn<bool> retired = GeneratedColumn<bool>(
+    'retired',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("retired" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _permissionMeta = const VerificationMeta(
+    'permission',
+  );
+  @override
+  late final GeneratedColumn<String> permission = GeneratedColumn<String>(
+    'permission',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _grantedMeta = const VerificationMeta(
+    'granted',
+  );
+  @override
+  late final GeneratedColumn<bool> granted = GeneratedColumn<bool>(
+    'granted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("granted" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    role,
+    permission,
+    granted,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'role_permissions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RolePermission> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('org_id')) {
+      context.handle(
+        _orgIdMeta,
+        orgId.isAcceptableOrUnknown(data['org_id']!, _orgIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orgIdMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('retired')) {
+      context.handle(
+        _retiredMeta,
+        retired.isAcceptableOrUnknown(data['retired']!, _retiredMeta),
+      );
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    if (data.containsKey('permission')) {
+      context.handle(
+        _permissionMeta,
+        permission.isAcceptableOrUnknown(data['permission']!, _permissionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_permissionMeta);
+    }
+    if (data.containsKey('granted')) {
+      context.handle(
+        _grantedMeta,
+        granted.isAcceptableOrUnknown(data['granted']!, _grantedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_grantedMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RolePermission map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RolePermission(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      orgId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}org_id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      retired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}retired'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      permission: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}permission'],
+      )!,
+      granted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}granted'],
+      )!,
+    );
+  }
+
+  @override
+  $RolePermissionsTable createAlias(String alias) {
+    return $RolePermissionsTable(attachedDatabase, alias);
+  }
+}
+
+class RolePermission extends DataClass implements Insertable<RolePermission> {
+  final String id;
+  final String orgId;
+  final DateTime updatedAt;
+  final String? deviceId;
+  final bool dirty;
+  final bool retired;
+  final String role;
+  final String permission;
+  final bool granted;
+  const RolePermission({
+    required this.id,
+    required this.orgId,
+    required this.updatedAt,
+    this.deviceId,
+    required this.dirty,
+    required this.retired,
+    required this.role,
+    required this.permission,
+    required this.granted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['org_id'] = Variable<String>(orgId);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    map['retired'] = Variable<bool>(retired);
+    map['role'] = Variable<String>(role);
+    map['permission'] = Variable<String>(permission);
+    map['granted'] = Variable<bool>(granted);
+    return map;
+  }
+
+  RolePermissionsCompanion toCompanion(bool nullToAbsent) {
+    return RolePermissionsCompanion(
+      id: Value(id),
+      orgId: Value(orgId),
+      updatedAt: Value(updatedAt),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      dirty: Value(dirty),
+      retired: Value(retired),
+      role: Value(role),
+      permission: Value(permission),
+      granted: Value(granted),
+    );
+  }
+
+  factory RolePermission.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RolePermission(
+      id: serializer.fromJson<String>(json['id']),
+      orgId: serializer.fromJson<String>(json['orgId']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      retired: serializer.fromJson<bool>(json['retired']),
+      role: serializer.fromJson<String>(json['role']),
+      permission: serializer.fromJson<String>(json['permission']),
+      granted: serializer.fromJson<bool>(json['granted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'orgId': serializer.toJson<String>(orgId),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'dirty': serializer.toJson<bool>(dirty),
+      'retired': serializer.toJson<bool>(retired),
+      'role': serializer.toJson<String>(role),
+      'permission': serializer.toJson<String>(permission),
+      'granted': serializer.toJson<bool>(granted),
+    };
+  }
+
+  RolePermission copyWith({
+    String? id,
+    String? orgId,
+    DateTime? updatedAt,
+    Value<String?> deviceId = const Value.absent(),
+    bool? dirty,
+    bool? retired,
+    String? role,
+    String? permission,
+    bool? granted,
+  }) => RolePermission(
+    id: id ?? this.id,
+    orgId: orgId ?? this.orgId,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    dirty: dirty ?? this.dirty,
+    retired: retired ?? this.retired,
+    role: role ?? this.role,
+    permission: permission ?? this.permission,
+    granted: granted ?? this.granted,
+  );
+  RolePermission copyWithCompanion(RolePermissionsCompanion data) {
+    return RolePermission(
+      id: data.id.present ? data.id.value : this.id,
+      orgId: data.orgId.present ? data.orgId.value : this.orgId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      retired: data.retired.present ? data.retired.value : this.retired,
+      role: data.role.present ? data.role.value : this.role,
+      permission: data.permission.present
+          ? data.permission.value
+          : this.permission,
+      granted: data.granted.present ? data.granted.value : this.granted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RolePermission(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('role: $role, ')
+          ..write('permission: $permission, ')
+          ..write('granted: $granted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    orgId,
+    updatedAt,
+    deviceId,
+    dirty,
+    retired,
+    role,
+    permission,
+    granted,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RolePermission &&
+          other.id == this.id &&
+          other.orgId == this.orgId &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceId == this.deviceId &&
+          other.dirty == this.dirty &&
+          other.retired == this.retired &&
+          other.role == this.role &&
+          other.permission == this.permission &&
+          other.granted == this.granted);
+}
+
+class RolePermissionsCompanion extends UpdateCompanion<RolePermission> {
+  final Value<String> id;
+  final Value<String> orgId;
+  final Value<DateTime> updatedAt;
+  final Value<String?> deviceId;
+  final Value<bool> dirty;
+  final Value<bool> retired;
+  final Value<String> role;
+  final Value<String> permission;
+  final Value<bool> granted;
+  final Value<int> rowid;
+  const RolePermissionsCompanion({
+    this.id = const Value.absent(),
+    this.orgId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    this.role = const Value.absent(),
+    this.permission = const Value.absent(),
+    this.granted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RolePermissionsCompanion.insert({
+    required String id,
+    required String orgId,
+    this.updatedAt = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.retired = const Value.absent(),
+    required String role,
+    required String permission,
+    required bool granted,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       orgId = Value(orgId),
+       role = Value(role),
+       permission = Value(permission),
+       granted = Value(granted);
+  static Insertable<RolePermission> custom({
+    Expression<String>? id,
+    Expression<String>? orgId,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceId,
+    Expression<bool>? dirty,
+    Expression<bool>? retired,
+    Expression<String>? role,
+    Expression<String>? permission,
+    Expression<bool>? granted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (orgId != null) 'org_id': orgId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceId != null) 'device_id': deviceId,
+      if (dirty != null) 'dirty': dirty,
+      if (retired != null) 'retired': retired,
+      if (role != null) 'role': role,
+      if (permission != null) 'permission': permission,
+      if (granted != null) 'granted': granted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RolePermissionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? orgId,
+    Value<DateTime>? updatedAt,
+    Value<String?>? deviceId,
+    Value<bool>? dirty,
+    Value<bool>? retired,
+    Value<String>? role,
+    Value<String>? permission,
+    Value<bool>? granted,
+    Value<int>? rowid,
+  }) {
+    return RolePermissionsCompanion(
+      id: id ?? this.id,
+      orgId: orgId ?? this.orgId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceId: deviceId ?? this.deviceId,
+      dirty: dirty ?? this.dirty,
+      retired: retired ?? this.retired,
+      role: role ?? this.role,
+      permission: permission ?? this.permission,
+      granted: granted ?? this.granted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (orgId.present) {
+      map['org_id'] = Variable<String>(orgId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (retired.present) {
+      map['retired'] = Variable<bool>(retired.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (permission.present) {
+      map['permission'] = Variable<String>(permission.value);
+    }
+    if (granted.present) {
+      map['granted'] = Variable<bool>(granted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RolePermissionsCompanion(')
+          ..write('id: $id, ')
+          ..write('orgId: $orgId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('dirty: $dirty, ')
+          ..write('retired: $retired, ')
+          ..write('role: $role, ')
+          ..write('permission: $permission, ')
+          ..write('granted: $granted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AuditEventsTable extends AuditEvents
     with TableInfo<$AuditEventsTable, AuditEvent> {
   @override
@@ -12452,6 +16229,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PhotosTable photos = $PhotosTable(this);
   late final $ChangeRequestsTable changeRequests = $ChangeRequestsTable(this);
   late final $FloorPlansTable floorPlans = $FloorPlansTable(this);
+  late final $SurveyProjectsTable surveyProjects = $SurveyProjectsTable(this);
+  late final $ProjectLocationsTable projectLocations = $ProjectLocationsTable(
+    this,
+  );
+  late final $ProjectComponentsTable projectComponents =
+      $ProjectComponentsTable(this);
+  late final $ProjectPlansTable projectPlans = $ProjectPlansTable(this);
+  late final $ProjectMembersTable projectMembers = $ProjectMembersTable(this);
+  late final $RolePermissionsTable rolePermissions = $RolePermissionsTable(
+    this,
+  );
   late final $AuditEventsTable auditEvents = $AuditEventsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $KeyValuesTable keyValues = $KeyValuesTable(this);
@@ -12476,6 +16264,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     photos,
     changeRequests,
     floorPlans,
+    surveyProjects,
+    projectLocations,
+    projectComponents,
+    projectPlans,
+    projectMembers,
+    rolePermissions,
     auditEvents,
     outbox,
     keyValues,
@@ -17890,6 +21684,7 @@ typedef $$SurveysTableCreateCompanionBuilder = SurveysCompanion Function({
   Value<String?> deviceId,
   Value<bool> dirty,
   Value<bool> retired,
+  Value<String?> projectId,
   required String scopeLevel,
   required String scopeId,
   required String name,
@@ -17905,6 +21700,7 @@ typedef $$SurveysTableUpdateCompanionBuilder = SurveysCompanion Function({
   Value<String?> deviceId,
   Value<bool> dirty,
   Value<bool> retired,
+  Value<String?> projectId,
   Value<String> scopeLevel,
   Value<String> scopeId,
   Value<String> name,
@@ -17973,6 +21769,11 @@ class $$SurveysTableFilterComposer
 
   ColumnFilters<bool> get retired => $composableBuilder(
     column: $table.retired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projectId => $composableBuilder(
+    column: $table.projectId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18071,6 +21872,11 @@ class $$SurveysTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get scopeLevel => $composableBuilder(
     column: $table.scopeLevel,
     builder: (column) => ColumnOrderings(column),
@@ -18128,6 +21934,9 @@ class $$SurveysTableAnnotationComposer
 
   GeneratedColumn<bool> get retired =>
       $composableBuilder(column: $table.retired, builder: (column) => column);
+
+  GeneratedColumn<String> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
 
   GeneratedColumn<String> get scopeLevel => $composableBuilder(
     column: $table.scopeLevel,
@@ -18213,6 +22022,7 @@ class $$SurveysTableTableManager
                 Value<String?> deviceId = const Value.absent(),
                 Value<bool> dirty = const Value.absent(),
                 Value<bool> retired = const Value.absent(),
+                Value<String?> projectId = const Value.absent(),
                 Value<String> scopeLevel = const Value.absent(),
                 Value<String> scopeId = const Value.absent(),
                 Value<String> name = const Value.absent(),
@@ -18227,6 +22037,7 @@ class $$SurveysTableTableManager
                 deviceId: deviceId,
                 dirty: dirty,
                 retired: retired,
+                projectId: projectId,
                 scopeLevel: scopeLevel,
                 scopeId: scopeId,
                 name: name,
@@ -18243,6 +22054,7 @@ class $$SurveysTableTableManager
                 Value<String?> deviceId = const Value.absent(),
                 Value<bool> dirty = const Value.absent(),
                 Value<bool> retired = const Value.absent(),
+                Value<String?> projectId = const Value.absent(),
                 required String scopeLevel,
                 required String scopeId,
                 required String name,
@@ -18257,6 +22069,7 @@ class $$SurveysTableTableManager
                 deviceId: deviceId,
                 dirty: dirty,
                 retired: retired,
+                projectId: projectId,
                 scopeLevel: scopeLevel,
                 scopeId: scopeId,
                 name: name,
@@ -19984,6 +23797,29 @@ typedef $$FloorPlansTableUpdateCompanionBuilder = FloorPlansCompanion Function({
   Value<int> rowid,
 });
 
+final class $$FloorPlansTableReferences
+    extends BaseReferences<_$AppDatabase, $FloorPlansTable, FloorPlan> {
+  $$FloorPlansTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ProjectPlansTable, List<ProjectPlan>>
+  _projectPlansRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.projectPlans,
+    aliasName: 'floor_plans__id__project_plans__floor_plan_id',
+  );
+
+  $$ProjectPlansTableProcessedTableManager get projectPlansRefs {
+    final manager = $$ProjectPlansTableTableManager(
+      $_db,
+      $_db.projectPlans,
+    ).filter((f) => f.floorPlanId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_projectPlansRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
 class $$FloorPlansTableFilterComposer
     extends Composer<_$AppDatabase, $FloorPlansTable> {
   $$FloorPlansTableFilterComposer({
@@ -20047,6 +23883,31 @@ class $$FloorPlansTableFilterComposer
     column: $table.planJson,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> projectPlansRefs(
+    Expression<bool> Function($$ProjectPlansTableFilterComposer f) f,
+  ) {
+    final $$ProjectPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.projectPlans,
+      getReferencedColumn: (t) => t.floorPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProjectPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.projectPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$FloorPlansTableOrderingComposer
@@ -20157,6 +24018,31 @@ class $$FloorPlansTableAnnotationComposer
 
   GeneratedColumn<String> get planJson =>
       $composableBuilder(column: $table.planJson, builder: (column) => column);
+
+  Expression<T> projectPlansRefs<T extends Object>(
+    Expression<T> Function($$ProjectPlansTableAnnotationComposer a) f,
+  ) {
+    final $$ProjectPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.projectPlans,
+      getReferencedColumn: (t) => t.floorPlanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProjectPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.projectPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$FloorPlansTableTableManager
@@ -20170,12 +24056,9 @@ class $$FloorPlansTableTableManager
           $$FloorPlansTableAnnotationComposer,
           $$FloorPlansTableCreateCompanionBuilder,
           $$FloorPlansTableUpdateCompanionBuilder,
-          (
-            FloorPlan,
-            BaseReferences<_$AppDatabase, $FloorPlansTable, FloorPlan>,
-          ),
+          (FloorPlan, $$FloorPlansTableReferences),
           FloorPlan,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool projectPlansRefs})
         > {
   $$FloorPlansTableTableManager(_$AppDatabase db, $FloorPlansTable table)
     : super(
@@ -20248,15 +24131,41 @@ class $$FloorPlansTableTableManager
               .map(
                 (e) => (
                   e.readTable<$FloorPlansTable, FloorPlan>(table),
-                  BaseReferences<_$AppDatabase, $FloorPlansTable, FloorPlan>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  $$FloorPlansTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({projectPlansRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (projectPlansRefs) db.projectPlans],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (projectPlansRefs)
+                    await $_getPrefetchedDataByColumns<
+                      FloorPlan,
+                      $FloorPlansTable,
+                      ProjectPlan,
+                      $ProjectPlansTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$FloorPlansTableReferences
+                          ._projectPlansRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$FloorPlansTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).projectPlansRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'floor_plan_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
         ),
       );
 }
@@ -20271,8 +24180,2800 @@ typedef $$FloorPlansTableProcessedTableManager =
       $$FloorPlansTableAnnotationComposer,
       $$FloorPlansTableCreateCompanionBuilder,
       $$FloorPlansTableUpdateCompanionBuilder,
-      (FloorPlan, BaseReferences<_$AppDatabase, $FloorPlansTable, FloorPlan>),
+      (FloorPlan, $$FloorPlansTableReferences),
       FloorPlan,
+      PrefetchHooks Function({bool projectPlansRefs})
+    >;
+typedef $$SurveyProjectsTableCreateCompanionBuilder =
+    SurveyProjectsCompanion Function({
+      required String id,
+      required String orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      required String name,
+      Value<String?> description,
+      Value<String> status,
+      Value<DateTime?> startDate,
+      Value<DateTime?> dueDate,
+      required String createdBy,
+      Value<String?> copiedFrom,
+      Value<int> rowid,
+    });
+typedef $$SurveyProjectsTableUpdateCompanionBuilder =
+    SurveyProjectsCompanion Function({
+      Value<String> id,
+      Value<String> orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      Value<String> name,
+      Value<String?> description,
+      Value<String> status,
+      Value<DateTime?> startDate,
+      Value<DateTime?> dueDate,
+      Value<String> createdBy,
+      Value<String?> copiedFrom,
+      Value<int> rowid,
+    });
+
+final class $$SurveyProjectsTableReferences
+    extends BaseReferences<_$AppDatabase, $SurveyProjectsTable, SurveyProject> {
+  $$SurveyProjectsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$ProjectLocationsTable, List<ProjectLocation>>
+  _projectLocationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.projectLocations,
+    aliasName: 'survey_projects__id__project_locations__project_id',
+  );
+
+  $$ProjectLocationsTableProcessedTableManager get projectLocationsRefs {
+    final manager = $$ProjectLocationsTableTableManager(
+      $_db,
+      $_db.projectLocations,
+    ).filter((f) => f.projectId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _projectLocationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ProjectComponentsTable, List<ProjectComponent>>
+  _projectComponentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.projectComponents,
+        aliasName: 'survey_projects__id__project_components__project_id',
+      );
+
+  $$ProjectComponentsTableProcessedTableManager get projectComponentsRefs {
+    final manager = $$ProjectComponentsTableTableManager(
+      $_db,
+      $_db.projectComponents,
+    ).filter((f) => f.projectId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _projectComponentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ProjectPlansTable, List<ProjectPlan>>
+  _projectPlansRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.projectPlans,
+    aliasName: 'survey_projects__id__project_plans__project_id',
+  );
+
+  $$ProjectPlansTableProcessedTableManager get projectPlansRefs {
+    final manager = $$ProjectPlansTableTableManager(
+      $_db,
+      $_db.projectPlans,
+    ).filter((f) => f.projectId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_projectPlansRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ProjectMembersTable, List<ProjectMember>>
+  _projectMembersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.projectMembers,
+    aliasName: 'survey_projects__id__project_members__project_id',
+  );
+
+  $$ProjectMembersTableProcessedTableManager get projectMembersRefs {
+    final manager = $$ProjectMembersTableTableManager(
+      $_db,
+      $_db.projectMembers,
+    ).filter((f) => f.projectId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_projectMembersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$SurveyProjectsTableFilterComposer
+    extends Composer<_$AppDatabase, $SurveyProjectsTable> {
+  $$SurveyProjectsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get copiedFrom => $composableBuilder(
+    column: $table.copiedFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> projectLocationsRefs(
+    Expression<bool> Function($$ProjectLocationsTableFilterComposer f) f,
+  ) {
+    final $$ProjectLocationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.projectLocations,
+      getReferencedColumn: (t) => t.projectId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProjectLocationsTableFilterComposer(
+            $db: $db,
+            $table: $db.projectLocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> projectComponentsRefs(
+    Expression<bool> Function($$ProjectComponentsTableFilterComposer f) f,
+  ) {
+    final $$ProjectComponentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.projectComponents,
+      getReferencedColumn: (t) => t.projectId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProjectComponentsTableFilterComposer(
+            $db: $db,
+            $table: $db.projectComponents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> projectPlansRefs(
+    Expression<bool> Function($$ProjectPlansTableFilterComposer f) f,
+  ) {
+    final $$ProjectPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.projectPlans,
+      getReferencedColumn: (t) => t.projectId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProjectPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.projectPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> projectMembersRefs(
+    Expression<bool> Function($$ProjectMembersTableFilterComposer f) f,
+  ) {
+    final $$ProjectMembersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.projectMembers,
+      getReferencedColumn: (t) => t.projectId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProjectMembersTableFilterComposer(
+            $db: $db,
+            $table: $db.projectMembers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SurveyProjectsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SurveyProjectsTable> {
+  $$SurveyProjectsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get copiedFrom => $composableBuilder(
+    column: $table.copiedFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SurveyProjectsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SurveyProjectsTable> {
+  $$SurveyProjectsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get orgId =>
+      $composableBuilder(column: $table.orgId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<bool> get retired =>
+      $composableBuilder(column: $table.retired, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get copiedFrom => $composableBuilder(
+    column: $table.copiedFrom,
+    builder: (column) => column,
+  );
+
+  Expression<T> projectLocationsRefs<T extends Object>(
+    Expression<T> Function($$ProjectLocationsTableAnnotationComposer a) f,
+  ) {
+    final $$ProjectLocationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.projectLocations,
+      getReferencedColumn: (t) => t.projectId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProjectLocationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.projectLocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> projectComponentsRefs<T extends Object>(
+    Expression<T> Function($$ProjectComponentsTableAnnotationComposer a) f,
+  ) {
+    final $$ProjectComponentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.projectComponents,
+          getReferencedColumn: (t) => t.projectId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ProjectComponentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.projectComponents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> projectPlansRefs<T extends Object>(
+    Expression<T> Function($$ProjectPlansTableAnnotationComposer a) f,
+  ) {
+    final $$ProjectPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.projectPlans,
+      getReferencedColumn: (t) => t.projectId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProjectPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.projectPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> projectMembersRefs<T extends Object>(
+    Expression<T> Function($$ProjectMembersTableAnnotationComposer a) f,
+  ) {
+    final $$ProjectMembersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.projectMembers,
+      getReferencedColumn: (t) => t.projectId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProjectMembersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.projectMembers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SurveyProjectsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SurveyProjectsTable,
+          SurveyProject,
+          $$SurveyProjectsTableFilterComposer,
+          $$SurveyProjectsTableOrderingComposer,
+          $$SurveyProjectsTableAnnotationComposer,
+          $$SurveyProjectsTableCreateCompanionBuilder,
+          $$SurveyProjectsTableUpdateCompanionBuilder,
+          (SurveyProject, $$SurveyProjectsTableReferences),
+          SurveyProject,
+          PrefetchHooks Function({
+            bool projectLocationsRefs,
+            bool projectComponentsRefs,
+            bool projectPlansRefs,
+            bool projectMembersRefs,
+          })
+        > {
+  $$SurveyProjectsTableTableManager(
+    _$AppDatabase db,
+    $SurveyProjectsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SurveyProjectsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SurveyProjectsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SurveyProjectsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> orgId = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime?> startDate = const Value.absent(),
+                Value<DateTime?> dueDate = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<String?> copiedFrom = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SurveyProjectsCompanion(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                name: name,
+                description: description,
+                status: status,
+                startDate: startDate,
+                dueDate: dueDate,
+                createdBy: createdBy,
+                copiedFrom: copiedFrom,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String orgId,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                required String name,
+                Value<String?> description = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime?> startDate = const Value.absent(),
+                Value<DateTime?> dueDate = const Value.absent(),
+                required String createdBy,
+                Value<String?> copiedFrom = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SurveyProjectsCompanion.insert(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                name: name,
+                description: description,
+                status: status,
+                startDate: startDate,
+                dueDate: dueDate,
+                createdBy: createdBy,
+                copiedFrom: copiedFrom,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SurveyProjectsTable, SurveyProject>(table),
+                  $$SurveyProjectsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                projectLocationsRefs = false,
+                projectComponentsRefs = false,
+                projectPlansRefs = false,
+                projectMembersRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (projectLocationsRefs) db.projectLocations,
+                    if (projectComponentsRefs) db.projectComponents,
+                    if (projectPlansRefs) db.projectPlans,
+                    if (projectMembersRefs) db.projectMembers,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (projectLocationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SurveyProject,
+                          $SurveyProjectsTable,
+                          ProjectLocation,
+                          $ProjectLocationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SurveyProjectsTableReferences
+                              ._projectLocationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SurveyProjectsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).projectLocationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'project_id',
+                          typedResults: items,
+                        ),
+                      if (projectComponentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SurveyProject,
+                          $SurveyProjectsTable,
+                          ProjectComponent,
+                          $ProjectComponentsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SurveyProjectsTableReferences
+                              ._projectComponentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SurveyProjectsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).projectComponentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'project_id',
+                          typedResults: items,
+                        ),
+                      if (projectPlansRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SurveyProject,
+                          $SurveyProjectsTable,
+                          ProjectPlan,
+                          $ProjectPlansTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SurveyProjectsTableReferences
+                              ._projectPlansRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SurveyProjectsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).projectPlansRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'project_id',
+                          typedResults: items,
+                        ),
+                      if (projectMembersRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SurveyProject,
+                          $SurveyProjectsTable,
+                          ProjectMember,
+                          $ProjectMembersTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SurveyProjectsTableReferences
+                              ._projectMembersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SurveyProjectsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).projectMembersRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'project_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$SurveyProjectsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SurveyProjectsTable,
+      SurveyProject,
+      $$SurveyProjectsTableFilterComposer,
+      $$SurveyProjectsTableOrderingComposer,
+      $$SurveyProjectsTableAnnotationComposer,
+      $$SurveyProjectsTableCreateCompanionBuilder,
+      $$SurveyProjectsTableUpdateCompanionBuilder,
+      (SurveyProject, $$SurveyProjectsTableReferences),
+      SurveyProject,
+      PrefetchHooks Function({
+        bool projectLocationsRefs,
+        bool projectComponentsRefs,
+        bool projectPlansRefs,
+        bool projectMembersRefs,
+      })
+    >;
+typedef $$ProjectLocationsTableCreateCompanionBuilder =
+    ProjectLocationsCompanion Function({
+      required String id,
+      required String orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      required String projectId,
+      required String level,
+      required String targetId,
+      Value<bool> include,
+      Value<int> rowid,
+    });
+typedef $$ProjectLocationsTableUpdateCompanionBuilder =
+    ProjectLocationsCompanion Function({
+      Value<String> id,
+      Value<String> orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      Value<String> projectId,
+      Value<String> level,
+      Value<String> targetId,
+      Value<bool> include,
+      Value<int> rowid,
+    });
+
+final class $$ProjectLocationsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $ProjectLocationsTable, ProjectLocation> {
+  $$ProjectLocationsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SurveyProjectsTable _projectIdTable(_$AppDatabase db) => db
+      .surveyProjects
+      .createAlias('project_locations__project_id__survey_projects__id');
+
+  $$SurveyProjectsTableProcessedTableManager get projectId {
+    final $_column = $_itemColumn<String>('project_id')!;
+
+    final manager = $$SurveyProjectsTableTableManager(
+      $_db,
+      $_db.surveyProjects,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_projectIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProjectLocationsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProjectLocationsTable> {
+  $$ProjectLocationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get include => $composableBuilder(
+    column: $table.include,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SurveyProjectsTableFilterComposer get projectId {
+    final $$SurveyProjectsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableFilterComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectLocationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProjectLocationsTable> {
+  $$ProjectLocationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get include => $composableBuilder(
+    column: $table.include,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SurveyProjectsTableOrderingComposer get projectId {
+    final $$SurveyProjectsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableOrderingComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectLocationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProjectLocationsTable> {
+  $$ProjectLocationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get orgId =>
+      $composableBuilder(column: $table.orgId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<bool> get retired =>
+      $composableBuilder(column: $table.retired, builder: (column) => column);
+
+  GeneratedColumn<String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
+
+  GeneratedColumn<bool> get include =>
+      $composableBuilder(column: $table.include, builder: (column) => column);
+
+  $$SurveyProjectsTableAnnotationComposer get projectId {
+    final $$SurveyProjectsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectLocationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProjectLocationsTable,
+          ProjectLocation,
+          $$ProjectLocationsTableFilterComposer,
+          $$ProjectLocationsTableOrderingComposer,
+          $$ProjectLocationsTableAnnotationComposer,
+          $$ProjectLocationsTableCreateCompanionBuilder,
+          $$ProjectLocationsTableUpdateCompanionBuilder,
+          (ProjectLocation, $$ProjectLocationsTableReferences),
+          ProjectLocation,
+          PrefetchHooks Function({bool projectId})
+        > {
+  $$ProjectLocationsTableTableManager(
+    _$AppDatabase db,
+    $ProjectLocationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProjectLocationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProjectLocationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProjectLocationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> orgId = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                Value<String> projectId = const Value.absent(),
+                Value<String> level = const Value.absent(),
+                Value<String> targetId = const Value.absent(),
+                Value<bool> include = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectLocationsCompanion(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                projectId: projectId,
+                level: level,
+                targetId: targetId,
+                include: include,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String orgId,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                required String projectId,
+                required String level,
+                required String targetId,
+                Value<bool> include = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectLocationsCompanion.insert(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                projectId: projectId,
+                level: level,
+                targetId: targetId,
+                include: include,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProjectLocationsTable, ProjectLocation>(table),
+                  $$ProjectLocationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({projectId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (projectId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.projectId,
+                        referencedTable: $$ProjectLocationsTableReferences
+                            ._projectIdTable(db),
+                        referencedColumn: $$ProjectLocationsTableReferences
+                            ._projectIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProjectLocationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProjectLocationsTable,
+      ProjectLocation,
+      $$ProjectLocationsTableFilterComposer,
+      $$ProjectLocationsTableOrderingComposer,
+      $$ProjectLocationsTableAnnotationComposer,
+      $$ProjectLocationsTableCreateCompanionBuilder,
+      $$ProjectLocationsTableUpdateCompanionBuilder,
+      (ProjectLocation, $$ProjectLocationsTableReferences),
+      ProjectLocation,
+      PrefetchHooks Function({bool projectId})
+    >;
+typedef $$ProjectComponentsTableCreateCompanionBuilder =
+    ProjectComponentsCompanion Function({
+      required String id,
+      required String orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      required String projectId,
+      required String templateKey,
+      Value<String?> itemKey,
+      Value<bool> requiredFlag,
+      Value<String?> visibleRoles,
+      Value<int> rowid,
+    });
+typedef $$ProjectComponentsTableUpdateCompanionBuilder =
+    ProjectComponentsCompanion Function({
+      Value<String> id,
+      Value<String> orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      Value<String> projectId,
+      Value<String> templateKey,
+      Value<String?> itemKey,
+      Value<bool> requiredFlag,
+      Value<String?> visibleRoles,
+      Value<int> rowid,
+    });
+
+final class $$ProjectComponentsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ProjectComponentsTable,
+          ProjectComponent
+        > {
+  $$ProjectComponentsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SurveyProjectsTable _projectIdTable(_$AppDatabase db) => db
+      .surveyProjects
+      .createAlias('project_components__project_id__survey_projects__id');
+
+  $$SurveyProjectsTableProcessedTableManager get projectId {
+    final $_column = $_itemColumn<String>('project_id')!;
+
+    final manager = $$SurveyProjectsTableTableManager(
+      $_db,
+      $_db.surveyProjects,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_projectIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProjectComponentsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProjectComponentsTable> {
+  $$ProjectComponentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get templateKey => $composableBuilder(
+    column: $table.templateKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemKey => $composableBuilder(
+    column: $table.itemKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get requiredFlag => $composableBuilder(
+    column: $table.requiredFlag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get visibleRoles => $composableBuilder(
+    column: $table.visibleRoles,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SurveyProjectsTableFilterComposer get projectId {
+    final $$SurveyProjectsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableFilterComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectComponentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProjectComponentsTable> {
+  $$ProjectComponentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get templateKey => $composableBuilder(
+    column: $table.templateKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemKey => $composableBuilder(
+    column: $table.itemKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get requiredFlag => $composableBuilder(
+    column: $table.requiredFlag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get visibleRoles => $composableBuilder(
+    column: $table.visibleRoles,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SurveyProjectsTableOrderingComposer get projectId {
+    final $$SurveyProjectsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableOrderingComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectComponentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProjectComponentsTable> {
+  $$ProjectComponentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get orgId =>
+      $composableBuilder(column: $table.orgId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<bool> get retired =>
+      $composableBuilder(column: $table.retired, builder: (column) => column);
+
+  GeneratedColumn<String> get templateKey => $composableBuilder(
+    column: $table.templateKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get itemKey =>
+      $composableBuilder(column: $table.itemKey, builder: (column) => column);
+
+  GeneratedColumn<bool> get requiredFlag => $composableBuilder(
+    column: $table.requiredFlag,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get visibleRoles => $composableBuilder(
+    column: $table.visibleRoles,
+    builder: (column) => column,
+  );
+
+  $$SurveyProjectsTableAnnotationComposer get projectId {
+    final $$SurveyProjectsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectComponentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProjectComponentsTable,
+          ProjectComponent,
+          $$ProjectComponentsTableFilterComposer,
+          $$ProjectComponentsTableOrderingComposer,
+          $$ProjectComponentsTableAnnotationComposer,
+          $$ProjectComponentsTableCreateCompanionBuilder,
+          $$ProjectComponentsTableUpdateCompanionBuilder,
+          (ProjectComponent, $$ProjectComponentsTableReferences),
+          ProjectComponent,
+          PrefetchHooks Function({bool projectId})
+        > {
+  $$ProjectComponentsTableTableManager(
+    _$AppDatabase db,
+    $ProjectComponentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProjectComponentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProjectComponentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProjectComponentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> orgId = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                Value<String> projectId = const Value.absent(),
+                Value<String> templateKey = const Value.absent(),
+                Value<String?> itemKey = const Value.absent(),
+                Value<bool> requiredFlag = const Value.absent(),
+                Value<String?> visibleRoles = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectComponentsCompanion(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                projectId: projectId,
+                templateKey: templateKey,
+                itemKey: itemKey,
+                requiredFlag: requiredFlag,
+                visibleRoles: visibleRoles,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String orgId,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                required String projectId,
+                required String templateKey,
+                Value<String?> itemKey = const Value.absent(),
+                Value<bool> requiredFlag = const Value.absent(),
+                Value<String?> visibleRoles = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectComponentsCompanion.insert(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                projectId: projectId,
+                templateKey: templateKey,
+                itemKey: itemKey,
+                requiredFlag: requiredFlag,
+                visibleRoles: visibleRoles,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProjectComponentsTable, ProjectComponent>(table),
+                  $$ProjectComponentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({projectId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (projectId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.projectId,
+                        referencedTable: $$ProjectComponentsTableReferences
+                            ._projectIdTable(db),
+                        referencedColumn: $$ProjectComponentsTableReferences
+                            ._projectIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProjectComponentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProjectComponentsTable,
+      ProjectComponent,
+      $$ProjectComponentsTableFilterComposer,
+      $$ProjectComponentsTableOrderingComposer,
+      $$ProjectComponentsTableAnnotationComposer,
+      $$ProjectComponentsTableCreateCompanionBuilder,
+      $$ProjectComponentsTableUpdateCompanionBuilder,
+      (ProjectComponent, $$ProjectComponentsTableReferences),
+      ProjectComponent,
+      PrefetchHooks Function({bool projectId})
+    >;
+typedef $$ProjectPlansTableCreateCompanionBuilder =
+    ProjectPlansCompanion Function({
+      required String id,
+      required String orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      required String projectId,
+      required String floorPlanId,
+      Value<int> rowid,
+    });
+typedef $$ProjectPlansTableUpdateCompanionBuilder =
+    ProjectPlansCompanion Function({
+      Value<String> id,
+      Value<String> orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      Value<String> projectId,
+      Value<String> floorPlanId,
+      Value<int> rowid,
+    });
+
+final class $$ProjectPlansTableReferences
+    extends BaseReferences<_$AppDatabase, $ProjectPlansTable, ProjectPlan> {
+  $$ProjectPlansTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $SurveyProjectsTable _projectIdTable(_$AppDatabase db) => db
+      .surveyProjects
+      .createAlias('project_plans__project_id__survey_projects__id');
+
+  $$SurveyProjectsTableProcessedTableManager get projectId {
+    final $_column = $_itemColumn<String>('project_id')!;
+
+    final manager = $$SurveyProjectsTableTableManager(
+      $_db,
+      $_db.surveyProjects,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_projectIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $FloorPlansTable _floorPlanIdTable(_$AppDatabase db) => db.floorPlans
+      .createAlias('project_plans__floor_plan_id__floor_plans__id');
+
+  $$FloorPlansTableProcessedTableManager get floorPlanId {
+    final $_column = $_itemColumn<String>('floor_plan_id')!;
+
+    final manager = $$FloorPlansTableTableManager(
+      $_db,
+      $_db.floorPlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_floorPlanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProjectPlansTableFilterComposer
+    extends Composer<_$AppDatabase, $ProjectPlansTable> {
+  $$ProjectPlansTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SurveyProjectsTableFilterComposer get projectId {
+    final $$SurveyProjectsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableFilterComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FloorPlansTableFilterComposer get floorPlanId {
+    final $$FloorPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.floorPlanId,
+      referencedTable: $db.floorPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FloorPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.floorPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectPlansTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProjectPlansTable> {
+  $$ProjectPlansTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SurveyProjectsTableOrderingComposer get projectId {
+    final $$SurveyProjectsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableOrderingComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FloorPlansTableOrderingComposer get floorPlanId {
+    final $$FloorPlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.floorPlanId,
+      referencedTable: $db.floorPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FloorPlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.floorPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectPlansTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProjectPlansTable> {
+  $$ProjectPlansTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get orgId =>
+      $composableBuilder(column: $table.orgId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<bool> get retired =>
+      $composableBuilder(column: $table.retired, builder: (column) => column);
+
+  $$SurveyProjectsTableAnnotationComposer get projectId {
+    final $$SurveyProjectsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FloorPlansTableAnnotationComposer get floorPlanId {
+    final $$FloorPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.floorPlanId,
+      referencedTable: $db.floorPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FloorPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.floorPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectPlansTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProjectPlansTable,
+          ProjectPlan,
+          $$ProjectPlansTableFilterComposer,
+          $$ProjectPlansTableOrderingComposer,
+          $$ProjectPlansTableAnnotationComposer,
+          $$ProjectPlansTableCreateCompanionBuilder,
+          $$ProjectPlansTableUpdateCompanionBuilder,
+          (ProjectPlan, $$ProjectPlansTableReferences),
+          ProjectPlan,
+          PrefetchHooks Function({bool projectId, bool floorPlanId})
+        > {
+  $$ProjectPlansTableTableManager(_$AppDatabase db, $ProjectPlansTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProjectPlansTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProjectPlansTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProjectPlansTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> orgId = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                Value<String> projectId = const Value.absent(),
+                Value<String> floorPlanId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectPlansCompanion(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                projectId: projectId,
+                floorPlanId: floorPlanId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String orgId,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                required String projectId,
+                required String floorPlanId,
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectPlansCompanion.insert(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                projectId: projectId,
+                floorPlanId: floorPlanId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProjectPlansTable, ProjectPlan>(table),
+                  $$ProjectPlansTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({projectId = false, floorPlanId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (projectId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.projectId,
+                        referencedTable: $$ProjectPlansTableReferences
+                            ._projectIdTable(db),
+                        referencedColumn: $$ProjectPlansTableReferences
+                            ._projectIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (floorPlanId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.floorPlanId,
+                        referencedTable: $$ProjectPlansTableReferences
+                            ._floorPlanIdTable(db),
+                        referencedColumn: $$ProjectPlansTableReferences
+                            ._floorPlanIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProjectPlansTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProjectPlansTable,
+      ProjectPlan,
+      $$ProjectPlansTableFilterComposer,
+      $$ProjectPlansTableOrderingComposer,
+      $$ProjectPlansTableAnnotationComposer,
+      $$ProjectPlansTableCreateCompanionBuilder,
+      $$ProjectPlansTableUpdateCompanionBuilder,
+      (ProjectPlan, $$ProjectPlansTableReferences),
+      ProjectPlan,
+      PrefetchHooks Function({bool projectId, bool floorPlanId})
+    >;
+typedef $$ProjectMembersTableCreateCompanionBuilder =
+    ProjectMembersCompanion Function({
+      required String id,
+      required String orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      required String projectId,
+      required String email,
+      Value<String?> userId,
+      required String projectRole,
+      Value<int> rowid,
+    });
+typedef $$ProjectMembersTableUpdateCompanionBuilder =
+    ProjectMembersCompanion Function({
+      Value<String> id,
+      Value<String> orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      Value<String> projectId,
+      Value<String> email,
+      Value<String?> userId,
+      Value<String> projectRole,
+      Value<int> rowid,
+    });
+
+final class $$ProjectMembersTableReferences
+    extends BaseReferences<_$AppDatabase, $ProjectMembersTable, ProjectMember> {
+  $$ProjectMembersTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SurveyProjectsTable _projectIdTable(_$AppDatabase db) => db
+      .surveyProjects
+      .createAlias('project_members__project_id__survey_projects__id');
+
+  $$SurveyProjectsTableProcessedTableManager get projectId {
+    final $_column = $_itemColumn<String>('project_id')!;
+
+    final manager = $$SurveyProjectsTableTableManager(
+      $_db,
+      $_db.surveyProjects,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_projectIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProjectMembersTableFilterComposer
+    extends Composer<_$AppDatabase, $ProjectMembersTable> {
+  $$ProjectMembersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projectRole => $composableBuilder(
+    column: $table.projectRole,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SurveyProjectsTableFilterComposer get projectId {
+    final $$SurveyProjectsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableFilterComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectMembersTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProjectMembersTable> {
+  $$ProjectMembersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projectRole => $composableBuilder(
+    column: $table.projectRole,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SurveyProjectsTableOrderingComposer get projectId {
+    final $$SurveyProjectsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableOrderingComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectMembersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProjectMembersTable> {
+  $$ProjectMembersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get orgId =>
+      $composableBuilder(column: $table.orgId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<bool> get retired =>
+      $composableBuilder(column: $table.retired, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get projectRole => $composableBuilder(
+    column: $table.projectRole,
+    builder: (column) => column,
+  );
+
+  $$SurveyProjectsTableAnnotationComposer get projectId {
+    final $$SurveyProjectsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.projectId,
+      referencedTable: $db.surveyProjects,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurveyProjectsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.surveyProjects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProjectMembersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProjectMembersTable,
+          ProjectMember,
+          $$ProjectMembersTableFilterComposer,
+          $$ProjectMembersTableOrderingComposer,
+          $$ProjectMembersTableAnnotationComposer,
+          $$ProjectMembersTableCreateCompanionBuilder,
+          $$ProjectMembersTableUpdateCompanionBuilder,
+          (ProjectMember, $$ProjectMembersTableReferences),
+          ProjectMember,
+          PrefetchHooks Function({bool projectId})
+        > {
+  $$ProjectMembersTableTableManager(
+    _$AppDatabase db,
+    $ProjectMembersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProjectMembersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProjectMembersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProjectMembersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> orgId = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                Value<String> projectId = const Value.absent(),
+                Value<String> email = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String> projectRole = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectMembersCompanion(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                projectId: projectId,
+                email: email,
+                userId: userId,
+                projectRole: projectRole,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String orgId,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                required String projectId,
+                required String email,
+                Value<String?> userId = const Value.absent(),
+                required String projectRole,
+                Value<int> rowid = const Value.absent(),
+              }) => ProjectMembersCompanion.insert(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                projectId: projectId,
+                email: email,
+                userId: userId,
+                projectRole: projectRole,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProjectMembersTable, ProjectMember>(table),
+                  $$ProjectMembersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({projectId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (projectId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.projectId,
+                        referencedTable: $$ProjectMembersTableReferences
+                            ._projectIdTable(db),
+                        referencedColumn: $$ProjectMembersTableReferences
+                            ._projectIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProjectMembersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProjectMembersTable,
+      ProjectMember,
+      $$ProjectMembersTableFilterComposer,
+      $$ProjectMembersTableOrderingComposer,
+      $$ProjectMembersTableAnnotationComposer,
+      $$ProjectMembersTableCreateCompanionBuilder,
+      $$ProjectMembersTableUpdateCompanionBuilder,
+      (ProjectMember, $$ProjectMembersTableReferences),
+      ProjectMember,
+      PrefetchHooks Function({bool projectId})
+    >;
+typedef $$RolePermissionsTableCreateCompanionBuilder =
+    RolePermissionsCompanion Function({
+      required String id,
+      required String orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      required String role,
+      required String permission,
+      required bool granted,
+      Value<int> rowid,
+    });
+typedef $$RolePermissionsTableUpdateCompanionBuilder =
+    RolePermissionsCompanion Function({
+      Value<String> id,
+      Value<String> orgId,
+      Value<DateTime> updatedAt,
+      Value<String?> deviceId,
+      Value<bool> dirty,
+      Value<bool> retired,
+      Value<String> role,
+      Value<String> permission,
+      Value<bool> granted,
+      Value<int> rowid,
+    });
+
+class $$RolePermissionsTableFilterComposer
+    extends Composer<_$AppDatabase, $RolePermissionsTable> {
+  $$RolePermissionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get permission => $composableBuilder(
+    column: $table.permission,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get granted => $composableBuilder(
+    column: $table.granted,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RolePermissionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RolePermissionsTable> {
+  $$RolePermissionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orgId => $composableBuilder(
+    column: $table.orgId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get retired => $composableBuilder(
+    column: $table.retired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get permission => $composableBuilder(
+    column: $table.permission,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get granted => $composableBuilder(
+    column: $table.granted,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RolePermissionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RolePermissionsTable> {
+  $$RolePermissionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get orgId =>
+      $composableBuilder(column: $table.orgId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<bool> get retired =>
+      $composableBuilder(column: $table.retired, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get permission => $composableBuilder(
+    column: $table.permission,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get granted =>
+      $composableBuilder(column: $table.granted, builder: (column) => column);
+}
+
+class $$RolePermissionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RolePermissionsTable,
+          RolePermission,
+          $$RolePermissionsTableFilterComposer,
+          $$RolePermissionsTableOrderingComposer,
+          $$RolePermissionsTableAnnotationComposer,
+          $$RolePermissionsTableCreateCompanionBuilder,
+          $$RolePermissionsTableUpdateCompanionBuilder,
+          (
+            RolePermission,
+            BaseReferences<
+              _$AppDatabase,
+              $RolePermissionsTable,
+              RolePermission
+            >,
+          ),
+          RolePermission,
+          PrefetchHooks Function()
+        > {
+  $$RolePermissionsTableTableManager(
+    _$AppDatabase db,
+    $RolePermissionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RolePermissionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RolePermissionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RolePermissionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> orgId = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> permission = const Value.absent(),
+                Value<bool> granted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RolePermissionsCompanion(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                role: role,
+                permission: permission,
+                granted: granted,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String orgId,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<bool> retired = const Value.absent(),
+                required String role,
+                required String permission,
+                required bool granted,
+                Value<int> rowid = const Value.absent(),
+              }) => RolePermissionsCompanion.insert(
+                id: id,
+                orgId: orgId,
+                updatedAt: updatedAt,
+                deviceId: deviceId,
+                dirty: dirty,
+                retired: retired,
+                role: role,
+                permission: permission,
+                granted: granted,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RolePermissionsTable, RolePermission>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RolePermissionsTable,
+                    RolePermission
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RolePermissionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RolePermissionsTable,
+      RolePermission,
+      $$RolePermissionsTableFilterComposer,
+      $$RolePermissionsTableOrderingComposer,
+      $$RolePermissionsTableAnnotationComposer,
+      $$RolePermissionsTableCreateCompanionBuilder,
+      $$RolePermissionsTableUpdateCompanionBuilder,
+      (
+        RolePermission,
+        BaseReferences<_$AppDatabase, $RolePermissionsTable, RolePermission>,
+      ),
+      RolePermission,
       PrefetchHooks Function()
     >;
 typedef $$AuditEventsTableCreateCompanionBuilder =
@@ -21027,6 +27728,18 @@ class $AppDatabaseManager {
       $$ChangeRequestsTableTableManager(_db, _db.changeRequests);
   $$FloorPlansTableTableManager get floorPlans =>
       $$FloorPlansTableTableManager(_db, _db.floorPlans);
+  $$SurveyProjectsTableTableManager get surveyProjects =>
+      $$SurveyProjectsTableTableManager(_db, _db.surveyProjects);
+  $$ProjectLocationsTableTableManager get projectLocations =>
+      $$ProjectLocationsTableTableManager(_db, _db.projectLocations);
+  $$ProjectComponentsTableTableManager get projectComponents =>
+      $$ProjectComponentsTableTableManager(_db, _db.projectComponents);
+  $$ProjectPlansTableTableManager get projectPlans =>
+      $$ProjectPlansTableTableManager(_db, _db.projectPlans);
+  $$ProjectMembersTableTableManager get projectMembers =>
+      $$ProjectMembersTableTableManager(_db, _db.projectMembers);
+  $$RolePermissionsTableTableManager get rolePermissions =>
+      $$RolePermissionsTableTableManager(_db, _db.rolePermissions);
   $$AuditEventsTableTableManager get auditEvents =>
       $$AuditEventsTableTableManager(_db, _db.auditEvents);
   $$OutboxTableTableManager get outbox =>

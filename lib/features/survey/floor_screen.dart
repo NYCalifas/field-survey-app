@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db.dart';
+import '../../data/projects.dart';
 import '../../data/repository.dart';
 import '../../providers.dart';
 import '../../ui/colors.dart';
@@ -16,14 +17,17 @@ import 'room_screen.dart';
 
 /// The floor screen: plan or list, multi-select, bulk update, undo.
 class FloorScreen extends ConsumerStatefulWidget {
-  const FloorScreen({super.key, required this.floorId});
+  const FloorScreen({super.key, required this.floorId, this.projectId});
   final String floorId;
+  final String? projectId; // when set, rooms and components follow the project's scope
   @override
   ConsumerState<FloorScreen> createState() => _FloorScreenState();
 }
 
 class _FloorScreenState extends ConsumerState<FloorScreen> {
   FloorData? _data;
+  ProjectScope? _scope;
+  Map<String, String> _versionIds = const {}; // template id -> template key
   Survey? _survey;
   List<Template> _templates = const [];
   Template? _template;
@@ -57,13 +61,21 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
   Future<void> _load() async {
     final db = ref.read(dbProvider), repo = ref.read(repoProvider);
     await repo.seedStarterTemplatesIfEmpty();
-    final data = await FloorData.load(db, widget.floorId);
-    final survey = await repo.openOrCreateSurvey(scopeLevel: 'floor', scopeId: widget.floorId, name: '${data.building.name} · ${data.floor.name}');
-    final templates = await repo.publishedTemplates();
+    final scope = widget.projectId == null ? null : await ref.read(projectServiceProvider).resolve(widget.projectId!);
+    var data = await FloorData.load(db, widget.floorId, onlyRooms: scope?.roomIds);
+    final survey = await repo.openOrCreateSurvey(
+        scopeLevel: 'floor', scopeId: widget.floorId, projectId: widget.projectId,
+        name: '${scope == null ? '' : '${scope.project.name} · '}${data.building.name} · ${data.floor.name}');
+    final role = ref.read(sessionProvider).role;
+    var templates = await repo.publishedTemplates(includeOptional: scope != null);
+    if (scope != null) templates = templates.where((t) => scope.visibleTo(t.templateKey, role)).toList();
+    final allTemplates = await db.select(db.templates).get();
     await _obsSub?.cancel();
     _obsSub = repo.watchObservations(survey.id).listen((o) => setState(() => _obs = o));
     _sel.clear();
     setState(() {
+      _scope = scope;
+      _versionIds = {for (final t in allTemplates) t.id: t.templateKey};
       _data = data;
       _survey = survey;
       _templates = templates;
@@ -73,7 +85,14 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
   }
 
   Future<void> _pickTemplate(Template t) async {
-    final items = await ref.read(repoProvider).templateItems(t.id);
+    var items = await ref.read(repoProvider).templateItems(t.id);
+    final scope = _scope;
+    if (scope != null) {
+      items = [
+        for (final (c, its) in items)
+          if (its.any((i) => scope.includesItem(t.templateKey, i.itemKey))) (c, its.where((i) => scope.includesItem(t.templateKey, i.itemKey)).toList()),
+      ];
+    }
     setState(() {
       _template = t;
       _items = items;
@@ -89,7 +108,8 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
   }
 
   List<String> get _itemKeys => [for (final (_, items) in _items) for (final i in items) i.itemKey];
-  ObservationIndex get _index => ObservationIndex(_obs, _template?.id ?? '');
+  ObservationIndex get _index => ObservationIndex(
+      _obs, _template?.id ?? '', {for (final e in _versionIds.entries) if (e.value == _template?.templateKey) e.key});
   List<Room> get _selectedRooms => [for (final id in _sel.ids) if (_data!.bySource[id] != null) _data!.bySource[id]!];
   bool get _locked => _survey?.status == 'approved' || _survey?.status == 'locked';
 
@@ -241,7 +261,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
   }
 
   void _openRoom(Room r) {
-    Navigator.of(context).push(CupertinoPageRoute(builder: (_) => RoomScreen(roomId: r.id, surveyId: _survey!.id)));
+    Navigator.of(context).push(CupertinoPageRoute(builder: (_) => RoomScreen(roomId: r.id, surveyId: _survey!.id, projectId: widget.projectId)));
   }
 
   static List<(String, int)> _counts(Iterable<String> xs) {
@@ -287,7 +307,7 @@ class _Toolbar extends StatelessWidget {
           ),
         _MenuButton(label: 'Select type', icon: CupertinoIcons.square_grid_2x2, options: roomTypes, onPick: onType),
         _MenuButton(label: 'Select unit', icon: CupertinoIcons.rectangle_3_offgrid, options: units, onPick: onUnit),
-        CupertinoButton(padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: const Size(44, 36), onPressed: onClear, child: const Text('Clear')),
+        CupertinoButton(padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: const Size(44, 36), onPressed: onClear, child: const Text('Clear Selection')),
         if (templates.isNotEmpty)
           CupertinoSlidingSegmentedControl<String>(
             groupValue: template?.id,

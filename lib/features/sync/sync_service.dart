@@ -39,7 +39,8 @@ class SyncService {
   int _backoffSeconds = 5;
 
   static const pullTables = ['sites', 'buildings', 'floors', 'units', 'rooms', 'rating_scales', 'templates',
-      'template_categories', 'template_items', 'parameter_assignments', 'surveys', 'observations', 'floor_plans'];
+      'template_categories', 'template_items', 'parameter_assignments', 'surveys', 'observations', 'floor_plans',
+      'survey_projects', 'project_locations', 'project_components', 'project_plans', 'project_members', 'role_permissions'];
 
   Future<void> start() async {
     final last = await db.getValue('lastSynced');

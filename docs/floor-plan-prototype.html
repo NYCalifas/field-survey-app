@@ -56,6 +56,7 @@ select.sel{border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);bord
 #plan.lasso{cursor:crosshair}
 .ln-wall{stroke:var(--wall);fill:none}.ln-thin{stroke:var(--thin);fill:none}.ln-glaz{stroke:var(--glaz);fill:none}
 .mk{cursor:pointer}
+.lasso-path{fill:color-mix(in srgb,var(--blue) 12%,transparent);stroke:var(--blue);stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
 .mk text{font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .lbl{fill:var(--ink);font-weight:600;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--plan);stroke-linejoin:round}
 .legend{position:absolute;left:12px;bottom:12px;background:var(--panel);border-radius:12px;padding:8px 12px;box-shadow:0 2px 12px #0002;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;max-width:calc(100% - 24px);margin-bottom:env(safe-area-inset-bottom,0px)}
@@ -151,7 +152,7 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
     <div class="nav" style="padding-top:8px;padding-bottom:8px">
       <div class="seg" id="modes"><button class="on" data-mode="tap">Tap</button><button data-mode="lasso">Lasso</button></div>
       <select class="sel" id="typeSel" aria-label="Select all rooms of a type"><option value="">Select all of type…</option></select>
-      <button class="btn" id="clearBtn">Clear</button>
+      <button class="btn" id="clearBtn">Clear Selection</button>
       <button class="btn" id="colorsBtn" title="Admin: rating colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/></svg>Rating colours</button>
       <span class="sp"></span>
       <span class="sub tlabel">Template</span>
@@ -216,7 +217,7 @@ const visible=r=>!bld||r.bldg===bld;
 const svg=$('plan');let gRooms,gLbl,lassoEl;
 function buildPlan(){
   const p=D.paths;
-  svg.innerHTML=`<g id="bg"><path class="ln-thin" d="${p.detl||''}"/><path class="ln-thin" d="${p.fixt||''}"/><path class="ln-thin" d="${p.stair||''}"/><path class="ln-glaz" d="${p.glaz||''}"/><path class="ln-thin" d="${p.door||''}"/><path class="ln-wall" d="${p.wall||''}"/></g><g id="rooms"></g><g id="lbls"></g><path id="lasso" fill="color-mix(in srgb,var(--blue) 14%,transparent)" stroke="var(--blue)" stroke-dasharray="6 4" hidden/>`;
+  svg.innerHTML=`<g id="bg"><path class="ln-thin" d="${p.detl||''}"/><path class="ln-thin" d="${p.fixt||''}"/><path class="ln-thin" d="${p.stair||''}"/><path class="ln-glaz" d="${p.glaz||''}"/><path class="ln-thin" d="${p.door||''}"/><path class="ln-wall" d="${p.wall||''}"/></g><g id="rooms"></g><g id="lbls"></g><path id="lasso" class="lasso-path" hidden/>`;
   gRooms=svg.querySelector('#rooms');gLbl=svg.querySelector('#lbls');lassoEl=svg.querySelector('#lasso');
   fit();
 }
@@ -254,14 +255,14 @@ function zoomAt(f,cx,cy){
 const ptrs=new Map();let drag=null,pinch=null,lassoPts=null,moved=false;
 svg.addEventListener('pointerdown',e=>{
   svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
-  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};drag=null;lassoPts=null;lassoEl.hidden=true;return}
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};drag=null;lassoPts=null;lassoEl.setAttribute('hidden','');return}
   if(mode==='lasso'&&!e.target.closest('.mk')){lassoPts=[toPlan(e.clientX,e.clientY)];return}
   drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,t:e.target};
 });
 svg.addEventListener('pointermove',e=>{
   if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);pinch.d=d;moved=true;return}
-  if(lassoPts){lassoPts.push(toPlan(e.clientX,e.clientY));lassoEl.hidden=false;lassoEl.setAttribute('d','M'+lassoPts.map(p=>p.x+' '+p.y).join('L')+'Z');lassoEl.style.strokeWidth=1.5/scale;return}
+  if(lassoPts){lassoPts.push(toPlan(e.clientX,e.clientY));lassoEl.removeAttribute('hidden');lassoEl.setAttribute('d','M'+lassoPts.map(p=>p.x+' '+p.y).join('L')+'Z');lassoEl.style.strokeWidth=2/scale;lassoEl.style.strokeDasharray=`${7/scale} ${5/scale}`;return}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.style.cursor='grabbing'}if(moved){vb.x=drag.vx-dx/scale;vb.y=drag.vy-dy/scale;svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}}
 });
 const end=e=>{
@@ -269,7 +270,7 @@ const end=e=>{
   if(pinch){if(ptrs.size<2)pinch=null;drawRooms();return}
   if(lassoPts){
     if(lassoPts.length>3){let n=0;for(const r of rooms){if(r.x!=null&&visible(r)&&inPoly(r,lassoPts)&&!sel.has(r.id)){sel.add(r.id);n++}}flash(n?`Added ${n} room${n>1?'s':''} to selection`:'No rooms inside lasso')}
-    lassoPts=null;lassoEl.hidden=true;refresh();return}
+    lassoPts=null;lassoEl.setAttribute('hidden','');refresh();return}
   if(drag&&!moved){const mk=drag.t.closest&&drag.t.closest('.mk');if(mk){toggle(+mk.dataset.id,e)}}
   drag=null;
 };

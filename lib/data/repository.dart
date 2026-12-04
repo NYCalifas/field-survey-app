@@ -138,15 +138,19 @@ class Repository {
 
   // ---------- surveys ----------
 
-  Future<Survey> openOrCreateSurvey({required String scopeLevel, required String scopeId, required String name}) async {
+  Future<Survey> openOrCreateSurvey({required String scopeLevel, required String scopeId, required String name, String? projectId}) async {
     final existing = await (db.select(db.surveys)
-          ..where((s) => s.scopeLevel.equals(scopeLevel) & s.scopeId.equals(scopeId) & s.status.isIn(['draft']))
+          ..where((s) =>
+              s.scopeLevel.equals(scopeLevel) &
+              s.scopeId.equals(scopeId) &
+              s.status.isIn(['draft']) &
+              (projectId == null ? s.projectId.isNull() : s.projectId.equals(projectId)))
           ..limit(1))
         .getSingleOrNull();
     if (existing != null) return existing;
     final id = _uuid.v4();
     final row = SurveysCompanion.insert(
-        id: id, orgId: session.orgId, scopeLevel: scopeLevel, scopeId: scopeId, name: name,
+        id: id, orgId: session.orgId, scopeLevel: scopeLevel, scopeId: scopeId, name: name, projectId: Value(projectId),
         surveyorId: session.userId, surveyDate: DateTime.now(), dirty: const Value(true), deviceId: Value(session.deviceId));
     await db.transaction(() async {
       await db.into(db.surveys).insert(row);

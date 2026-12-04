@@ -16,6 +16,8 @@ import '../../domain/session.dart';
 import '../../providers.dart';
 import '../floor_plan/plan_model.dart';
 import 'rating_colors_screen.dart';
+import 'roles_screen.dart';
+import 'templates_screen.dart';
 
 class AdminScreen extends ConsumerWidget {
   const AdminScreen({super.key});
@@ -49,6 +51,20 @@ class AdminScreen extends ConsumerWidget {
           CupertinoListSection.insetGrouped(
             header: const Text('Settings'),
             children: [
+              CupertinoListTile(
+                leading: const Icon(CupertinoIcons.list_bullet),
+                title: const Text('Templates'),
+                subtitle: const Text('Any assessment type: categories, items, versions'),
+                trailing: const CupertinoListTileChevron(),
+                onTap: () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const TemplatesScreen())),
+              ),
+              CupertinoListTile(
+                leading: const Icon(CupertinoIcons.person_2),
+                title: const Text('Roles and permissions'),
+                subtitle: const Text('Who can set up projects, choose component visibility and more'),
+                trailing: const CupertinoListTileChevron(),
+                onTap: can('roles.manage') ? () => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const RolesScreen())) : null,
+              ),
               CupertinoListTile(
                 leading: const Icon(CupertinoIcons.paintbrush),
                 title: const Text('Rating colours'),

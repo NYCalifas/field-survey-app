@@ -5,26 +5,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/db.dart';
 import '../../providers.dart';
 import '../../ui/sync_badge.dart';
+import '../projects/projects_list.dart';
 
 /// Site > Building > Floor tree. Imported data, read-only.
 class LocationSidebar extends ConsumerStatefulWidget {
-  const LocationSidebar({super.key, required this.selectedFloorId, required this.onFloor, required this.onAdmin});
+  const LocationSidebar({super.key, required this.selectedFloorId, required this.onFloor, required this.onAdmin, this.selectedProjectId, this.onProject});
   final String? selectedFloorId;
   final ValueChanged<Floor> onFloor;
   final VoidCallback onAdmin;
+  final String? selectedProjectId;
+  final ValueChanged<SurveyProject>? onProject;
   @override
   ConsumerState<LocationSidebar> createState() => _LocationSidebarState();
 }
 
 class _LocationSidebarState extends ConsumerState<LocationSidebar> {
   final _expanded = <String>{};
+  bool _projects = true;
 
   @override
   Widget build(BuildContext context) {
     final db = ref.watch(dbProvider);
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Locations'),
+        middle: const Text('Field Survey'),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: widget.onAdmin,
@@ -33,6 +37,21 @@ class _LocationSidebarState extends ConsumerState<LocationSidebar> {
       ),
       child: SafeArea(
         child: Column(children: [
+          if (widget.onProject != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: SizedBox(
+                width: double.infinity,
+                child: CupertinoSlidingSegmentedControl<bool>(
+                  groupValue: _projects,
+                  children: const {true: Text('Projects'), false: Text('Locations')},
+                  onValueChanged: (v) => setState(() => _projects = v ?? true),
+                ),
+              ),
+            ),
+          if (_projects && widget.onProject != null)
+            Expanded(child: ProjectsList(selectedId: widget.selectedProjectId, onProject: widget.onProject!))
+          else
           Expanded(
             child: StreamBuilder<List<(Site, List<Building>)>>(
               stream: _tree(db),

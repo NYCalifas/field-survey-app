@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'features/admin/admin_screen.dart';
 import 'features/browse/sidebar.dart';
+import 'features/projects/projects_list.dart';
 import 'features/survey/floor_screen.dart';
 import 'domain/rating_scale.dart';
 import 'providers.dart';
@@ -31,8 +32,10 @@ class HomeShell extends ConsumerStatefulWidget {
 
 class _HomeShellState extends ConsumerState<HomeShell> {
   String? _floorId;
-  final _detailNav = GlobalKey<NavigatorState>();
+  String? _projectId;
+  var _detailNav = GlobalKey<NavigatorState>(); // replaced on each selection to reset the detail stack
   StreamSubscription<ConditionScale>? _scaleSub;
+  StreamSubscription? _permSub;
 
   @override
   void initState() {
@@ -42,11 +45,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       if (!mounted) return;
       _scaleSub = repo.watchScale().listen((s) => activeScale.value = s);
     });
+    _permSub = ref.read(permissionsRepoProvider).watch().listen((_) => mounted ? setState(() {}) : null);
   }
 
   @override
   void dispose() {
     _scaleSub?.cancel();
+    _permSub?.cancel();
     super.dispose();
   }
 
@@ -60,6 +65,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         selectedFloorId: _floorId,
         onAdmin: _openAdmin,
         onFloor: (f) => Navigator.of(context).push(CupertinoPageRoute(builder: (_) => FloorScreen(floorId: f.id))),
+        onProject: (p) => Navigator.of(context).push(CupertinoPageRoute(
+            builder: (c) => ProjectHome(
+                projectId: p.id,
+                onFloor: (fid) => Navigator.of(c).push(CupertinoPageRoute(builder: (_) => FloorScreen(floorId: fid, projectId: p.id)))))),
       );
     }
     return Row(children: [
@@ -68,9 +77,20 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         child: LocationSidebar(
           selectedFloorId: _floorId,
           onAdmin: _openAdmin,
+          selectedProjectId: _projectId,
           onFloor: (f) {
-            setState(() => _floorId = f.id);
-            _detailNav.currentState?.popUntil((r) => r.isFirst);
+            setState(() {
+              _floorId = f.id;
+              _projectId = null;
+              _detailNav = GlobalKey<NavigatorState>();
+            });
+          },
+          onProject: (p) {
+            setState(() {
+              _projectId = p.id;
+              _floorId = null;
+              _detailNav = GlobalKey<NavigatorState>();
+            });
           },
         ),
       ),
@@ -79,7 +99,15 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         child: Navigator(
           key: _detailNav,
           onGenerateRoute: (_) => CupertinoPageRoute(
-            builder: (_) => _floorId == null ? const _NoFloor() : FloorScreen(key: ValueKey(_floorId), floorId: _floorId!),
+            builder: (_) => _projectId != null
+                ? ProjectHome(
+                    key: ValueKey(_projectId),
+                    projectId: _projectId!,
+                    onFloor: (fid) => _detailNav.currentState!.push(CupertinoPageRoute(builder: (_) => FloorScreen(floorId: fid, projectId: _projectId))),
+                  )
+                : _floorId == null
+                    ? const _NoFloor()
+                    : FloorScreen(key: ValueKey(_floorId), floorId: _floorId!),
           ),
         ),
       ),
@@ -92,7 +120,7 @@ class _NoFloor extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CupertinoPageScaffold(
         child: Center(
-          child: Text('Choose a floor to start surveying', style: TextStyle(fontSize: 17, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
+          child: Text('Choose a project or a floor to start surveying', style: TextStyle(fontSize: 17, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
         ),
       );
 }

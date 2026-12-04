@@ -123,9 +123,64 @@ class ParameterAssignments extends Table with SyncColumns {
   BoolColumn get inherit => boolean().withDefault(const Constant(true))();
 }
 
+// ---------- Survey projects ----------
+
+/// A defined survey: which locations and floor plans, which components
+/// (templates / categories / items) are assessed, and who takes part.
+class SurveyProjects extends Table with SyncColumns {
+  TextColumn get name => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get status => text().withDefault(const Constant('draft'))(); // draft|active|closed
+  DateTimeColumn get startDate => dateTime().nullable()();
+  DateTimeColumn get dueDate => dateTime().nullable()();
+  TextColumn get createdBy => text()();
+  TextColumn get copiedFrom => text().nullable()();
+}
+
+/// Scope entries. Picking a level includes everything below it;
+/// include = false removes a single room (or level) from that scope.
+class ProjectLocations extends Table with SyncColumns {
+  TextColumn get projectId => text().references(SurveyProjects, #id)();
+  TextColumn get level => text()(); // site|building|floor|unit|room
+  TextColumn get targetId => text()();
+  BoolColumn get include => boolean().withDefault(const Constant(true))();
+}
+
+/// Components to assess. A row with only templateKey means the whole
+/// template; with categoryName or itemKey it narrows to that part.
+class ProjectComponents extends Table with SyncColumns {
+  TextColumn get projectId => text().references(SurveyProjects, #id)();
+  TextColumn get templateKey => text()();
+  TextColumn get itemKey => text().nullable()();
+  BoolColumn get requiredFlag => boolean().withDefault(const Constant(true))();
+  /// Comma-separated role codes that see this component; null = everyone.
+  TextColumn get visibleRoles => text().nullable()();
+}
+
+/// Per-role permission switches, changed by whoever holds roles.manage
+/// (the admin by default). id = `role/permission`.
+class RolePermissions extends Table with SyncColumns {
+  TextColumn get role => text()();
+  TextColumn get permission => text()();
+  BoolColumn get granted => boolean()();
+}
+
+class ProjectPlans extends Table with SyncColumns {
+  TextColumn get projectId => text().references(SurveyProjects, #id)();
+  TextColumn get floorPlanId => text().references(FloorPlans, #id)();
+}
+
+class ProjectMembers extends Table with SyncColumns {
+  TextColumn get projectId => text().references(SurveyProjects, #id)();
+  TextColumn get email => text()();
+  TextColumn get userId => text().nullable()(); // filled when the account exists
+  TextColumn get projectRole => text()(); // lead|surveyor|consultant|reviewer
+}
+
 // ---------- Surveys ----------
 
 class Surveys extends Table with SyncColumns {
+  TextColumn get projectId => text().nullable()();
   TextColumn get scopeLevel => text()();
   TextColumn get scopeId => text()();
   TextColumn get name => text()();
@@ -231,13 +286,27 @@ class KeyValues extends Table {
   Sites, Buildings, Floors, Units, Rooms, ImportBatches,
   RatingScales, Templates, TemplateCategories, TemplateItems, ParameterAssignments,
   Surveys, Observations, Photos, ChangeRequests, FloorPlans,
+  SurveyProjects, ProjectLocations, ProjectComponents, ProjectPlans, ProjectMembers, RolePermissions,
   AuditEvents, Outbox, KeyValues,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.addColumn(surveys, surveys.projectId);
+            for (final TableInfo t in [surveyProjects, projectLocations, projectComponents, projectPlans, projectMembers, rolePermissions]) {
+              await m.createTable(t);
+            }
+          }
+        },
+      );
 
   static QueryExecutor _open() => driftDatabase(name: 'field_survey');
 

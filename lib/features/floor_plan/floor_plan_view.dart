@@ -210,8 +210,20 @@ class _PlanPainter extends CustomPainter {
     if (l != null && l.length > 1) {
       final p = Path()..addPolygon(l, true);
       canvas.drawPath(p, Paint()..color = colors.selection.withValues(alpha: .12));
-      canvas.drawPath(p, Paint()..style = PaintingStyle.stroke..color = colors.selection..strokeWidth = 1.5 / scale);
+      canvas.drawPath(_dashed(p, 7 / scale, 5 / scale),
+          Paint()..style = PaintingStyle.stroke..color = colors.selection..strokeWidth = 2 / scale..strokeCap = StrokeCap.round);
     }
+  }
+
+  /// Dotted lasso outline (Flutter paths have no native dash).
+  static Path _dashed(Path src, double dash, double gap) {
+    final out = Path();
+    for (final m in src.computeMetrics()) {
+      for (double d = 0; d < m.length; d += dash + gap) {
+        out.addPath(m.extractPath(d, d + dash), Offset.zero);
+      }
+    }
+    return out;
   }
 
   void _text(Canvas canvas, String s, Offset center, double size, Color color, {bool bold = false}) {

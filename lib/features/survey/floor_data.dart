@@ -18,13 +18,14 @@ class FloorData {
   late final Map<int, Room> bySource = {for (final r in rooms) r.sourceRoomId: r};
   late final Map<String, Room> byId = {for (final r in rooms) r.id: r};
 
-  static Future<FloorData> load(AppDatabase db, String floorId) async {
+  static Future<FloorData> load(AppDatabase db, String floorId, {Set<String>? onlyRooms}) async {
     final floor = await (db.select(db.floors)..where((f) => f.id.equals(floorId))).getSingle();
     final building = await (db.select(db.buildings)..where((b) => b.id.equals(floor.buildingId))).getSingle();
     final rooms = await (db.select(db.rooms)
           ..where((r) => r.floorId.equals(floorId) & r.retired.equals(false))
           ..orderBy([(r) => OrderingTerm(expression: r.number)]))
         .get();
+    if (onlyRooms != null) rooms.removeWhere((r) => !onlyRooms.contains(r.id));
     final units = {for (final u in await db.select(db.units).get()) u.id: u};
     FloorPlanData? plan;
     final plans = await (db.select(db.floorPlans)..where((p) => p.retired.equals(false))..orderBy([(p) => OrderingTerm(expression: p.version, mode: OrderingMode.desc)])).get();
@@ -41,10 +42,15 @@ class FloorData {
 
 /// Observations indexed for fast lookups: room -> item -> observation.
 class ObservationIndex {
-  ObservationIndex(List<Observation> obs, this.templateId) {
+  /// [templateIds]: every version of the template, so ratings recorded on an
+  /// older version still count after a new version is published.
+  ObservationIndex(List<Observation> obs, this.templateId, [Set<String>? templateIds]) {
+    final ids = templateIds ?? {templateId};
     for (final o in obs) {
-      if (o.templateId != templateId) continue;
-      (byRoom[o.locationId] ??= {})[o.itemKey] = o;
+      if (!ids.contains(o.templateId)) continue;
+      final m = byRoom[o.locationId] ??= {};
+      final cur = m[o.itemKey];
+      if (cur == null || o.updatedAt.isAfter(cur.updatedAt)) m[o.itemKey] = o;
     }
   }
   final String templateId;
