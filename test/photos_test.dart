@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:excel/excel.dart';
 import 'package:field_survey/data/db.dart';
@@ -51,6 +52,11 @@ void main() {
     final a2 = await photos.add(surveyId: survey.id, roomId: rooms[0].id, bytes: jpg);
     final gone = await photos.add(surveyId: survey.id, roomId: rooms[0].id, bytes: jpg);
     await photos.remove(gone.id);
+    // The database keeps whole seconds; space the photos out so the order is known.
+    final t0 = DateTime.utc(2026, 12, 4, 9);
+    for (final (i, p) in [a1, b1, a2, gone].indexed) {
+      await (db.update(db.photos)..where((x) => x.id.equals(p.id))).write(PhotosCompanion(takenAt: Value(t0.add(Duration(minutes: i)))));
+    }
 
     final names = await photos.standardNames(survey.id);
     expect(names.length, 3, reason: 'deleted photos are left out');

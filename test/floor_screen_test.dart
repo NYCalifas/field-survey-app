@@ -66,7 +66,7 @@ void main() {
     expect(find.text('FLOOR'), findsOneWidget);
 
     // Select every room of type OFFICE, set Walls = 4, apply.
-    await tester.tap(find.text('Select type'));
+    await tester.tap(find.text('Select all of Room Type'));
     await settle(4);
     await tester.tap(find.text('OFFICE (3)'));
     await settle(6);

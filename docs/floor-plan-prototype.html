@@ -38,6 +38,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .sync b{display:block;font-weight:600}
 .main{display:flex;flex-direction:column;overflow:hidden;position:relative}
 .nav{display:flex;align-items:center;gap:8px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 85%,transparent);border-bottom:1px solid var(--sep);flex-wrap:wrap;padding-top:max(10px,env(safe-area-inset-top,0px))}
+.loc{display:flex;align-items:flex-end;gap:6px;margin-right:8px;min-width:0}.loc div{display:flex;flex-direction:column;min-width:0}.loc small{font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--ink2)}.loc b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}.loc i{font-style:normal;color:var(--ink2);padding-bottom:2px}@media(max-width:600px){.loc b{font-size:14px;max-width:110px}}
+.photos{margin-top:14px;border-top:1px solid var(--sep);padding-top:12px}.ph{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.ph img{width:76px;height:76px;object-fit:cover;border-radius:10px;background:var(--panel2);flex:none}.ph .pm{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.ph code{font-size:11px;color:var(--ink2);word-break:break-all}.ph .sel,.ph .inp{width:100%;box-sizing:border-box}.phbtns{display:flex;gap:8px;margin-top:8px}
 .nav h2{font-size:20px;font-weight:700;margin:0 8px 0 0;letter-spacing:-.01em;white-space:nowrap}
 .seg{display:inline-flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:9px;padding:2px}
 .seg button{border:0;background:none;padding:5px 10px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;min-height:30px;white-space:nowrap}
@@ -221,14 +223,15 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
     <div class="nav">
       <button class="btn sidebtn" id="sideBtn" aria-label="Hide sidebar" title="Hide sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
       <button class="btn menu" id="menuBtn" aria-label="Show sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <h2 id="title">All pavilions</h2>
+      <div class="loc" aria-label="Where you are working"><div><small>SITE</small><b>New Haven</b></div><i>›</i><div><small>BUILDING</small><b id="title">All pavilions</b></div><i>›</i><div><small>FLOOR</small><b>1st Floor (01)</b></div></div>
       <div class="seg" role="tablist"><button class="on" data-view="plan">Plan</button><button data-view="list">List</button></div>
       <span class="sp"></span>
       <button class="pill" id="net"></button>
     </div>
     <div class="nav" style="padding-top:8px;padding-bottom:8px">
       <div class="seg" id="modes"><button class="on" data-mode="tap">Tap</button><button data-mode="lasso">Lasso</button></div>
-      <select class="sel" id="typeSel" aria-label="Select all rooms of a type"><option value="">Select all of type…</option></select>
+      <select class="sel" id="typeSel" aria-label="Select all rooms of a room type"><option value="">Select all of Room Type…</option></select>
+      <select class="sel" id="unitSel" aria-label="Select all rooms of a unit (Suite Name)"><option value="">Select all of Unit…</option></select>
       <button class="btn" id="clearBtn">Clear Selection</button>
       <button class="btn" id="adminBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Admin</button>
       <button class="btn" id="colorsBtn" title="Admin: rating colors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/></svg>Rating colors</button>
@@ -394,12 +397,15 @@ function renderSide(){
   $('unplacedH').textContent=`Not on plan (${un.length})`;
   $('unplaced').innerHTML=un.map(r=>`<button class="row" data-id="${r.id}"><span class="t">${esc(r.num)} · ${esc(r.name)}</span><span class="n">${r.id}</span></button>`).join('');
   const types={};rooms.filter(visible).forEach(r=>types[r.type]=(types[r.type]||0)+1);
-  $('typeSel').innerHTML='<option value="">Select all of type…</option>'+Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
+  const uc={};for(const r of rooms)if(visible(r)){const u=r.unit||'No unit';uc[u]=(uc[u]||0)+1}
+  $('unitSel').innerHTML='<option value="">Select all of Unit…</option>'+Object.keys(uc).sort((a,b)=>a==='No unit'?1:b==='No unit'?-1:a.localeCompare(b)).map(u=>`<option value="${esc(u)}">${esc(u.replace(/^Suite /,''))} (${uc[u]})</option>`).join('');
+  $('typeSel').innerHTML='<option value="">Select all of Room Type…</option>'+Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
   renderSync();
 }
 $('blds').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;bld=b.dataset.b;$('title').textContent=bld?BLD[bld]:'All pavilions';sel.clear();renderSide();fit();refresh();$('side').classList.remove('open')};
 $('units').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=b.dataset.u;sel=new Set(rooms.filter(r=>visible(r)&&(r.unit||'No unit')===u).map(r=>r.id));draft={};flash(`Selected ${sel.size} rooms in ${u.replace(/^Suite /,'')}`);refresh();$('side').classList.remove('open')};
 $('unplaced').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;sel=new Set([+b.dataset.id]);draft={};refresh();$('side').classList.remove('open')};
+$('unitSel').onchange=e=>{const u=e.target.value;if(!u)return;const ids=rooms.filter(r=>visible(r)&&(r.unit||'No unit')===u).map(r=>r.id);ids.forEach(i=>sel.add(i));draft={};flash(`Added ${ids.length} room${ids.length>1?'s':''} in ${u.replace(/^Suite /,'')}`);e.target.value='';refresh()};
 $('typeSel').onchange=e=>{const t=e.target.value;if(!t)return;const ids=rooms.filter(r=>visible(r)&&r.type===t).map(r=>r.id);ids.forEach(i=>sel.add(i));draft={};flash(`Added ${ids.length} ${t.toLowerCase()} room${ids.length>1?'s':''}`);e.target.value='';refresh()};
 $('clearBtn').onclick=()=>{sel.clear();draft={};refresh()};
 $('menuBtn').onclick=()=>$('side').classList.toggle('open');
@@ -424,6 +430,18 @@ $('sync').onclick=$('net').onclick;
 
 /* ---------- inspector ---------- */
 function shared(ids,key){const s=new Set(ids.map(id=>{const v=vals.get(id);return key==='pri'||key==='note'?v[key]:v[tpl][key]}));return s.size===1?[...s][0]:'__mixed'}
+/* photos: one room at a time; the standard name is given on export */
+const photos=new Map();
+const BCODE={'YNHH_YSC North Pavilion':'YSC-NP','YNHH_YSC South Pavilion':'YSC-SP','YNHH_YSC East Pavilion':'YSC-EP','YNHH_YSC West Pavilion':'YSC-WP'};
+const clean=s=>String(s).trim().replace(/[^A-Za-z0-9.-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
+const photoName=(r,n)=>`${clean('New Haven')}_${BCODE[r.bldg]||clean(r.bldg)}_01_${clean(r.num)}_${r.id}.${String(n).padStart(2,'0')}.jpg`;
+function photoBlock(r){const list=photos.get(r.id)||[];
+  return `<div class="photos"><div class="sub">Photos for this room · ${list.length}</div>
+  ${list.map((p,i)=>`<div class="ph"><img src="${p.url}" alt="Photo ${i+1}"><div class="pm"><code>${photoName(r,i+1)}</code>
+   <select class="sel" data-phc="${i}" aria-label="Component">${[['','Whole room'],...TPL[tpl].items.map(([k,n])=>[k,n])].map(([k,n])=>`<option value="${k}" ${p.comp===k?'selected':''}>${esc(n)}</option>`).join('')}</select>
+   <input class="inp" data-phn="${i}" placeholder="Caption (optional)" value="${esc(p.cap)}"><button class="btn" data-phd="${i}" style="align-self:flex-start;color:var(--r1)">Delete photo</button></div></div>`).join('')}
+  <div class="phbtns"><label class="btn" style="cursor:pointer">Take photo<input type="file" accept="image/*" capture="environment" id="phCam" hidden></label><label class="btn" style="cursor:pointer">Choose from library<input type="file" accept="image/*" id="phLib" hidden></label></div>
+  <p class="note">Don't photograph patients or patient information. Photos are resized, location data is removed, and they upload in the background.</p></div>`}
 function renderInsp(){
   const ids=[...sel],B=$('inspBody'),F=$('inspFoot');
   $('insp').classList.toggle('open',ids.length>0);
@@ -444,7 +462,7 @@ function renderInsp(){
   const cp=shared(ids,'pri');
   h+=`<div class="field"><label for="pri">Priority ${cp==='__mixed'&&draft.pri==null?'<span class="mixed">· Mixed values</span>':''}</label><div class="seg" id="pri" style="display:flex;flex-wrap:wrap">${PRI.map(p=>`<button data-p="${p}" style="flex:1;padding-inline:4px" class="${(draft.pri??(cp==='__mixed'?null:cp))===p?'on':''}">${p||'None'}</button>`).join('')}</div></div>
    <div class="field"><label for="note">Note${ids.length>1?' (added to every selected room)':''}</label><div style="position:relative"><button class="mic" id="micBtn" type="button" aria-label="Dictate note" title="Dictate note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="note" style="padding-right:48px" placeholder="${ids.length>1?'Leave blank to keep existing notes':'Add a note'}">${esc(draft.note??(one?vals.get(one.id).note:''))}</textarea></div></div>
-   <p class="note">Every bulk change is logged per room and can be undone. Open any single room to adjust one value.</p>`;
+   <p class="note">Every bulk change is logged per room and can be undone. Open any single room to adjust one value.</p>`+(one?photoBlock(one):`<p class="note">Photos: select a single room to take or view photos.</p>`);
   B.innerHTML=h;
   const n=Object.keys(draft).filter(k=>draft[k]!=null&&!(k==='note'&&!draft.note)).length;
   F.innerHTML=`<button class="ghost" id="cancel">${n?'Reset':'Done'}</button><button class="primary" id="apply" ${n?'':'disabled'}>Apply${n?` ${n} change${n>1?'s':''} to ${ids.length} room${ids.length>1?'s':''}`:''}</button>`;
@@ -489,6 +507,11 @@ $('inspBody').addEventListener('click',e=>{if(!e.target.closest('#micBtn'))retur
   rec.onend=()=>{rec=null;const m=$('micBtn');if(m)m.classList.remove('on')};
   try{rec.start();b.classList.add('on');flash('Listening… tap the mic again to stop')}catch(err){rec=null;flash('Voice input could not start here.')}
 });
+$('inspBody').addEventListener('change',e=>{const r=sel.size===1?byId.get([...sel][0]):null;if(!r)return;const list=photos.get(r.id)||[];
+  if(e.target.id==='phCam'||e.target.id==='phLib'){const f=e.target.files[0];if(!f)return;list.push({url:URL.createObjectURL(f),comp:'',cap:''});photos.set(r.id,list);flash('Photo saved: '+photoName(r,list.length));renderInsp();return}
+  if(e.target.dataset.phc!=null){list[+e.target.dataset.phc].comp=e.target.value}});
+$('inspBody').addEventListener('input',e=>{const r=sel.size===1?byId.get([...sel][0]):null;if(r&&e.target.dataset.phn!=null)photos.get(r.id)[+e.target.dataset.phn].cap=e.target.value});
+$('inspBody').addEventListener('click',e=>{const d=e.target.closest('[data-phd]');if(!d)return;const r=byId.get([...sel][0]);photos.get(r.id).splice(+d.dataset.phd,1);flash('Photo deleted; the others are renumbered');renderInsp()});
 $('grab').onclick=()=>$('insp').classList.toggle('open');
 
 /* ---------- list view ---------- */
@@ -621,11 +644,11 @@ load();
 
 /* ---------- admin area (prototype) ---------- */
 const ASEC=[['base','Base data (Starfish)'],['plans','Floor plans'],['tpl','Templates'],['roles','Roles and permissions'],['users','Users'],['look','Rating colors and weights'],['xls','Excel import and export'],['hist','Import history']];
-const PERMS=[['project.setup','Set up survey projects'],['project.componentVisibility','Choose which roles see each component'],['survey.edit','Survey and rate rooms'],['survey.approve','Approve and lock surveys'],['changeRequest.create','Report wrong room data'],['export','Export to Excel'],['import.base','Import Starfish data and floor plans'],['import.results','Import condition results from Excel'],['templates.edit','Edit templates, colors and weights'],['users.manage','Manage users'],['roles.manage','Change role permissions']];
+const PERMS=[['project.setup','Set up survey projects'],['project.componentVisibility','Choose which roles see each component'],['survey.edit','Survey and rate rooms'],['survey.approve','Approve and lock surveys'],['photo.take','Take room photos'],['changeRequest.create','Report wrong room data'],['export','Export to Excel'],['import.base','Import Starfish data and floor plans'],['import.results','Import condition results from Excel'],['templates.edit','Edit templates, colors and weights'],['users.manage','Manage users'],['roles.manage','Change role permissions']];
 const AROLES=[['admin','Admin',{b:1,d:'Runs the system: imports, templates, users and permissions.'}],['facilities_manager','Facilities manager',{b:1,d:'Sets up projects, surveys and approves.'}],['space_mgmt_specialist','Space management specialist',{b:1,d:'Surveys rooms and exports results.'}],['consultant','Consultant',{b:1,ext:1,d:'External surveyor delegated by YNHH.'}]];
 const actR=()=>AROLES.filter(r=>!r[2].arch);
 const syncROLES=()=>{ROLES=actR().filter(r=>r[0]!=='admin').map(r=>[r[0],r[1]])};
-const GR={admin:new Set(PERMS.map(p=>p[0])),facilities_manager:new Set(['project.setup','survey.edit','survey.approve','export','changeRequest.create']),space_mgmt_specialist:new Set(['survey.edit','export','changeRequest.create']),consultant:new Set(['survey.edit'])};
+const GR={admin:new Set(PERMS.map(p=>p[0])),facilities_manager:new Set(['project.setup','survey.edit','photo.take','survey.approve','export','changeRequest.create']),space_mgmt_specialist:new Set(['survey.edit','photo.take','export','changeRequest.create']),consultant:new Set(['survey.edit','photo.take'])};
 let users=[['harvey@ynhh.org','Admin','YNHH'],['fm.lead@ynhh.org','Facilities manager','YNHH'],['planner@ynhh.org','Space management specialist','YNHH'],['surveyor@consultant-firm.com','Consultant','External vendor']];
 let aSec='base',aTpl=null,baseStep=0;
 const TD={}; // template drafts for the builder

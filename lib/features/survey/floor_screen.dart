@@ -321,8 +321,8 @@ class _Toolbar extends StatelessWidget {
             children: const {SelectMode.tap: Text('Tap'), SelectMode.lasso: Text('Lasso')},
             onValueChanged: (v) => onMode(v ?? SelectMode.tap),
           ),
-        _MenuButton(label: 'Select type', icon: CupertinoIcons.square_grid_2x2, options: roomTypes, onPick: onType),
-        _MenuButton(label: 'Select unit', icon: CupertinoIcons.rectangle_3_offgrid, options: units, onPick: onUnit),
+        _MenuButton(label: 'Select all of Room Type', icon: CupertinoIcons.square_grid_2x2, options: roomTypes, onPick: onType),
+        _MenuButton(label: 'Select all of Unit', icon: CupertinoIcons.rectangle_3_offgrid, options: units, onPick: onUnit),
         CupertinoButton(padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: const Size(44, 36), onPressed: onClear, child: const Text('Clear Selection')),
         if (templates.isNotEmpty)
           CupertinoSlidingSegmentedControl<String>(
