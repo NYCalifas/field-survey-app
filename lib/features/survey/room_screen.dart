@@ -9,6 +9,7 @@ import '../../data/db.dart';
 import '../../data/repository.dart';
 import '../../providers.dart';
 import '../../ui/colors.dart';
+import '../../ui/dictation_button.dart';
 import '../../ui/rating_control.dart';
 import '../../ui/sync_badge.dart';
 
@@ -170,6 +171,11 @@ class _ItemRowState extends State<_ItemRow> {
     super.dispose();
   }
 
+  void _noteChanged(String s) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 600), () => widget.onPatch(ObservationPatch(note: s)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final r = widget.obs?.rating;
@@ -189,10 +195,8 @@ class _ItemRowState extends State<_ItemRow> {
           placeholder: needsNote ? 'Note required for Poor or Critical' : 'Note',
           placeholderStyle: TextStyle(color: needsNote ? CupertinoColors.systemOrange : CupertinoColors.placeholderText.resolveFrom(context)),
           prefix: const Padding(padding: EdgeInsets.only(left: 8), child: Icon(CupertinoIcons.text_bubble, size: 18)),
-          onChanged: (s) {
-            _debounce?.cancel();
-            _debounce = Timer(const Duration(milliseconds: 600), () => widget.onPatch(ObservationPatch(note: s)));
-          },
+          suffix: DictationButton(controller: _note, onChanged: _noteChanged),
+          onChanged: _noteChanged,
         ),
       ]),
     );

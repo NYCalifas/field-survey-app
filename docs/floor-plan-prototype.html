@@ -95,6 +95,10 @@ select.sel{border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);bord
 .rate button.set{background:var(--blue);color:#fff;border-color:var(--blue)}
 .rate button.set small{color:#fff}
 .field{margin-top:14px}
+.mic{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;border:0;background:var(--panel);color:var(--blue);cursor:pointer;display:grid;place-items:center;z-index:1;box-shadow:0 1px 3px #0002}
+.mic.on{background:var(--r1);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--r1) 25%,transparent)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
 .field label{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px}
 textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10px;padding:8px 10px;background:var(--panel2);font-size:16px;resize:vertical}
 .foot{border-top:1px solid var(--sep);padding:12px 16px;display:flex;gap:8px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
@@ -421,7 +425,7 @@ function renderInsp(){
   }
   const cp=shared(ids,'pri');
   h+=`<div class="field"><label for="pri">Priority ${cp==='__mixed'&&draft.pri==null?'<span class="mixed">· Mixed values</span>':''}</label><div class="seg" id="pri" style="display:flex;flex-wrap:wrap">${PRI.map(p=>`<button data-p="${p}" style="flex:1;padding-inline:4px" class="${(draft.pri??(cp==='__mixed'?null:cp))===p?'on':''}">${p||'None'}</button>`).join('')}</div></div>
-   <div class="field"><label for="note">Note${ids.length>1?' (added to every selected room)':''}</label><textarea id="note" placeholder="${ids.length>1?'Leave blank to keep existing notes':'Add a note'}">${esc(draft.note??(one?vals.get(one.id).note:''))}</textarea></div>
+   <div class="field"><label for="note">Note${ids.length>1?' (added to every selected room)':''}</label><div style="position:relative"><button class="mic" id="micBtn" type="button" aria-label="Dictate note" title="Dictate note"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="note" style="padding-right:48px" placeholder="${ids.length>1?'Leave blank to keep existing notes':'Add a note'}">${esc(draft.note??(one?vals.get(one.id).note:''))}</textarea></div></div>
    <p class="note">Every bulk change is logged per room and can be undone. Open any single room to adjust one value.</p>`;
   B.innerHTML=h;
   const n=Object.keys(draft).filter(k=>draft[k]!=null&&!(k==='note'&&!draft.note)).length;
@@ -454,6 +458,19 @@ $('inspFoot').addEventListener('click',e=>{
 });
 let toastT;function showToast(t){$('toastT').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,6000)}
 $('undoBtn').onclick=()=>{const b=undoStack.pop();if(!b)return;b.forEach(([id,v])=>vals.set(id,v));pending+=b.length;$('toast').hidden=true;flash(`Undid change on ${b.length} room${b.length>1?'s':''}`);renderSide();refresh()};
+/* dictation: the app uses the device's speech engine; the prototype uses the browser's */
+let rec=null;
+$('inspBody').addEventListener('click',e=>{if(!e.target.closest('#micBtn'))return;const b=$('micBtn'),ta=$('note');
+  if(rec){rec.stop();return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){flash('This browser has no voice input. On iPad/iPhone and Windows the app uses the built-in dictation.');return}
+  try{rec=new SR()}catch(err){flash('Voice input is blocked here. The app uses the device dictation.');return}
+  rec.lang='en-US';rec.interimResults=true;rec.continuous=true;const base=ta.value.trimEnd();
+  rec.onresult=ev=>{let t='';for(const r of ev.results)t+=r[0].transcript;t=t.trim();if(!t)return;t=t[0].toUpperCase()+t.slice(1);ta.value=base?base+' '+t:t;draft.note=ta.value;ta.dispatchEvent(new Event('input',{bubbles:true}))};
+  rec.onerror=ev=>{flash(ev.error==='not-allowed'?'Microphone access is blocked for this page. Allow it, or try the app.':'Voice input stopped ('+ev.error+')')};
+  rec.onend=()=>{rec=null;const m=$('micBtn');if(m)m.classList.remove('on')};
+  try{rec.start();b.classList.add('on');flash('Listening… tap the mic again to stop')}catch(err){rec=null;flash('Voice input could not start here.')}
+});
 $('grab').onclick=()=>$('insp').classList.toggle('open');
 
 /* ---------- list view ---------- */

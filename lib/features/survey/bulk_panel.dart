@@ -4,6 +4,7 @@ import '../../data/db.dart';
 import '../../data/repository.dart';
 import '../../domain/rating_scale.dart';
 import '../../ui/colors.dart';
+import '../../ui/dictation_button.dart';
 import '../../ui/rating_control.dart';
 import 'floor_data.dart';
 
@@ -189,7 +190,7 @@ class _BulkPanelState extends State<BulkPanel> {
           const SizedBox(height: 14),
           Text(rooms.length > 1 ? 'Note (added to every selected room)' : 'Note', style: TextStyle(fontSize: 13, color: secondary)),
           const SizedBox(height: 6),
-          CupertinoTextField(controller: _note, minLines: 2, maxLines: 5, placeholder: rooms.length > 1 ? 'Leave blank to keep existing notes' : 'Add a note', onChanged: (_) => setState(() {})),
+          CupertinoTextField(controller: _note, minLines: 2, maxLines: 5, suffix: DictationButton(controller: _note, onChanged: (_) => setState(() {})), placeholder: rooms.length > 1 ? 'Leave blank to keep existing notes' : 'Add a note', onChanged: (_) => setState(() {})),
           const SizedBox(height: 10),
           Text('Every bulk change is logged per room and can be undone.', style: TextStyle(fontSize: 12, color: secondary)),
         ]),
