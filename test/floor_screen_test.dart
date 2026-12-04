@@ -94,6 +94,11 @@ void main() {
     await tester.pump();
     expect(find.text('Color: Architectural, weighted overall'), findsOneWidget);
 
+    // The selection method is remembered for this user on this device.
+    await tester.tap(find.text('Lasso'));
+    await settle(2);
+    expect(await tester.runAsync(() => db.getValue('ui.selectMode.u1')), 'lasso');
+
     await tester.pumpWidget(const SizedBox());
     await settle(2);
     await tester.runAsync(() => db.close());

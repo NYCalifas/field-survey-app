@@ -51,7 +51,22 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
   void initState() {
     super.initState();
     activeScale.addListener(_onScale);
+    _restoreMode();
     _load();
+  }
+
+  /// Tap or Lasso: starts as whichever this user picked last on this device.
+  String get _modeKey => 'ui.selectMode.${ref.read(sessionProvider).userId}';
+
+  Future<void> _restoreMode() async {
+    final v = await ref.read(dbProvider).getValue(_modeKey);
+    final m = SelectMode.values.where((x) => x.name == v).firstOrNull;
+    if (m != null && mounted) setState(() => _mode = m);
+  }
+
+  void _setMode(SelectMode m) {
+    setState(() => _mode = m);
+    ref.read(dbProvider).setValue(_modeKey, m.name);
   }
 
   void _onScale() => setState(() {});
@@ -235,7 +250,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
             showPlan: _showPlan,
             onView: (p) => setState(() => _showPlan = p),
             mode: _mode,
-            onMode: (m) => setState(() => _mode = m),
+            onMode: _setMode,
             templates: _templates,
             template: _template,
             onTemplate: _pickTemplate,
