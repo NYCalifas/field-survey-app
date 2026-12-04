@@ -39,6 +39,8 @@ class _RatingColorsScreenState extends ConsumerState<RatingColorsScreen> {
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         middle: const Text('Rating colours'),
+        // Cancel leaves without saving and returns to Admin.
+        leading: CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _dirty && !_saving ? _save : null,

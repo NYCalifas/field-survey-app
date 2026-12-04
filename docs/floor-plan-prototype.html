@@ -131,6 +131,7 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
 .hex{width:92px;border:1px solid var(--sep);border-radius:8px;padding:6px 8px;background:var(--panel2);font-size:16px;margin-left:auto}
 .warn{font-size:12px;color:var(--r2);margin-top:6px}
 .psheet{width:min(760px,100%)}
+.modal.over{z-index:60}
 .asheet{width:min(1040px,100%);height:calc(100% - 32px);display:flex;flex-direction:column;overflow:hidden}
 .abody{display:grid;grid-template-columns:220px minmax(0,1fr);flex:1;min-height:0}
 .anav{border-right:1px solid var(--sep);overflow:auto;padding:10px 8px;background:var(--panel2)}
@@ -229,10 +230,10 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
       <div class="hint" id="hint" hidden></div>
       <div class="legend" id="legend"></div>
       <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit" style="font-size:13px">Fit</button></div>
-      <div class="modal" id="colorsModal" hidden><div class="sheet" role="dialog" aria-label="Rating colours"><header><button class="btn" id="colReset">Reset</button><b>Rating colours</b><button class="btn" id="colDone" style="font-weight:700">Done</button></header><div id="colRows"></div><p class="note" style="padding:0 16px 14px">Admin setting. In the app it syncs to every device. The number on each dot stays, so colour is never the only signal.</p></div></div>
+      <div class="modal over" id="colorsModal" hidden><div class="sheet" role="dialog" aria-label="Rating colours"><header><button class="btn" id="colCancel">Cancel</button><b>Rating colours</b><button class="btn" id="colDone" style="font-weight:700">Done</button></header><div style="padding:8px 16px 0"><button class="btn" id="colReset" style="padding-left:0">Reset to default colours</button></div><div id="colRows"></div><p class="note" style="padding:0 16px 14px">Admin setting. In the app it syncs to every device. The number on each dot stays, so colour is never the only signal.</p></div></div>
       <div class="modal" id="projModal" hidden><div class="sheet psheet" role="dialog" aria-label="Survey project setup"><header><button class="btn" id="projCancel">Cancel</button><b id="projTitle">New survey project</b><button class="btn" id="projSave" style="font-weight:700">Save</button></header><div class="sum" id="projSum"></div><div id="projBody"></div></div></div>
       <div class="modal" id="adminModal" hidden><div class="sheet asheet" role="dialog" aria-label="Admin"><header><span style="width:60px"></span><b>Admin</b><button class="btn" id="adminDone" style="font-weight:700">Done</button></header><div class="abody"><nav class="anav" id="anav"></nav><div class="amain" id="amain"></div></div></div></div>
-      <div class="modal" id="wModal" hidden><div class="sheet" role="dialog" aria-label="Condition weights"><header><button class="btn" id="wReset">Equal</button><b id="wTitle">Condition weights</b><button class="btn" id="wDone" style="font-weight:700">Done</button></header><div id="wRows"></div><p class="note" style="padding:0 16px 14px">Admin setting, per template. The room colour is the weighted average of the rated conditions, rounded to the nearest rating. N/A conditions are left out and the rest re-balance. A room with any Critical condition also gets a red flag, so it is never hidden by an average.</p></div></div>
+      <div class="modal over" id="wModal" hidden><div class="sheet" role="dialog" aria-label="Condition weights"><header><button class="btn" id="wCancel">Cancel</button><b id="wTitle">Condition weights</b><button class="btn" id="wDone" style="font-weight:700">Done</button></header><div style="padding:8px 16px 0"><button class="btn" id="wReset" style="padding-left:0">Make all weights equal</button></div><div id="wRows"></div><p class="note" style="padding:0 16px 14px">Admin setting, per template. The room colour is the weighted average of the rated conditions, rounded to the nearest rating. N/A conditions are left out and the rest re-balance. A room with any Critical condition also gets a red flag, so it is never hidden by an average.</p></div></div>
       <div class="toast" id="toast" hidden><span id="toastT"></span><button class="btn" id="undoBtn">Undo</button></div>
     </div>
     <div class="tbl" id="tbl" hidden></div>
@@ -429,7 +430,7 @@ function renderInsp(){
 $('inspBody').addEventListener('click',e=>{
   const cb=e.target.closest('#cby button');if(cb){colorBy=cb.dataset.c||null;refresh();return}
   const pt=e.target.closest('[data-paint]');if(pt){colorBy=colorBy===pt.dataset.paint?null:pt.dataset.paint;refresh();return}
-  if(e.target.closest('#editW')){renderW();$('wModal').hidden=false;return}
+  if(e.target.closest('#editW')){openW();return}
   const rb=e.target.closest('.rate button');if(rb){const k=rb.parentNode.dataset.k,v=+rb.dataset.v;draft[k]=draft[k]===v?null:v;renderInsp();return}
   const pb=e.target.closest('#pri button');if(pb){draft.pri=pb.dataset.p;renderInsp();return}
   const ch=e.target.closest('.chip[data-id]');if(ch){sel.delete(+ch.dataset.id);refresh()}
@@ -493,11 +494,14 @@ function renderColors(){
   $('colRows').innerHTML=[5,4,3,2,1].map(v=>`<div class="crow" data-v="${v}"><div class="top"><span class="cdot" style="background:${RC[v]};color:${textOn(RC[v])}">${v}</span><b>${LBL[v]}</b><input class="hex" aria-label="Hex colour for ${LBL[v]}" value="${RC[v]}" maxlength="7"></div>
     <div class="sw">${PAL.map(p=>`<button data-c="${p}" class="${p===RC[v]?'on':''}" style="background:${p}" aria-label="${p}"></button>`).join('')}</div>${warnFor(v)?`<div class="warn">${warnFor(v)}</div>`:''}</div>`).join('');
 }
-function setColor(v,c){RC[v]=c.toUpperCase();try{localStorage.setItem('ratingColors',JSON.stringify(RC))}catch(e){}renderColors();legend();refresh();renderList&&view==='list'&&renderList()}
-$('colorsBtn').onclick=()=>{renderColors();$('colorsModal').hidden=false};
-$('colDone').onclick=()=>$('colorsModal').hidden=true;
-$('colorsModal').onclick=e=>{if(e.target.id==='colorsModal')$('colorsModal').hidden=true};
-$('colReset').onclick=()=>{RC={...DEF};try{localStorage.removeItem('ratingColors')}catch(e){}renderColors();legend();refresh()};
+let rcSnap=null;
+function setColor(v,c){RC[v]=c.toUpperCase();renderColors();legend();refresh()}
+function openColors(){rcSnap={...RC};renderColors();$('colorsModal').hidden=false}
+function closeColors(save){if(save){try{localStorage.setItem('ratingColors',JSON.stringify(RC))}catch(e){}flash('Rating colours saved')}else if(rcSnap){RC={...rcSnap}}rcSnap=null;$('colorsModal').hidden=true;legend();refresh();if(!$('adminModal').hidden)aRender()}
+$('colorsBtn').onclick=openColors;
+$('colDone').onclick=()=>closeColors(true);$('colCancel').onclick=()=>closeColors(false);
+$('colorsModal').onclick=e=>{if(e.target.id==='colorsModal')closeColors(false)};
+$('colReset').onclick=()=>{RC={...DEF};renderColors();legend();refresh()};
 $('colRows').addEventListener('click',e=>{const b=e.target.closest('.sw button');if(!b)return;setColor(+b.closest('.crow').dataset.v,b.dataset.c)});
 $('colRows').addEventListener('change',e=>{if(!e.target.matches('.hex'))return;let h=e.target.value.trim();if(!h.startsWith('#'))h='#'+h;if(/^#[0-9a-fA-F]{6}$/.test(h))setColor(+e.target.closest('.crow').dataset.v,h);else e.target.value=RC[+e.target.closest('.crow').dataset.v]});
 
@@ -506,10 +510,13 @@ function pctOf(k,t=tpl){const tot=TPL[t].items.reduce((s,[i])=>s+(+WT[t][i]||0),
 function saveW(){try{localStorage.setItem('condWeights',JSON.stringify(WT))}catch(e){}}
 function renderW(){$('wTitle').textContent=`${TPL[tpl].name} weights`;
   $('wRows').innerHTML=TPL[tpl].items.map(([k,n,code])=>`<div class="wrow"><b>${esc(n)} <span class="code">${code}</span></b><input type="number" min="0" max="100" step="1" inputmode="numeric" data-w="${k}" value="${WT[tpl][k]}" aria-label="Weight for ${esc(n)}"><span class="pct" id="pct-${k}">${pctOf(k)}%</span></div>`).join('')}
-$('wRows').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;const x=Math.max(0,Math.min(100,+e.target.value||0));WT[tpl][k]=x;saveW();TPL[tpl].items.forEach(([i])=>$('pct-'+i).textContent=pctOf(i)+'%');renderSide();refresh()});
-$('wDone').onclick=()=>$('wModal').hidden=true;
-$('wModal').onclick=e=>{if(e.target.id==='wModal')$('wModal').hidden=true};
-$('wReset').onclick=()=>{WT[tpl]=eqW(tpl);saveW();renderW();renderSide();refresh()};
+$('wRows').addEventListener('input',e=>{const k=e.target.dataset.w;if(!k)return;const x=Math.max(0,Math.min(100,+e.target.value||0));WT[tpl][k]=x;TPL[tpl].items.forEach(([i])=>$('pct-'+i).textContent=pctOf(i)+'%');renderSide();refresh()});
+let wSnap=null;
+function openW(){wSnap={...WT[tpl]};renderW();$('wModal').hidden=false}
+function closeW(save){if(save){saveW();flash('Weights saved')}else if(wSnap){WT[tpl]={...wSnap}}wSnap=null;$('wModal').hidden=true;renderSide();refresh();if(!$('adminModal').hidden)aRender()}
+$('wDone').onclick=()=>closeW(true);$('wCancel').onclick=()=>closeW(false);
+$('wModal').onclick=e=>{if(e.target.id==='wModal')closeW(false)};
+$('wReset').onclick=()=>{WT[tpl]=eqW(tpl);renderW();renderSide();refresh()};
 
 /* ---------- survey project setup (prototype) ---------- */
 let ROLES=[['facilities_manager','Facilities manager'],['space_mgmt_specialist','Space management specialist'],['consultant','Consultant']];
@@ -683,8 +690,8 @@ $('amain').addEventListener('click',e=>{
  else if(a==='roleArchive'){const r=AROLES.find(x=>x[0]===b.dataset.c);if(users.some(u=>u[1]===r[1])){flash(`Move people with ${r[1]} to another role first`);return}r[2].arch=1;syncROLES();flash(`Archived ${r[1]}`)}
  else if(a==='roleRestore'){const r=AROLES.find(x=>x[0]===b.dataset.c);r[2].arch=0;syncROLES();flash(`Restored ${r[1]}`)}
  else if(a==='addUser'){const em=$('nuEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){flash('Enter an email address');return}const rr=AROLES.find(r=>r[1]===$('nuRole').value);users.push([em,$('nuRole').value,rr&&rr[2].ext?'External vendor':'YNHH']);flash('Invite sent to '+em)}
- else if(a==='colors'){$('adminModal').hidden=true;renderColors();$('colorsModal').hidden=false;return}
- else if(a==='weights'){$('adminModal').hidden=true;renderW();$('wModal').hidden=false;return}
+ else if(a==='colors'){openColors();return}
+ else if(a==='weights'){openW();return}
  else if(a==='exp'){flash('Exported YSC 1st Floor FCA 2027.xlsx (sample)');return}
  else return;
  aRender();

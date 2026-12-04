@@ -114,7 +114,11 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
     final canEdit = ref.read(templateRepoProvider).canEdit;
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(middle: Text(widget.templateId == null ? 'New template' : d.name)),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(widget.templateId == null ? 'New template' : d.name),
+        // Cancel discards unsaved edits and returns to the template list.
+        leading: CupertinoButton(padding: EdgeInsets.zero, onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+      ),
       child: SafeArea(
         child: ListView(
           children: [
