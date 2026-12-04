@@ -121,6 +121,34 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
 .sw button.on{outline:3px solid var(--blue);outline-offset:2px}
 .hex{width:92px;border:1px solid var(--sep);border-radius:8px;padding:6px 8px;background:var(--panel2);font-size:16px;margin-left:auto}
 .warn{font-size:12px;color:var(--r2);margin-top:6px}
+.psheet{width:min(760px,100%)}
+.psec{padding:6px 16px 14px;border-bottom:1px solid var(--sep)}
+.psec h4{margin:12px 0 8px;font-size:13px;color:var(--ink2);font-weight:600}
+.frow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.frow label{font-size:13px;color:var(--ink2);min-width:64px}
+.inp{border:1px solid var(--sep);border-radius:8px;padding:7px 10px;background:var(--panel2);font-size:16px;flex:1;min-width:160px}
+.tree{background:var(--panel2);border-radius:10px;max-height:300px;overflow:auto}
+.trow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--sep);font-size:14px}
+.trow:last-child{border-bottom:0}
+.trow .n{margin-left:auto;color:var(--ink2);font-size:12px;white-space:nowrap}
+.trow button.exp{border:0;background:none;cursor:pointer;width:28px;height:28px;color:var(--ink2);flex:none}
+.chk{width:22px;height:22px;flex:none;accent-color:var(--blue)}
+.comp{background:var(--panel2);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.comp .top{display:flex;align-items:center;gap:10px}
+.comp .top b{flex:1}
+.vis{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.vis button{border:0;border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer;background:color-mix(in srgb,var(--ink) 8%,transparent);min-height:32px}
+.vis button.on{background:var(--blue);color:#fff}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px;margin-top:8px;font-size:13px}
+.items label{display:flex;gap:6px;align-items:center}
+.sum{font-size:13px;color:var(--ink2);padding:10px 16px 0}
+.projrow{display:flex;flex-direction:column;align-items:flex-start}
+.tgl{position:relative;width:46px;height:28px;flex:none}
+.tgl input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer;position:absolute;inset:0;z-index:1}
+.tgl span{position:absolute;inset:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 15%,transparent);transition:background .2s}
+.tgl span::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.tgl input:checked+span{background:var(--r4)}
+.tgl input:checked+span::after{transform:translateX(18px)}
 .grab{display:none;width:40px;height:5px;border-radius:3px;background:var(--sep);margin:8px auto 0}
 @media(prefers-reduced-motion:reduce){.side,.insp{transition:none}}
 </style>
@@ -130,6 +158,9 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
     <h1>1st Floor</h1>
     <div class="crumb">New Haven › York Street Campus › 01</div>
     <div class="scroll">
+      <div class="grp">Survey projects</div>
+      <div class="list" id="projList"></div>
+      <button class="btn" id="newProj" style="margin:6px 0 0 4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New survey project</button>
       <div class="grp">Building</div>
       <div class="list" id="blds"></div>
       <div class="grp">Units on this floor</div>
@@ -165,6 +196,7 @@ textarea{width:100%;min-height:60px;border:1px solid var(--sep);border-radius:10
       <div class="legend" id="legend"></div>
       <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit" style="font-size:13px">Fit</button></div>
       <div class="modal" id="colorsModal" hidden><div class="sheet" role="dialog" aria-label="Rating colours"><header><button class="btn" id="colReset">Reset</button><b>Rating colours</b><button class="btn" id="colDone" style="font-weight:700">Done</button></header><div id="colRows"></div><p class="note" style="padding:0 16px 14px">Admin setting. In the app it syncs to every device. The number on each dot stays, so colour is never the only signal.</p></div></div>
+      <div class="modal" id="projModal" hidden><div class="sheet psheet" role="dialog" aria-label="Survey project setup"><header><button class="btn" id="projCancel">Cancel</button><b id="projTitle">New survey project</b><button class="btn" id="projSave" style="font-weight:700">Save</button></header><div class="sum" id="projSum"></div><div id="projBody"></div></div></div>
       <div class="toast" id="toast" hidden><span id="toastT"></span><button class="btn" id="undoBtn">Undo</button></div>
     </div>
     <div class="tbl" id="tbl" hidden></div>
@@ -415,6 +447,71 @@ $('colorsModal').onclick=e=>{if(e.target.id==='colorsModal')$('colorsModal').hid
 $('colReset').onclick=()=>{RC={...DEF};try{localStorage.removeItem('ratingColors')}catch(e){}renderColors();legend();refresh()};
 $('colRows').addEventListener('click',e=>{const b=e.target.closest('.sw button');if(!b)return;setColor(+b.closest('.crow').dataset.v,b.dataset.c)});
 $('colRows').addEventListener('change',e=>{if(!e.target.matches('.hex'))return;let h=e.target.value.trim();if(!h.startsWith('#'))h='#'+h;if(/^#[0-9a-fA-F]{6}$/.test(h))setColor(+e.target.closest('.crow').dataset.v,h);else e.target.value=RC[+e.target.closest('.crow').dataset.v]});
+
+/* ---------- survey project setup (prototype) ---------- */
+const ROLES=[['facilities_manager','Facilities manager'],['space_planner','Space planner'],['consultant','Consultant']];
+let projects=[{name:'YSC 1st Floor FCA 2027',status:'Active',due:'2027-03-31',rooms:353,comps:2,team:3}];
+let P=null;const openB=new Set(),openU=new Set();
+function newDraft(){return{name:'',status:'Draft',start:new Date().toLocaleDateString('en-CA'),due:'',loc:{},plan:true,
+  comp:{arch:{on:true,req:true,items:null,vis:null},mep:{on:false,req:true,items:null,vis:null},ffe:{on:false,req:false,items:null,vis:null},sign:{on:false,req:false,items:null,vis:null}},
+  team:[['lead.surveyor@ynhh.org','Project lead'],['vendor@consultant.com','Consultant']]}}
+const TPLS={...TPL,sign:{name:'Signage and wayfinding (custom example)',items:[['roomsign','Room ID sign','SG-01'],['dirsign','Directional sign','SG-02'],['evac','Evacuation map','SG-03']]}};
+const keyB=b=>'b:'+b,keyU=(b,u)=>'u:'+b+'|'+u,keyR=id=>'r:'+id;
+function eff(chain){let v=false;for(const k of chain)if(P.loc[k]!==undefined)v=P.loc[k];return v}
+function chainOf(r){return[keyB(r.bldg),keyU(r.bldg,r.unit||'No unit'),keyR(r.id)]}
+function toggleKey(k,parentChain){const cur=P.loc[k]!==undefined?P.loc[k]:eff(parentChain);const next=!cur;if(next===eff(parentChain))delete P.loc[k];else P.loc[k]=next;renderProj()}
+function scopeRooms(){return rooms.filter(r=>eff(chainOf(r)))}
+function renderProj(){
+  const sr=scopeRooms();const items=Object.entries(P.comp).filter(([k,c])=>c.on).reduce((n,[k,c])=>n+(c.items?c.items.size:TPLS[k].items.length),0);
+  $('projSum').textContent=`${sr.length} rooms · ${new Set(sr.map(r=>r.bldg)).size} buildings · ${items} components per room · ${P.team.length} people`;
+  const blds=Object.keys(BLD);
+  let tree='';for(const b of blds){const bc=[keyB(b)];const bon=eff(bc);const n=sr.filter(r=>r.bldg===b).length;const tot=rooms.filter(r=>r.bldg===b).length;
+    tree+=`<div class="trow"><button class="exp" data-eb="${esc(b)}" aria-label="Expand">${openB.has(b)?'▾':'▸'}</button><input type="checkbox" class="chk" data-k="${esc(keyB(b))}" data-p="" ${bon?'checked':''} aria-label="${esc(BLD[b])}"><b>${esc(BLD[b])}</b><span class="n">${n} of ${tot} rooms</span></div>`;
+    if(openB.has(b)){const units={};rooms.filter(r=>r.bldg===b).forEach(r=>(units[r.unit||'No unit']=units[r.unit||'No unit']||[]).push(r));
+      for(const[u,rs]of Object.entries(units).sort()){const uk=keyU(b,u);const uon=eff([keyB(b),uk]);
+        tree+=`<div class="trow" style="padding-left:36px"><button class="exp" data-eu="${esc(uk)}">${openU.has(uk)?'▾':'▸'}</button><input type="checkbox" class="chk" data-k="${esc(uk)}" data-p="${esc(keyB(b))}" ${uon?'checked':''} aria-label="${esc(u)}">${esc(u.replace(/^Suite /,''))}<span class="n">${rs.filter(r=>eff(chainOf(r))).length}/${rs.length}</span></div>`;
+        if(openU.has(uk))for(const r of rs.slice(0,40))tree+=`<div class="trow" style="padding-left:84px"><input type="checkbox" class="chk" data-k="${esc(keyR(r.id))}" data-p="${esc(keyB(b))},${esc(uk)}" ${eff(chainOf(r))?'checked':''} aria-label="${esc(r.num)}">${esc(r.num)} · ${esc(r.name)}<span class="n">${esc(r.type)}</span></div>`;
+      }}}
+  const comps=Object.entries(P.comp).map(([k,c])=>{const t=TPLS[k];const vis=c.vis;const sees=code=>!vis||vis.has(code);
+    return `<div class="comp"><div class="top"><b>${esc(t.name)}</b>${c.on?`<label class="sub" style="display:flex;gap:6px;align-items:center">Required <span class="tgl"><input type="checkbox" data-req="${k}" ${c.req?'checked':''} aria-label="Required"><span></span></span></label>`:''}<span class="tgl"><input type="checkbox" data-on="${k}" ${c.on?'checked':''} aria-label="Assess ${esc(t.name)}"><span></span></span></div>
+    ${c.on?`<div class="sub" style="margin-top:6px">Visible to ${vis?ROLES.filter(([c])=>sees(c)).map(x=>x[1]).join(', ')||'admins only':'every role'}</div><div class="vis">${ROLES.map(([code,l])=>`<button data-vis="${k}" data-r="${code}" class="${sees(code)?'on':''}">${sees(code)?'👁 ':''}${l}</button>`).join('')}</div>
+    <div class="items">${t.items.map(([ik,n,code])=>`<label><input type="checkbox" class="chk" data-it="${k}" data-ik="${ik}" ${!c.items||c.items.has(ik)?'checked':''}>${esc(n)} <span class="code">${code}</span></label>`).join('')}</div>`:''}</div>`}).join('');
+  $('projBody').innerHTML=`
+  <div class="psec"><h4>1. Details</h4>
+    <div class="frow"><label for="pName">Name</label><input class="inp" id="pName" value="${esc(P.name)}" placeholder="e.g. YSC 1st Floor FCA 2027"></div>
+    <div class="frow"><label>Status</label><div class="seg" id="pStatus">${['Draft','Active','Closed'].map(x=>`<button class="${P.status===x?'on':''}">${x}</button>`).join('')}</div></div>
+    <div class="frow"><label for="pStart">Start</label><input class="inp" type="date" id="pStart" value="${P.start}" style="flex:0 1 180px"><label for="pDue">Due</label><input class="inp" type="date" id="pDue" value="${P.due}" style="flex:0 1 180px"></div></div>
+  <div class="psec"><h4>2. Locations: tick a building or unit to include everything in it; untick a room to leave it out</h4><div class="tree">${tree}</div></div>
+  <div class="psec"><h4>3. Floor plans</h4><div class="trow" style="background:var(--panel2);border-radius:10px"><span>YSC 1st floor, sheet BP_01 · DXF room tags</span><span class="n">${sr.length?'covers the chosen floors':'no floors chosen yet'}</span><span class="tgl" style="margin-left:12px"><input type="checkbox" id="pPlan" ${P.plan&&sr.length?'checked':''} ${sr.length?'':'disabled'} aria-label="Use this plan"><span></span></span></div></div>
+  <div class="psec"><h4>4. Components to assess, and which roles see each one</h4>${comps}<p class="note">Admins always see everything. Who may change visibility is a role permission the admin controls.</p></div>
+  <div class="psec"><h4>5. Team</h4><div class="tree">${P.team.map(([e,r],i)=>`<div class="trow">${esc(e)}<span class="n">${esc(r)}</span><button class="btn" data-rm="${i}" style="color:var(--r1)">Remove</button></div>`).join('')}</div>
+    <div class="frow" style="margin-top:8px"><input class="inp" id="pEmail" placeholder="Email" type="email"><select class="sel" id="pRole"><option>Surveyor</option><option>Consultant</option><option>Reviewer</option><option>Project lead</option></select><button class="btn" id="pAdd">Add</button></div></div>`;
+}
+function renderProjects(){$('projList').innerHTML=projects.map((p,i)=>`<button class="row projrow" data-pi="${i}"><span class="t">${esc(p.name)}</span><span class="sub">${esc(p.status)} · ${p.rooms} rooms${p.due?' · due '+esc(p.due):''}</span></button>`).join('')}
+$('newProj').onclick=()=>{P=newDraft();$('projTitle').textContent='New survey project';renderProj();$('projModal').hidden=false};
+$('projList').onclick=e=>{const b=e.target.closest('[data-pi]');if(!b)return;P=newDraft();const p=projects[+b.dataset.pi];P.name=p.name;P.status=p.status;P.due=p.due;P.loc[keyB('YNHH_YSC South Pavilion')]=true;P.comp.mep.on=true;P.comp.ffe.on=true;P.comp.ffe.vis=new Set(['space_planner']);$('projTitle').textContent='Edit project';renderProj();$('projModal').hidden=false};
+$('projCancel').onclick=()=>$('projModal').hidden=true;
+$('projModal').addEventListener('click',e=>{
+  if(e.target.id==='projModal'){$('projModal').hidden=true;return}
+  const eb=e.target.closest('[data-eb]');if(eb){const b=eb.dataset.eb;openB.has(b)?openB.delete(b):openB.add(b);renderProj();return}
+  const eu=e.target.closest('[data-eu]');if(eu){const u=eu.dataset.eu;openU.has(u)?openU.delete(u):openU.add(u);renderProj();return}
+  const st=e.target.closest('#pStatus button');if(st){P.status=st.textContent;renderProj();return}
+  const vb=e.target.closest('[data-vis]');if(vb){const c=P.comp[vb.dataset.vis];const set=c.vis?new Set(c.vis):new Set(ROLES.map(r=>r[0]));set.has(vb.dataset.r)?set.delete(vb.dataset.r):set.add(vb.dataset.r);c.vis=set.size===ROLES.length?null:set;renderProj();return}
+  const rm=e.target.closest('[data-rm]');if(rm){P.team.splice(+rm.dataset.rm,1);renderProj();return}
+  if(e.target.id==='pAdd'){const em=$('pEmail').value.trim();if(em.includes('@')){P.team.push([em,$('pRole').value]);renderProj()}else flash('Enter an email address');return}
+});
+$('projModal').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.k!==undefined){toggleKey(t.dataset.k,t.dataset.p?t.dataset.p.split(','):[]);return}
+  if(t.dataset.on){const c=P.comp[t.dataset.on];c.on=t.checked;renderProj();return}
+  if(t.dataset.req){P.comp[t.dataset.req].req=t.checked;return}
+  if(t.dataset.it){const c=P.comp[t.dataset.it],all=TPLS[t.dataset.it].items.map(i=>i[0]);const s=c.items?new Set(c.items):new Set(all);t.checked?s.add(t.dataset.ik):s.delete(t.dataset.ik);c.items=s.size===all.length?null:s;renderProj();return}
+  if(t.id==='pPlan')P.plan=t.checked;
+});
+$('projModal').addEventListener('input',e=>{if(e.target.id==='pName')P.name=e.target.value;if(e.target.id==='pStart')P.start=e.target.value;if(e.target.id==='pDue')P.due=e.target.value});
+$('projSave').onclick=()=>{const sr=scopeRooms();if(!P.name.trim())return flash('Name the project first');if(!sr.length)return flash('Choose at least one location');
+  const i=projects.findIndex(p=>p.name===P.name);const rec={name:P.name.trim(),status:P.status,due:P.due,rooms:sr.length};if(i>=0)projects[i]=rec;else projects.push(rec);
+  renderProjects();$('projModal').hidden=true;showToast(`Saved "${rec.name}" · ${sr.length} rooms`)};
+renderProjects();
 load();
 }
 </script>
