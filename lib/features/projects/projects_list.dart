@@ -61,7 +61,7 @@ class ProjectsList extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  svc.canSetUp ? 'No projects yet. Set one up to choose locations, plans, components and team.' : 'No projects assigned to you yet.',
+                  svc.canSetUp ? 'No projects yet. Tap "New survey project" above, then follow the steps to choose locations, floor plans, components and team.' : 'No projects assigned to you yet.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: CupertinoColors.secondaryLabel.resolveFrom(context)),
                 ),
@@ -124,10 +124,10 @@ class _ProjectHomeState extends ConsumerState<ProjectHome> {
     final canEdit = ref.read(projectServiceProvider).canSetUp;
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        leading: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (Navigator.of(context).canPop()) const CupertinoNavigationBarBackButton(),
-          const SidebarToggle(),
-        ]),
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [if (Navigator.of(context).canPop()) const CupertinoNavigationBarBackButton(), const SidebarToggle()],
+        ),
         middle: Text(p.name),
         trailing: canEdit
             ? CupertinoButton(

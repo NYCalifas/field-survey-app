@@ -29,8 +29,12 @@ class _ProjectSetupScreenState extends ConsumerState<ProjectSetupScreen> {
   @override
   void initState() {
     super.initState();
+    _name.addListener(_onName);
     _load();
   }
+
+  // Keeps the step guide check marks current while typing the name.
+  void _onName() => setState(() {});
 
   Future<void> _load() async {
     final svc = ref.read(projectServiceProvider), repo = ref.read(repoProvider);
@@ -106,97 +110,132 @@ class _ProjectSetupScreenState extends ConsumerState<ProjectSetupScreen> {
         ),
       ),
       child: SafeArea(
-        child: ListView(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            child: Text('$_roomCount rooms on $_floorCount floor${_floorCount == 1 ? '' : 's'} · $itemCount components per room · ${d.members.length} team member${d.members.length == 1 ? '' : 's'}',
-                style: TextStyle(color: secondary)),
-          ),
-          CupertinoListSection.insetGrouped(
-            header: const Text('1. Details'),
-            children: [
-              CupertinoTextFormFieldRow(controller: _name, prefix: const Text('Name'), placeholder: 'e.g. YSC 1st Floor FCA 2027'),
-              CupertinoTextFormFieldRow(controller: _desc, prefix: const Text('Notes'), placeholder: 'Purpose, scope, instructions', maxLines: 3, minLines: 1),
-              CupertinoListTile(
-                title: const Text('Status'),
-                trailing: CupertinoSlidingSegmentedControl<String>(
-                  groupValue: d.status,
-                  children: const {'draft': Text('Draft'), 'active': Text('Active'), 'closed': Text('Closed')},
-                  onValueChanged: (v) => setState(() => d.status = v ?? d.status),
-                ),
+        child: ListView(
+          children: [
+            _Guide(
+              steps: [
+                ('Name the project and set Status to Active', _name.text.trim().isNotEmpty && d.status == 'active'),
+                ('Choose locations, then tap Done', _roomCount > 0),
+                ('Check the floor plans (added automatically)', _plans.isNotEmpty && d.planIds.isNotEmpty),
+                ('Turn on the components to assess', d.components.isNotEmpty),
+                ('Add your team (optional)', d.members.isNotEmpty),
+                ('Tap Save, then open the project from Projects › Active', false),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: Text(
+                '$_roomCount rooms on $_floorCount floor${_floorCount == 1 ? '' : 's'} · $itemCount components per room · ${d.members.length} team member${d.members.length == 1 ? '' : 's'}',
+                style: TextStyle(color: secondary),
               ),
-              _dateRow('Start', d.startDate, (v) => d.startDate = v),
-              _dateRow('Due', d.dueDate, (v) => d.dueDate = v),
-            ],
-          ),
-          CupertinoListSection.insetGrouped(
-            header: const Text('2. Locations'),
-            footer: const Text('Pick sites, buildings, floors, units or rooms. Everything below a ticked level is included.'),
-            children: [
-              CupertinoListTile(
-                leading: const Icon(CupertinoIcons.building_2_fill),
-                title: Text(_roomCount == 0 ? 'Choose locations' : '$_roomCount rooms selected'),
-                subtitle: Text('${d.locations.values.where((v) => v).length} included, ${d.locations.values.where((v) => !v).length} left out'),
-                trailing: const CupertinoListTileChevron(),
-                onTap: () async {
-                  await Navigator.of(context).push(CupertinoPageRoute(builder: (_) => LocationPicker(draft: d)));
-                  await _refreshScope();
-                },
-              ),
-            ],
-          ),
-          CupertinoListSection.insetGrouped(
-            header: const Text('3. Floor plans'),
-            footer: Text(_plans.isEmpty ? 'No imported plans cover these floors yet. Surveyors use the room list until one is added.' : 'Plans covering the chosen floors are added automatically.'),
-            children: [
-              for (final p in _plans)
-                CupertinoListTile(
-                  leading: const Icon(CupertinoIcons.map),
-                  title: Text(p.name),
-                  subtitle: Text('${p.source == 'ifc' ? 'IFC room outlines' : 'DXF room tags'} · version ${p.version}'),
-                  trailing: CupertinoSwitch(value: d.planIds.contains(p.id), onChanged: (v) => setState(() => v ? d.planIds.add(p.id) : d.planIds.remove(p.id))),
+            ),
+            CupertinoListSection.insetGrouped(
+              header: _header('1. Details', _name.text.trim().isNotEmpty),
+              children: [
+                CupertinoTextFormFieldRow(controller: _name, prefix: const Text('Name'), placeholder: 'e.g. YSC 1st Floor FCA 2027'),
+                CupertinoTextFormFieldRow(
+                  controller: _desc,
+                  prefix: const Text('Notes'),
+                  placeholder: 'Purpose, scope, instructions',
+                  maxLines: 3,
+                  minLines: 1,
                 ),
-              if (_plans.isEmpty) const CupertinoListTile(title: Text('None')),
-            ],
-          ),
-          CupertinoListSection.insetGrouped(
-            header: const Text('4. Components to assess'),
-            footer: const Text('Turn on a template, then expand it to choose only some items. Required templates must be finished before a room counts as done.'),
-            children: [for (final (t, cats) in _templates) ..._templateRows(d, t, cats)],
-          ),
-          CupertinoListSection.insetGrouped(
-            header: const Text('5. Team'),
-            footer: const Text('Consultants only see this project\'s locations. Accounts are still created by the admin.'),
-            children: [
-              for (var i = 0; i < d.members.length; i++)
                 CupertinoListTile(
-                  leading: const Icon(CupertinoIcons.person_crop_circle),
-                  title: Text(d.members[i].$1),
-                  subtitle: Text(_roleLabel(d.members[i].$2)),
-                  trailing: CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () => setState(() => d.members.removeAt(i)),
-                    child: const Icon(CupertinoIcons.minus_circle, color: CupertinoColors.systemRed, semanticLabel: 'Remove'),
+                  title: const Text('Status'),
+                  trailing: CupertinoSlidingSegmentedControl<String>(
+                    groupValue: d.status,
+                    children: const {'draft': Text('Draft'), 'active': Text('Active'), 'closed': Text('Closed')},
+                    onValueChanged: (v) => setState(() => d.status = v ?? d.status),
                   ),
                 ),
-              CupertinoListTile(
-                leading: const Icon(CupertinoIcons.person_add),
-                title: const Text('Add person'),
-                onTap: _addMember,
+                _dateRow('Start', d.startDate, (v) => d.startDate = v),
+                _dateRow('Due', d.dueDate, (v) => d.dueDate = v),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: _header('2. Locations', _roomCount > 0),
+              footer: const Text('Pick sites, buildings, floors, units or rooms. Everything below a ticked level is included.'),
+              children: [
+                CupertinoListTile(
+                  leading: const Icon(CupertinoIcons.building_2_fill),
+                  title: Text(_roomCount == 0 ? 'Choose locations' : '$_roomCount rooms selected'),
+                  subtitle: Text('${d.locations.values.where((v) => v).length} included, ${d.locations.values.where((v) => !v).length} left out'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      CupertinoPageRoute(
+                        settings: const RouteSettings(name: LocationPicker.routeName),
+                        builder: (_) => LocationPicker(
+                          draft: d,
+                          countRooms: () async => (await _resolveDraft(d, await ref.read(dbProvider).select(ref.read(dbProvider).rooms).get())).length,
+                        ),
+                      ),
+                    );
+                    await _refreshScope();
+                  },
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: _header('3. Floor plans', d.planIds.isNotEmpty),
+              footer: Text(
+                _plans.isEmpty
+                    ? 'No imported plans cover these floors yet. Surveyors use the room list until one is added.'
+                    : 'Plans covering the chosen floors are added automatically.',
               ),
-            ],
-          ),
-          if (widget.projectId != null)
-            CupertinoListSection.insetGrouped(children: [
-              CupertinoListTile(
-                leading: const Icon(CupertinoIcons.doc_on_doc),
-                title: const Text('Copy for the next survey cycle'),
-                subtitle: const Text('Same scope and team, new Draft project, no results'),
-                onTap: _copy,
+              children: [
+                for (final p in _plans)
+                  CupertinoListTile(
+                    leading: const Icon(CupertinoIcons.map),
+                    title: Text(p.name),
+                    subtitle: Text('${p.source == 'ifc' ? 'IFC room outlines' : 'DXF room tags'} · version ${p.version}'),
+                    trailing: CupertinoSwitch(
+                      value: d.planIds.contains(p.id),
+                      onChanged: (v) => setState(() => v ? d.planIds.add(p.id) : d.planIds.remove(p.id)),
+                    ),
+                  ),
+                if (_plans.isEmpty) const CupertinoListTile(title: Text('None')),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: _header('4. Components to assess', d.components.isNotEmpty),
+              footer: const Text(
+                'Turn on a template, then expand it to choose only some items. Required templates must be finished before a room counts as done.',
               ),
-            ]),
-          const SizedBox(height: 24),
-        ]),
+              children: [for (final (t, cats) in _templates) ..._templateRows(d, t, cats)],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: _header('5. Team', d.members.isNotEmpty),
+              footer: const Text('Consultants only see this project\'s locations. Accounts are still created by the admin.'),
+              children: [
+                for (var i = 0; i < d.members.length; i++)
+                  CupertinoListTile(
+                    leading: const Icon(CupertinoIcons.person_crop_circle),
+                    title: Text(d.members[i].$1),
+                    subtitle: Text(_roleLabel(d.members[i].$2)),
+                    trailing: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () => setState(() => d.members.removeAt(i)),
+                      child: const Icon(CupertinoIcons.minus_circle, color: CupertinoColors.systemRed, semanticLabel: 'Remove'),
+                    ),
+                  ),
+                CupertinoListTile(leading: const Icon(CupertinoIcons.person_add), title: const Text('Add person'), onTap: _addMember),
+              ],
+            ),
+            if (widget.projectId != null)
+              CupertinoListSection.insetGrouped(
+                children: [
+                  CupertinoListTile(
+                    leading: const Icon(CupertinoIcons.doc_on_doc),
+                    title: const Text('Copy for the next survey cycle'),
+                    subtitle: const Text('Same scope and team, new Draft project, no results'),
+                    onTap: _copy,
+                  ),
+                ],
+              ),
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }
@@ -209,7 +248,11 @@ class _ProjectSetupScreenState extends ConsumerState<ProjectSetupScreen> {
     return [
       CupertinoListTile(
         title: Text(t.name),
-        subtitle: Text(!on ? 'Not assessed' : '${chosen?.length ?? items.length} of ${items.length} items${d.requiredTemplates.contains(t.templateKey) ? ' · required' : ' · optional'}${t.optionalPack ? ' · optional pack' : ''}'),
+        subtitle: Text(
+          !on
+              ? 'Not assessed'
+              : '${chosen?.length ?? items.length} of ${items.length} items${d.requiredTemplates.contains(t.templateKey) ? ' · required' : ' · optional'}${t.optionalPack ? ' · optional pack' : ''}',
+        ),
         leading: GestureDetector(
           onTap: on ? () => setState(() => open ? _expanded.remove(t.templateKey) : _expanded.add(t.templateKey)) : null,
           child: Icon(open ? CupertinoIcons.chevron_down : CupertinoIcons.chevron_right, size: 18, color: on ? null : CupertinoColors.systemGrey3),
@@ -265,77 +308,108 @@ class _ProjectSetupScreenState extends ConsumerState<ProjectSetupScreen> {
     bool sees(Role r) => vis == null || vis.contains(r.code);
     return Padding(
       padding: const EdgeInsets.fromLTRB(48, 6, 14, 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(vis == null ? 'Visible to every role' : 'Visible to ${roles.where(sees).map((r) => r.label).join(', ')}${vis.isEmpty ? 'admins only' : ''}',
-            style: TextStyle(fontSize: 13, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
-        const SizedBox(height: 6),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final r in roles)
-            Semantics(
-              button: true,
-              selected: sees(r),
-              label: '${r.label} sees ${t.name}',
-              child: GestureDetector(
-                onTap: !canEdit
-                    ? null
-                    : () => setState(() {
-                          final set = vis == null ? roles.map((x) => x.code).toSet() : {...vis};
-                          sees(r) ? set.remove(r.code) : set.add(r.code);
-                          if (set.length == roles.length) {
-                            d.visibility.remove(t.templateKey);
-                          } else {
-                            d.visibility[t.templateKey] = set;
-                          }
-                        }),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 36),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: sees(r) ? CupertinoColors.activeBlue.withValues(alpha: canEdit ? 1 : .5) : CupertinoColors.tertiarySystemFill.resolveFrom(context),
-                    borderRadius: BorderRadius.circular(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            vis == null ? 'Visible to every role' : 'Visible to ${roles.where(sees).map((r) => r.label).join(', ')}${vis.isEmpty ? 'admins only' : ''}',
+            style: TextStyle(fontSize: 13, color: CupertinoColors.secondaryLabel.resolveFrom(context)),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final r in roles)
+                Semantics(
+                  button: true,
+                  selected: sees(r),
+                  label: '${r.label} sees ${t.name}',
+                  child: GestureDetector(
+                    onTap: !canEdit
+                        ? null
+                        : () => setState(() {
+                            final set = vis == null ? roles.map((x) => x.code).toSet() : {...vis};
+                            sees(r) ? set.remove(r.code) : set.add(r.code);
+                            if (set.length == roles.length) {
+                              d.visibility.remove(t.templateKey);
+                            } else {
+                              d.visibility[t.templateKey] = set;
+                            }
+                          }),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: sees(r)
+                            ? CupertinoColors.activeBlue.withValues(alpha: canEdit ? 1 : .5)
+                            : CupertinoColors.tertiarySystemFill.resolveFrom(context),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(sees(r) ? CupertinoIcons.eye : CupertinoIcons.eye_slash, size: 15, color: sees(r) ? CupertinoColors.white : null),
+                          const SizedBox(width: 5),
+                          Text(r.label, style: TextStyle(fontSize: 13, color: sees(r) ? CupertinoColors.white : null)),
+                        ],
+                      ),
+                    ),
                   ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(sees(r) ? CupertinoIcons.eye : CupertinoIcons.eye_slash, size: 15, color: sees(r) ? CupertinoColors.white : null),
-                    const SizedBox(width: 5),
-                    Text(r.label, style: TextStyle(fontSize: 13, color: sees(r) ? CupertinoColors.white : null)),
-                  ]),
                 ),
+            ],
+          ),
+          if (!canEdit)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                'Only roles allowed by the admin can change this.',
+                style: TextStyle(fontSize: 12, color: CupertinoColors.secondaryLabel.resolveFrom(context)),
               ),
             ),
-        ]),
-        if (!canEdit) Padding(padding: const EdgeInsets.only(top: 4), child: Text('Only roles allowed by the admin can change this.', style: TextStyle(fontSize: 12, color: CupertinoColors.secondaryLabel.resolveFrom(context)))),
-      ]),
+        ],
+      ),
     );
   }
 
   Widget _dateRow(String label, DateTime? value, ValueChanged<DateTime?> set) => CupertinoListTile(
-        title: Text(label),
-        additionalInfo: Text(value == null ? 'None' : DateFormat.yMMMd().format(value)),
-        trailing: const CupertinoListTileChevron(),
-        onTap: () => showCupertinoModalPopup<void>(
-          context: context,
-          builder: (c) => CupertinoPopupSurface(
-            child: SizedBox(
-              height: 300,
-              child: Column(children: [
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+    title: Text(label),
+    additionalInfo: Text(value == null ? 'None' : DateFormat.yMMMd().format(value)),
+    trailing: const CupertinoListTileChevron(),
+    onTap: () => showCupertinoModalPopup<void>(
+      context: context,
+      builder: (c) => CupertinoPopupSurface(
+        child: SizedBox(
+          height: 300,
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
                   CupertinoButton(onPressed: () => setState(() => set(null)), child: const Text('Clear')),
                   CupertinoButton(onPressed: () => Navigator.pop(c), child: const Text('Done')),
-                ]),
-                Expanded(
-                  child: CupertinoDatePicker(
-                    mode: CupertinoDatePickerMode.date,
-                    initialDateTime: value ?? DateTime.now(),
-                    onDateTimeChanged: (v) => setState(() => set(v)),
-                  ),
+                ],
+              ),
+              Expanded(
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.date,
+                  initialDateTime: value ?? DateTime.now(),
+                  onDateTimeChanged: (v) => setState(() => set(v)),
                 ),
-              ]),
-            ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 
-  static String _roleLabel(String r) => switch (r) { 'lead' => 'Project lead', 'consultant' => 'Consultant', 'reviewer' => 'Reviewer', _ => 'Surveyor' };
+  static String _roleLabel(String r) => switch (r) {
+    'lead' => 'Project lead',
+    'consultant' => 'Consultant',
+    'reviewer' => 'Reviewer',
+    _ => 'Surveyor',
+  };
 
   Future<void> _addMember() async {
     final email = TextEditingController();
@@ -345,16 +419,18 @@ class _ProjectSetupScreenState extends ConsumerState<ProjectSetupScreen> {
       builder: (c) => StatefulBuilder(
         builder: (c, setLocal) => CupertinoAlertDialog(
           title: const Text('Add person'),
-          content: Column(children: [
-            const SizedBox(height: 8),
-            CupertinoTextField(controller: email, placeholder: 'Email', keyboardType: TextInputType.emailAddress, autocorrect: false),
-            const SizedBox(height: 8),
-            CupertinoSlidingSegmentedControl<String>(
-              groupValue: role,
-              children: const {'lead': Text('Lead'), 'surveyor': Text('Surveyor'), 'consultant': Text('Consultant'), 'reviewer': Text('Reviewer')},
-              onValueChanged: (v) => setLocal(() => role = v ?? role),
-            ),
-          ]),
+          content: Column(
+            children: [
+              const SizedBox(height: 8),
+              CupertinoTextField(controller: email, placeholder: 'Email', keyboardType: TextInputType.emailAddress, autocorrect: false),
+              const SizedBox(height: 8),
+              CupertinoSlidingSegmentedControl<String>(
+                groupValue: role,
+                children: const {'lead': Text('Lead'), 'surveyor': Text('Surveyor'), 'consultant': Text('Consultant'), 'reviewer': Text('Reviewer')},
+                onValueChanged: (v) => setLocal(() => role = v ?? role),
+              ),
+            ],
+          ),
           actions: [
             CupertinoDialogAction(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
             CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(c, true), child: const Text('Add')),
@@ -367,7 +443,9 @@ class _ProjectSetupScreenState extends ConsumerState<ProjectSetupScreen> {
   }
 
   Future<void> _save() async {
-    final d = _d!..name = _name.text..description = _desc.text.trim().isEmpty ? null : _desc.text.trim();
+    final d = _d!
+      ..name = _name.text
+      ..description = _desc.text.trim().isEmpty ? null : _desc.text.trim();
     if (d.name.trim().isEmpty) {
       await _alert('Name the project first');
       return;
@@ -383,6 +461,19 @@ class _ProjectSetupScreenState extends ConsumerState<ProjectSetupScreen> {
     setState(() => _saving = true);
     try {
       await ref.read(projectServiceProvider).save(d);
+      if (!mounted) return;
+      await showCupertinoDialog<void>(
+        context: context,
+        builder: (c) => CupertinoAlertDialog(
+          title: const Text('Project saved'),
+          content: Text(
+            d.status == 'active'
+                ? 'To start surveying, open Projects › Active, tap "${d.name}", then pick a floor.'
+                : 'It is saved as ${d.status == 'draft' ? 'a Draft' : 'Closed'}. Set Status to Active when it is ready, so surveyors see it under Projects › Active.',
+          ),
+          actions: [CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.pop(c), child: const Text('OK'))],
+        ),
+      );
       if (mounted) Navigator.pop(context);
     } catch (e) {
       await _alert('$e');
@@ -398,6 +489,62 @@ class _ProjectSetupScreenState extends ConsumerState<ProjectSetupScreen> {
   }
 
   Future<void> _alert(String msg) => showCupertinoDialog(
-      context: context,
-      builder: (c) => CupertinoAlertDialog(title: Text(msg), actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(c), child: const Text('OK'))]));
+    context: context,
+    builder: (c) => CupertinoAlertDialog(
+      title: Text(msg),
+      actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
+    ),
+  );
+}
+
+/// Section header with a check mark once the step is filled in.
+Widget _header(String text, bool done) => Row(
+  children: [
+    Text(text),
+    if (done) ...[const SizedBox(width: 6), const Icon(CupertinoIcons.check_mark_circled_solid, size: 16, color: CupertinoColors.systemGreen)],
+  ],
+);
+
+/// "How to set up a project": the steps in order, ticked as they are done.
+class _Guide extends StatelessWidget {
+  const _Guide({required this.steps});
+  final List<(String, bool)> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: CupertinoColors.activeBlue.withValues(alpha: .08), borderRadius: BorderRadius.circular(12)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('How to set up a project', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+          const SizedBox(height: 8),
+          for (final (i, (text, done)) in steps.indexed)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 24,
+                    child: done
+                        ? const Icon(CupertinoIcons.check_mark_circled_solid, size: 18, color: CupertinoColors.systemGreen)
+                        : Text(
+                            '${i + 1}.',
+                            style: TextStyle(color: secondary, fontWeight: FontWeight.w600),
+                          ),
+                  ),
+                  Expanded(
+                    child: Text(text, style: TextStyle(color: done ? secondary : null)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
