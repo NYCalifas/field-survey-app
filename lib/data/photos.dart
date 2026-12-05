@@ -18,7 +18,7 @@ Directory photoDirectory = Directory('${Directory.systemTemp.path}/field_survey_
 /// The device file for a photo, or null when this device only has the server copy.
 File? photoFile(Photo p) => p.localPath.isEmpty ? null : File('${photoDirectory.path}/${p.localPath}');
 
-/// Longest side after resizing; keeps photos around 300-500 KB.
+/// Longest side after resizing; keeps photos around 120-200 KB.
 const photoMaxSide = 1024;
 
 /// Location parts used in the standard photo name.
