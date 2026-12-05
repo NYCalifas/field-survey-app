@@ -19,7 +19,7 @@ Directory photoDirectory = Directory('${Directory.systemTemp.path}/field_survey_
 File? photoFile(Photo p) => p.localPath.isEmpty ? null : File('${photoDirectory.path}/${p.localPath}');
 
 /// Longest side after resizing; keeps photos around 300-500 KB.
-const photoMaxSide = 1600;
+const photoMaxSide = 1024;
 
 /// Location parts used in the standard photo name.
 class PhotoNameParts {
@@ -46,7 +46,7 @@ String standardPhotoName(PhotoNameParts p, int seq) {
     im = im.width >= im.height ? img.copyResize(im, width: photoMaxSide) : img.copyResize(im, height: photoMaxSide);
   }
   im.exif = img.ExifData();
-  return (img.encodeJpg(im, quality: 82), im.width, im.height);
+  return (img.encodeJpg(im, quality: 75), im.width, im.height);
 }
 
 class PhotoRepo {

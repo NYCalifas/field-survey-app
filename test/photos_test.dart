@@ -28,7 +28,7 @@ void main() {
     final big = img.Image(width: 4000, height: 3000);
     big.exif.imageIfd['Make'] = 'TestCam';
     final (jpeg, w, h) = preparePhoto(img.encodeJpg(big));
-    expect((w, h), (photoMaxSide, 1200));
+    expect((w, h), (photoMaxSide, 768));
     final back = img.decodeJpg(Uint8List.fromList(jpeg))!;
     expect(back.exif.imageIfd.isEmpty, isTrue);
   });
