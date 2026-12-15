@@ -9,17 +9,17 @@ import '../notes.dart';
 import '../photos.dart';
 
 const observationColumns = [
-  'Site', 'Building Code', 'Building', 'Floor', 'Unit', 'Room ID', 'Room Number', 'Room Name', 'Room Type',
+  'Site', 'Building Code', 'Building', 'Floor', 'Unit', 'sfs_room_id', 'Room Number', 'Room Name', 'Room Type',
   'Survey', 'Survey Status', 'Template', 'Template Version', 'Category', 'Item Key', 'Item', 'UNIFORMAT',
   'Rating', 'Rating Label', 'Priority', 'Estimated Cost', 'Note', 'Updated (UTC)', 'Updated By Device',
 ];
 
 const photoColumns = [
-  'Standard Name', 'Site', 'Building Code', 'Floor', 'Room Number', 'Room ID', 'Survey', 'Component', 'Caption', 'Taken By', 'Taken (UTC)',
+  'Standard Name', 'Site', 'Building Code', 'Floor', 'Room Number', 'sfs_room_id', 'Survey', 'Component', 'Caption', 'Taken By', 'Taken (UTC)',
 ];
 
 const noteColumns = [
-  'Site', 'Building Code', 'Floor', 'Room Number', 'Room ID', 'Room Name', 'Survey', 'About', 'Note', 'Author', 'Added (UTC)',
+  'Site', 'Building Code', 'Floor', 'Room Number', 'sfs_room_id', 'Room Name', 'Survey', 'About', 'Note', 'Author', 'Added (UTC)',
 ];
 
 class ExcelExporter {
