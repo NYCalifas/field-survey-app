@@ -525,7 +525,8 @@ IfcPlanResult convertIfcToPlans(String text, List<DxfRoomRef> rooms) {
     if (e.$1 == 'IFCSPACE') {
       final number = _text(e.$2[2]) ?? '';
       final long = _text(e.$2[7]) ?? '';
-      if (long == 'Area' || number.isEmpty) continue; // Revit area-plan boundaries, not rooms
+      // Revit area-plan objects (gross/area boundaries), not rooms.
+      if (number.isEmpty || long == 'Area' || number.startsWith('Area:') || long.toLowerCase().contains('gross')) continue;
       final fp = ifc.productFootprints(e.$2);
       if (fp.isEmpty) continue;
       found++;
