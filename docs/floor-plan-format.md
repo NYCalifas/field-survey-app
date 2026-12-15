@@ -30,7 +30,7 @@ every floor that has a room on it.
 | Source | Room link | Outline | Tool |
 |---|---|---|---|
 | `dxf-tags` | Room tag text = Starfish Room Number (99.6% on YSC 1st floor) | none | `tools/dxf_to_plan.py` |
-| `ifc` (planned) | Revit parameter `sfs_room_id` = Starfish Room ID (exact) | IfcSpace footprint | IfcOpenShell script, to be written when the export arrives |
+| `ifc` | Revit parameter `sfs_room_id` = Starfish Room ID when exported (Revit property sets on), else IfcSpace.Name = Starfish Room Number | IfcSpace footprint (extrusion profile or bottom face of a brep); walls/columns as background; one plan per storey, units inches | `lib/data/import/ifc_plan.dart` (on device, Admin › Import floor plan) |
 | `dwg-polylines` (fallback) | Room number text inside each polyline | polyline | not built |
 
 The app treats all three the same: it shades and hit-tests outlines when present

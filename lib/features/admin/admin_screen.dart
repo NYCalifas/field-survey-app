@@ -12,6 +12,7 @@ import 'package:uuid/uuid.dart';
 import '../../data/db.dart';
 import '../../data/export/excel_export.dart';
 import '../../data/import/dxf_plan.dart';
+import '../../data/import/ifc_plan.dart';
 import '../../data/import/starfish_import.dart';
 import '../../data/import/xlsx_reader.dart';
 import '../../domain/session.dart';
@@ -44,7 +45,7 @@ class AdminScreen extends ConsumerWidget {
               CupertinoListTile(
                 leading: const Icon(CupertinoIcons.map),
                 title: const Text('Import floor plan'),
-                subtitle: const Text('Revit sheet exported as DXF (IFC later)'),
+                subtitle: const Text('Revit IFC model (room outlines) or sheet as DXF'),
                 trailing: const CupertinoListTileChevron(),
                 onTap: can('import.base') ? () => _importPlan(context, ref) : null,
               ),
@@ -103,12 +104,16 @@ class AdminScreen extends ConsumerWidget {
   }
 
   Future<void> _importPlan(BuildContext context, WidgetRef ref) async {
-    final f = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['dxf', 'json']);
+    final f = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['ifc', 'dxf', 'json']);
     if (f == null) return;
     final db = ref.read(dbProvider), s = ref.read(sessionProvider);
     final bytes = await f.readAsBytes();
     String text;
     var note = '';
+    if (f.name.toLowerCase().endsWith('.ifc')) {
+      if (context.mounted) await _importIfc(context, ref, f.name, bytes);
+      return;
+    }
     if (f.name.toLowerCase().endsWith('.dxf')) {
       // Convert on the device, matching room tags to the imported Starfish rooms.
       final allRooms = await (db.select(db.rooms)..where((r) => r.retired.equals(false))).get();
@@ -153,6 +158,53 @@ class AdminScreen extends ConsumerWidget {
     if (!context.mounted) return;
     await _alert(context, 'Floor plan imported',
         '${rooms.length} of ${plan.rooms.length} rooms on the plan matched Starfish records, across ${floorIds.length} floor${floorIds.length == 1 ? '' : 's'}.$note');
+  }
+
+  /// Revit IFC: one plan per storey with real room outlines, linked to
+  /// Starfish rooms by sfs_room_id when exported, else by room number.
+  Future<void> _importIfc(BuildContext context, WidgetRef ref, String name, List<int> bytes) async {
+    final db = ref.read(dbProvider), s = ref.read(sessionProvider);
+    final allRooms = await (db.select(db.rooms)..where((r) => r.retired.equals(false))).get();
+    if (allRooms.isEmpty) {
+      if (context.mounted) await _alert(context, 'Import Starfish data first', 'The plan links rooms to Starfish by room number or sfs_room_id.');
+      return;
+    }
+    final refs = [for (final r in allRooms) (sourceRoomId: r.sourceRoomId, number: r.number, name: r.name, floorId: r.floorId)];
+    if (context.mounted) {
+      showCupertinoDialog(
+          context: context,
+          builder: (_) => const CupertinoAlertDialog(
+              title: Text('Reading IFC model…'), content: Padding(padding: EdgeInsets.only(top: 12), child: CupertinoActivityIndicator())));
+    }
+    final text = latin1.decode(bytes, allowInvalid: true);
+    IfcPlanResult res;
+    try {
+      res = await Isolate.run(() => convertIfcToPlans(text, refs));
+    } catch (e) {
+      if (context.mounted) Navigator.of(context).pop();
+      if (context.mounted) await _alert(context, 'Could not read this IFC file', 'Export it from Revit as IFC 2x3 or IFC4 and try again. ($e)');
+      return;
+    }
+    if (context.mounted) Navigator.of(context).pop();
+    if (res.plans.isEmpty) {
+      if (context.mounted) {
+        await _alert(context, 'No matching rooms',
+            'Found ${res.spacesFound} rooms in the model, but none match imported Starfish rooms. Import the Starfish data for this building first.');
+      }
+      return;
+    }
+    final version = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    for (final p in res.plans) {
+      await db.into(db.floorPlans).insert(FloorPlansCompanion.insert(
+          id: const Uuid().v4(), orgId: s.orgId, name: '$name · ${p.storey}', floorIdsJson: jsonEncode(p.floorIds), version: version,
+          source: 'ifc', planJson: p.json, dirty: const Value(true)));
+    }
+    final placed = res.plans.fold<int>(0, (a, p) => a + p.placed);
+    final missing = [for (final p in res.plans) ...p.unplaced];
+    if (!context.mounted) return;
+    await _alert(context, 'Floor plans imported',
+        '${res.plans.length} floor${res.plans.length == 1 ? '' : 's'} with room outlines; $placed rooms matched ${res.byId ? 'by sfs_room_id' : 'by room number'}.'
+        '${missing.isEmpty ? '' : ' Not in the model: ${missing.take(8).map((r) => r.number).join(', ')}${missing.length > 8 ? ' and ${missing.length - 8} more' : ''}.'}');
   }
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {
