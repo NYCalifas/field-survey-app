@@ -29,6 +29,12 @@ jobs:
           channel: stable
           cache: true
       - run: flutter build windows --release
+      # Downloadable test build: unzip and run space_fca / field_survey .exe (local-only mode, no sync).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpaceFCA-Windows-${{ github.sha }}
+          path: build/windows/x64/runner/Release/
+          retention-days: 30
 
   build-ios:
     runs-on: macos-latest
