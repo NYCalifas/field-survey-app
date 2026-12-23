@@ -19,6 +19,13 @@ create table user_assignments (
   ends_on date,
   primary key (org_id, user_id, building_id)
 );
+alter table user_assignments enable row level security;
+-- Users read their own assignments (consultant_can_see_floor() runs as the caller);
+-- admins see and manage all in their org.
+create policy user_assignments_read on user_assignments for select
+  using (org_id = app_org() and (user_id = auth.uid() or app_role() = 'admin'));
+create policy user_assignments_write on user_assignments for all
+  using (org_id = app_org() and app_role() = 'admin') with check (org_id = app_org() and app_role() = 'admin');
 
 create or replace function touch_updated_at() returns trigger language plpgsql as $$
 begin new.updated_at := now(); return new; end $$;
@@ -36,12 +43,13 @@ create table role_permissions (
 create index on role_permissions (org_id, updated_at);
 create trigger role_permissions_touch before insert or update on role_permissions for each row execute function touch_updated_at();
 alter table role_permissions enable row level security;
-create policy role_permissions_read on role_permissions for select using (org_id = app_org());
-create policy role_permissions_write on role_permissions for all using (org_id = app_org() and (app_can('roles.manage') or app_role() = 'admin')) with check (org_id = app_org() and (app_can('roles.manage') or app_role() = 'admin'));
 
 create or replace function app_can(p text) returns boolean language sql stable as $$
   select exists (select 1 from role_permissions where org_id = app_org() and role = app_role() and permission = p and granted and not retired)
 $$;
+
+create policy role_permissions_read on role_permissions for select using (org_id = app_org());
+create policy role_permissions_write on role_permissions for all using (org_id = app_org() and (app_can('roles.manage') or app_role() = 'admin')) with check (org_id = app_org() and (app_can('roles.manage') or app_role() = 'admin'));
 
 create table sites (
   id text primary key,
@@ -533,3 +541,9 @@ select r || '/' || p, '00000000-0000-4000-8000-00000000a001', r, p, true from (v
   ('space_mgmt_specialist','survey.edit'),('space_mgmt_specialist','photo.take'),('space_mgmt_specialist','export'),('space_mgmt_specialist','changeRequest.create'),
   ('consultant','survey.edit'),('consultant','photo.take')
 ) v(r, p);
+
+-- Signed-in users reach tables through the Data API; row-level security above
+-- decides which rows. New Supabase projects need these grants explicitly.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;

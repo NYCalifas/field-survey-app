@@ -21,3 +21,4 @@ alter table notes enable row level security;
 create policy notes_read on notes for select using (org_id = app_org());
 create policy notes_insert on notes for insert with check (org_id = app_org() and app_can('survey.edit') and author_id in (auth.uid()::text, ''));
 create policy notes_update on notes for update using (org_id = app_org() and author_id in (auth.uid()::text, '')) with check (org_id = app_org() and author_id in (auth.uid()::text, ''));
+grant select, insert, update, delete on notes to authenticated;
